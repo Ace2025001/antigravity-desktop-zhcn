@@ -64,6 +64,7 @@ The first run asks setup questions; press Enter to accept the recommended values
 
 ## FAQ
 
+- **Will using this language pack get my account banned?** **No — the language pack itself will not cause a ban:** it only replaces on-screen English UI labels locally on your computer without touching your login credentials or any requests sent to Google, and all source code is open for inspection (restore English anytime via `卸载汉化`). Bans are typically triggered by account or policy issues under Google's Terms of Service — such as public shared network nodes used by thousands of people / low-reputation shared exit IPs, frequent region switching, feeding models into third-party AI tools via reverse proxies, mismatches between account profile and sign-in region, or account sharing, group-buy accounts, and multi-location concurrent logins.
 - **Restore English?** Save your work and run `卸载汉化`; the official English client is restored and your conversations are kept.
 - **Full pack, language update or Source code?** First-time users need the full pack only. The language update is for existing users; Source code is for developers.
 - **Updating the pack?** Keep **Language pack auto-update** enabled to update automatically on launch/quit, or download the latest release and overwrite the folder.
