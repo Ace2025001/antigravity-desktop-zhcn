@@ -4611,3 +4611,123 @@ test("左上角汉化中心兼容 2.36.0 换行构建，且在未命中编译期
   assert.equal(escaped, true);
   assert.equal(openedPanel, 1);
 });
+
+test("账号资格说明、ADC 与工作区异常提示及 2.36.0 变量包装全部生效", async () => {
+  const current = await loadDomTranslations();
+
+  // 1. 验证新增 exact 与动态 pattern 词典条目
+  assert.equal(
+    translateDictionaryValue(
+      "This account is ineligible for higher rate limits through a Google AI plan at this time.",
+      current
+    ),
+    "当前账号暂不符合通过 Google AI 方案获取更高配额的资格。"
+  );
+  assert.equal(
+    translateDictionaryValue(
+      "You are logged in using Application Default Credentials (ADC). To log out, undo any changes to ~/.gemini/config/config.json (or unset AGY_ADC_AUTH if launched from terminal) and restart the application.",
+      current
+    ),
+    "你当前通过应用默认凭据 (ADC) 登录。如需退出，请撤销对 ~/.gemini/config/config.json 的更改（或若从终端启动请取消设置 AGY_ADC_AUTH），然后重启应用。"
+  );
+  assert.equal(
+    translateDictionaryValue(
+      "The agent made no code changes, but other files may still be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.",
+      current
+    ),
+    "智能体未修改代码，但如果工作区同时因其他原因（例如同步）发生变化，其他文件仍可能受到影响。"
+  );
+  assert.equal(
+    translateDictionaryValue(
+      "The files below were changed by the agent and will be reverted, but other files may also be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.",
+      current
+    ),
+    "以下由智能体修改的文件将被还原，但如果工作区同时因其他原因（例如同步）发生变化，其他文件仍可能受到影响。"
+  );
+  assert.equal(
+    translateDictionaryValue("Account this MCP server uses: dev@example.com", current),
+    "此 MCP 服务器使用的账号：dev@example.com"
+  );
+  assert.equal(
+    translateDictionaryValue("Failed to open workspace: permission denied", current),
+    "打开工作区失败：permission denied"
+  );
+  assert.equal(
+    translateDictionaryValue("Failed to select workspace: canceled", current),
+    "选择工作区失败：canceled"
+  );
+  assert.equal(
+    translateDictionaryValue("Path not found. Starting in local workspace.", current),
+    "Path not found。正在本地工作区中启动。"
+  );
+
+  // 2. 验证运行时 __AGY_ZHCN_TRANSLATE_PLAN_DESC__ 对 ineligible 句式、组合句与幂等性的处理
+  const overlay = createRuntimeOverlay(current);
+  const fakeDoc = {
+    readyState: "loading",
+    documentElement: {
+      nodeType: 1, lang: "en", dataset: {},
+      closest: () => null, querySelector: () => null, querySelectorAll: () => [],
+      getAttribute: () => null, hasAttribute: () => false, setAttribute() {},
+    },
+    addEventListener() {},
+    createTreeWalker: () => ({ nextNode: () => null }),
+  };
+  const sb = {
+    window: { location: { protocol: "https:" } },
+    document: fakeDoc,
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_ELEMENT: 1, SHOW_TEXT: 4 },
+    MutationObserver: class { observe() {} },
+    fetch: async () => ({ ok: false }),
+    setTimeout, clearTimeout, queueMicrotask, Set, Map, WeakMap, RegExp, Object, Array, String, Number, Boolean, Math, Date, Promise, URLSearchParams,
+  };
+  sb.globalThis = sb;
+  new vm.Script(overlay).runInContext(vm.createContext(sb));
+
+  const translateDesc = sb.__AGY_ZHCN_TRANSLATE_PLAN_DESC__;
+  assert.equal(typeof translateDesc, "function");
+  const translatedIneligible = translateDesc(
+    "This account is ineligible for higher rate limits through a Google AI plan at this time."
+  );
+  assert.equal(translatedIneligible, "当前账号暂不符合通过 Google AI 方案获取更高配额的资格。");
+  assert.equal(
+    translateDesc("This account is currently ineligible for expanded quota through Google AI Pro at this time."),
+    "当前账号暂不符合通过 Google AI Pro 获取更高配额的资格。"
+  );
+  assert.equal(
+    translateDesc(
+      "This account is ineligible for higher rate limits through a Google AI plan at this time. You can upgrade to the Google AI Pro plan for higher rate limits."
+    ),
+    "当前账号暂不符合通过 Google AI 方案获取更高配额的资格。你可以升级至 Google AI Pro 方案以获取更高配额。"
+  );
+  assert.equal(translateDesc(translatedIneligible), translatedIneligible, "已翻译的中文说明再次经过包装应保持幂等");
+
+  // 3. 验证 createLocalizedBundle 兼容 2.36.0 的账号/模型用量/气泡源码包装
+  const sample2360AccountAndUsage = [
+    'var I=g.userTier?.upgradeSubscriptionText||"";',
+    'var b=g.userTier?.upgradeButtonText||"Upgrade";',
+    'var h=J?`Your plan: ${J}`:"Your plan";',
+    'var k=c&&c.userTier?.description;var p=c?.userTier?.upgradeSubscriptionText||"";',
+    'var card=F.createElement(UP,{label:F.createElement("div",{className:"font-medium"},"Your plan: ",k),description:p,rightElement:c.userTier.upgradeButtonText||"Upgrade"});',
+    'var hdr=F.createElement(P,{title:F.createElement("div",{className:"flex items-center gap-1.5"},F.createElement("span",null,"Models & Usage"),F.createElement(D,{variant:"ghost",size:"icon-lg",onClick:()=>{A()},disabled:w===void 0,title:"Refresh quota and credits data","aria-label":"Refresh quota and credits data"},F.createElement(Z,{name:"refresh",size:20,className:w===void 0?"animate-spin":""}))),description:"Manage your model quota and credits."});',
+    'var cr={label:`Available AI credits: ${C??\n"0"}`};',
+    'var pop=F.createElement("span",null,c?.userTier?.upgradeSubscriptionText);',
+  ].join("\n");
+  const bundle = createLocalizedBundle(
+    Buffer.from(sample2360AccountAndUsage, "utf8"),
+    { ...current, packVersion: "3.1.10" },
+    { skipCoverage: true }
+  );
+  const fullOut = bundle.buffer.toString("utf8");
+  const overlayIdx = fullOut.indexOf("\n;");
+  const out = overlayIdx > 0 ? fullOut.slice(0, overlayIdx) : fullOut;
+  assert.match(out, /"Learn More":"了解更多"/);
+  assert.match(out, /globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\(g\.userTier\?\.upgradeSubscriptionText\|\|""\)/);
+  assert.match(out, /globalThis\.__AGY_ZHCN_TRANSLATE_PLAN__\(J\)/);
+  assert.match(out, /F\.createElement\("div",\{className:"font-medium"\},"你的方案："/);
+  assert.match(out, /"模型与用量"/);
+  assert.match(out, /"刷新配额与点数数据"/);
+  assert.match(out, /label:`可用 AI 点数：\$\{C\?\?"0"\}`/);
+  assert.match(out, /F\.createElement\("span",null,\(globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\?globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\(c\?\.userTier\?\.upgradeSubscriptionText\):c\?\.userTier\?\.upgradeSubscriptionText\)\)/);
+});

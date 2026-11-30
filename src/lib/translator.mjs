@@ -557,6 +557,15 @@ export function createRuntimeOverlay(dictionary) {
       var s3 = (/[\\u4e00-\\u9fff]$/.test(p3) ? "" : " ") + (m3[2] ? "或更高方案" : "方案");
       return "你可以升级至 " + p3 + s3 + "以获取更高配额。";
     }
+    var m4 = t.match(/^(?:This|Your) account is (?:currently )?ineligible for (?:(?:higher|expanded|priority|increased|more)\\s+)?(?:rate\\s+)?(?:limits|quota|access)(?:\\s+through\\s+(?:a\\s+|an\\s+|the\\s+)?([^.!?]+?))?(?:\\s+at this time)?\\.?$/i);
+    if (m4) {
+      if (m4[1]) {
+        var via4 = m4[1].trim().replace(/\\s+at this time$/i, "").trim().replace(/\\s+plans?$/i, " 方案");
+        var suffix4 = /[\\u4e00-\\u9fff]$/.test(via4) ? "" : " ";
+        return "当前账号暂不符合通过 " + via4 + suffix4 + "获取更高配额的资格。";
+      }
+      return "当前账号暂不符合获取更高配额的资格。";
+    }
     var tr = translateValue(t);
     if (tr !== null && !/限额|速率限制|最高限制|最低基础限制|更高额度限制/.test(tr)) return tr;
     return null;
@@ -5346,8 +5355,8 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     'upgradeButtonText||"Upgrade"',
-    /([a-zA-Z0-9_$]+\??\.userTier\??\.upgradeButtonText)\|\|"Upgrade"/g,
-    '({"Upgrade":"升级","Manage":"管理","Learn more":"了解更多"}[$1]||$1||"升级")'
+    /([a-zA-Z0-9_$]+(?:\??\.userTier\??)?\.upgradeButtonText)\|\|"Upgrade"/g,
+    '({"Upgrade":"升级","Manage":"管理","Learn more":"了解更多","Learn More":"了解更多"}[$1]||$1||"升级")'
   );
   sourceText = sourceText.replace(
     /label:"Google One [Rr]eferral",description:"Share your referral link with friends",rightElement:([A-Za-z_$][\w$]*)\.createElement\(([a-zA-Z0-9_$]+),\{variant:"secondary",size:"sm","data-testid":"g1-referral-invite-button",onClick:([^}]+)\}\},"Invite a Friend"\)/g,
@@ -5368,14 +5377,33 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = sourceText.replaceAll('label:"Email",description:"Managed by Enterprise Gateway"', 'label:"邮箱",description:"由企业网关统一管理"');
   sourceText = sourceText.replace(/label:"Email",description:([a-zA-Z0-9_$]+)\?\.email,/g, 'label:"邮箱",description:$1?.email,');
   sourceText = fastAnchorReplace(sourceText, '"Signing Out...":"Sign Out"', /([a-zA-Z0-9_$]+)\?"Signing Out\.\.\.":"Sign Out"/g, '$1?"正在退出登录...":"退出登录"');
-  sourceText = fastAnchorReplace(sourceText, '"Refresh quota and credits data"', /([A-Za-z_$][\w$]*)\.createElement\(([a-zA-Z0-9_$]+),\{title:([A-Za-z_$][\w$]*)\.createElement\("div",\s*\{className:"flex items-center gap-1\.5"\},\s*\1\.createElement\("span",null,"Models & Usage"\),\s*\1\.createElement\(([a-zA-Z0-9_$]+),\{variant:"ghost",size:"icon-lg",onClick:([a-zA-Z0-9_$]+),disabled:([a-zA-Z0-9_$]+)===void 0,title:"Refresh quota and credits data","aria-label":"Refresh quota and credits data"\},\s*\1\.createElement\(([a-zA-Z0-9_$]+),\{name:"refresh",size:20,className:\6===void 0\?"animate-spin":""\}\)\)\),\s*description:"Manage your model quota and credits\."\}/g, '$1.createElement($2,{title:$1.createElement("div",{className:"flex items-center gap-1.5"},$1.createElement("span",null,"模型与用量"),$1.createElement($4,{variant:"ghost",size:"icon-lg",onClick:$5,disabled:$6===void 0,title:"刷新配额与点数数据","aria-label":"刷新配额与点数数据"},$1.createElement($7,{name:"refresh",size:20,className:$6===void 0?"animate-spin":""}))),description:"管理你的模型配额与 AI 点数。"}');
+  sourceText = fastAnchorReplace(sourceText, '"Refresh quota and credits data"', /([A-Za-z_$][\w$]*)\.createElement\(([a-zA-Z0-9_$]+),\{title:\1\.createElement\("div",[\s\r\n]*\{className:"flex items-center gap-1\.5"\},[\s\r\n]*\1\.createElement\("span",null,"Models & Usage"\),[\s\r\n]*\1\.createElement\(([a-zA-Z0-9_$]+),\{variant:"ghost",size:"icon-lg",onClick:([a-zA-Z0-9_$]+|\(\)=>\{[a-zA-Z0-9_$]+\(\)\}),disabled:([a-zA-Z0-9_$]+)===void 0,title:"Refresh quota and credits data","aria-label":"Refresh quota and credits data"\},[\s\r\n]*\1\.createElement\(([a-zA-Z0-9_$]+),\{name:"refresh",size:20,className:\5===void 0\?"animate-spin":""\}\)\)\),[\s\r\n]*description:"Manage your model quota and credits\."\}/g, '$1.createElement($2,{title:$1.createElement("div",{className:"flex items-center gap-1.5"},$1.createElement("span",null,"模型与用量"),$1.createElement($3,{variant:"ghost",size:"icon-lg",onClick:$4,disabled:$5===void 0,title:"刷新配额与点数数据","aria-label":"刷新配额与点数数据"},$1.createElement($6,{name:"refresh",size:20,className:$5===void 0?"animate-spin":""}))),description:"管理你的模型配额与 AI 点数。"}');
   sourceText = fastAnchorReplace(sourceText, 'title:"Plan"}', /([A-Za-z_$][\w$]*)\.createElement\(([a-zA-Z0-9_$]+),\{title:"Plan"\},\s*\1\.createElement\(/g, '$1.createElement($2,{title:"订阅方案"},$1.createElement(');
   sourceText = fastAnchorReplace(sourceText, 'title:"Model Credits"}', /([A-Za-z_$][\w$]*)\.createElement\(([a-zA-Z0-9_$]+),\{title:"Model Credits"\},\s*\1\.createElement\(/g, '$1.createElement($2,{title:"模型点数"},$1.createElement(');
   sourceText = sourceText.replace(
     /label:"Enable AI [Cc]redit [Oo]verages",description:`When toggled on, \$\{([a-zA-Z0-9_$]+)\} will use your AI credits to fulfill model requests once you're out of model quota\. \$\{\1\} will always use your model quota first before using AI credits\.`/g,
     'label:"启用 AI 点数超额使用",description:`开启后，当模型配额用尽时，${$1} 将自动使用你的 AI 点数继续处理请求。系统始终优先消耗模型配额。`'
   );
-  sourceText = sourceText.replace(/label:`Available AI [Cc]redits: \$\{([a-zA-Z0-9_$]+)\?\?"0"\}`/g, 'label:`可用 AI 点数：${$1??"0"}`');
+  sourceText = sourceText.replace(/label:`Available AI [Cc]redits: \$\{([a-zA-Z0-9_$]+)\?\?[\s\r\n]*"0"\}`/g, 'label:`可用 AI 点数：${$1??"0"}`');
+  // 2.36.0 跨版本：覆盖所有 userTier.upgradeSubscriptionText 方案说明源（Account / Models & Usage / 模型气泡 / 限流横幅）及模型列表方案标签
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '.upgradeSubscriptionText',
+    /([a-zA-Z0-9_$]+\??\.userTier\??\.upgradeSubscriptionText)\|\|""/g,
+    '(globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__($1||""):($1||""))'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '.upgradeSubscriptionText',
+    /([A-Za-z_$][\w$]*)\.createElement\("span",null,([a-zA-Z0-9_$]+\??\.userTier\??\.upgradeSubscriptionText)\)/g,
+    '$1.createElement("span",null,(globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__($2):$2))'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Your plan: "',
+    /([A-Za-z_$][\w$]*)\.createElement\("div",\{className:"font-medium"\},"Your [Pp]lan: ",([a-zA-Z0-9_$]+)\),[\s\r\n]*description:([a-zA-Z0-9_$]+),[\s\r\n]*rightElement:/g,
+    '$1.createElement("div",{className:"font-medium"},"你的方案：",(globalThis.__AGY_ZHCN_TRANSLATE_PLAN__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN__($2):$2)),description:(globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__($3):$3),rightElement:'
+  );
   sourceText = sourceText.replace(
     /"For Antigravity Business consumption options, see"," ",([A-Za-z_$][\w$]*)\.createElement\("a",\{href:"https:\/\/antigravity\.google\/docs\/enterprise",className:"text-link hover:underline",target:"_blank",rel:"noopener noreferrer"\},"documentation"\),"\."/g,
     '"如需了解 Antigravity 企业版用量选项，请参阅"," ",$1.createElement("a",{href:"https://antigravity.google/docs/enterprise",className:"text-link hover:underline",target:"_blank",rel:"noopener noreferrer"},"说明文档"),"。"'
