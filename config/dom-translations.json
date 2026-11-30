@@ -14087,7 +14087,11 @@
     "Credentials expired. This automation will not run until credentials are refreshed": "凭据已过期。刷新凭据前，此自动化将不会运行",
     "Build me a web app": "帮我构建一个网页应用",
     "Add a Gemini feature to my app": "为我的应用添加 Gemini 功能",
-    "Bring over my setup from other Agentic Developer Tools": "从其他 AI 开发工具迁移我的配置"
+    "Bring over my setup from other Agentic Developer Tools": "从其他 AI 开发工具迁移我的配置",
+    "This account is ineligible for higher rate limits through a Google AI plan at this time.": "当前账号暂不符合通过 Google AI 方案获取更高配额的资格。",
+    "You are logged in using Application Default Credentials (ADC). To log out, undo any changes to ~/.gemini/config/config.json (or unset AGY_ADC_AUTH if launched from terminal) and restart the application.": "你当前通过应用默认凭据 (ADC) 登录。如需退出，请撤销对 ~/.gemini/config/config.json 的更改（或若从终端启动请取消设置 AGY_ADC_AUTH），然后重启应用。",
+    "The agent made no code changes, but other files may still be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "智能体未修改代码，但如果工作区同时因其他原因（例如同步）发生变化，其他文件仍可能受到影响。",
+    "The files below were changed by the agent and will be reverted, but other files may also be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "以下由智能体修改的文件将被还原，但如果工作区同时因其他原因（例如同步）发生变化，其他文件仍可能受到影响。"
   },
   "patterns": [
     {
@@ -31838,6 +31842,26 @@
     {
       "source": "^Add shortcut for (.+)$",
       "target": "为 $1 添加快捷键",
+      "flags": "u"
+    },
+    {
+      "source": "^Account this MCP server uses: (.+)$",
+      "target": "此 MCP 服务器使用的账号：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to open workspace: (.+)$",
+      "target": "打开工作区失败：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to select workspace: (.+)$",
+      "target": "选择工作区失败：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\. Starting in local workspace\\.$",
+      "target": "$1。正在本地工作区中启动。",
       "flags": "u"
     }
   ],
