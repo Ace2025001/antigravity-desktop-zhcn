@@ -109,7 +109,7 @@ jobs:
             [IO.File]::WriteAllText($notesFile, $existingNotes.TrimEnd() + $hashSection)
             gh release edit $env:GITHUB_REF_NAME --notes-file $notesFile
           } else {
-            gh release create $env:GITHUB_REF_NAME @artifacts --notes-file $notesFile --title "$env:GITHUB_REF_NAME 双端统一汉化包" --draft
+            gh release create $env:GITHUB_REF_NAME @artifacts --notes-file $notesFile --title "$env:GITHUB_REF_NAME 自动更新汉化包" --draft
           }
           if ($LASTEXITCODE -ne 0) { throw "上传发布附件失败" }
           gh release edit $env:GITHUB_REF_NAME --draft=false --latest
