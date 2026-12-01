@@ -182,5 +182,7 @@ function registerCustomSchemeHandlers() {
   assert.match(patched, /globalThis\.__AGY_ZHCN_PANEL_ONLY__=true;/);
   assert.match(patched, /if \(_zhUiModeCached === 'original' \|\| !frame\.parent\) return;/);
   assert.match(patched, /if \(_zhUiModeCached === 'original' \|\| typeof text !== 'string'\) return text;/);
+  assert.match(patched, /_zhEnsureMacPackMenuOnAppMenu/);
+  assert.match(patched, /_zhEnsureMacPackMenuOnAppMenu\(menu\)/);
 });
 

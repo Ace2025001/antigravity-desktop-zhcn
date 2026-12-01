@@ -5000,7 +5000,7 @@ test("汉化中心支持切换官方原版英文界面，且 __AGY_ZHCN_PANEL_ON
   const headReloadBtn = allElements.find((e) => e.tagName === "BUTTON" && e.textContent === "立即刷新");
   assert.ok(headReloadBtn, "切换模式保存后顶部刷新按钮应变为高亮“立即刷新”");
 
-  // 2. 模拟运行在未支持 uiMode 的旧版主进程时，点击切换应给出退出重装补丁提示而非误报已切换
+  // 2. 模拟运行在未支持 uiMode 的旧版主进程时，点击切换应给出按平台区分的升级重启提示而非误报已切换
   const savedUiMode = uiModeState;
   const origFetch = sb.fetch;
   sb.fetch = async (url, opts) => {
@@ -5014,7 +5014,28 @@ test("汉化中心支持切换官方原版英文界面，且 __AGY_ZHCN_PANEL_ON
   };
   const origBtn = allElements.find((e) => e.attrs?.["data-setting-key"] === "uiMode" && e.attrs?.["data-setting-val"] === "original");
   await origBtn.onclick();
-  assert.match(allElements.map((e) => e.textContent).join("\n"), /当前主进程为旧版，请退出并重装一次补丁后再切换/);
+  assert.match(allElements.map((e) => e.textContent).join("\n"), /主进程尚未更新，请完全退出并重新打开一次客户端后重试/);
+
+  // 切换到 Mac 平台字段再触发一次，应提示按 ⌘Q 退出并运行启动中文.command
+  sb.fetch = async (url, opts) => {
+    if (String(url).startsWith("agy-zhcn://settings") && (!opts || opts.method !== "POST")) {
+      return {
+        headers: { get: () => "application/json" },
+        json: async () => ({ ok: true, writable: true, platform: "darwin", packAutoUpdate: "off", autoFollow: "auto", uiMode: "zhcn" }),
+      };
+    }
+    if (String(url).startsWith("agy-zhcn://settings") && opts?.method === "POST") {
+      return {
+        headers: { get: () => "application/json" },
+        json: async () => ({ ok: true, writable: true, platform: "darwin", packAutoUpdate: "off", autoFollow: "auto" }),
+      };
+    }
+    return origFetch(url, opts);
+  };
+  await sb.__AGY_ZHCN_OPEN_PACK_PANEL__();
+  const macOrigBtn = allElements.find((e) => e.attrs?.["data-setting-key"] === "uiMode" && e.attrs?.["data-setting-val"] === "original");
+  await macOrigBtn.onclick();
+  assert.match(allElements.map((e) => e.textContent).join("\n"), /主进程尚未更新，请按 ⌘Q 退出并运行一次“启动中文\.command”后再切换/);
   uiModeState = savedUiMode;
 });
 

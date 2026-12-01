@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { areSamePaths, resolveInstallRoot } from "../src/lib/paths.mjs";
+import { areSamePaths, getAntigravityUserDataRoot, getStateRoot, resolveInstallRoot } from "../src/lib/paths.mjs";
 
 test("Windows install path comparison ignores case and redundant segments", () => {
   assert.equal(
@@ -243,5 +243,28 @@ test("missing installations return setup guidance", async () => {
         findWindowsCandidates: async () => [],
       }),
     /未找到有效的 Antigravity Desktop 安装目录.*AGY_INSTALL_PATH/,
+  );
+});
+
+test("getStateRoot and getAntigravityUserDataRoot support macOS without Windows env vars", () => {
+  assert.equal(
+    getStateRoot({ env: {}, platform: "darwin", homeDir: "/Users/alice" }),
+    "/Users/alice/Library/Application Support/AntigravityZhcn",
+  );
+  assert.equal(
+    getAntigravityUserDataRoot({ env: {}, platform: "darwin", homeDir: "/Users/alice" }),
+    "/Users/alice/Library/Application Support/Antigravity",
+  );
+  assert.equal(
+    getStateRoot({ env: { AGY_ZHCN_STATE_DIR: "/tmp/custom-state" }, platform: "darwin", homeDir: "/Users/alice" }),
+    path.resolve("/tmp/custom-state"),
+  );
+  assert.throws(
+    () => getStateRoot({ env: {}, platform: "win32", homeDir: "C:\\Users\\alice" }),
+    /环境变量 LOCALAPPDATA 不存在/,
+  );
+  assert.throws(
+    () => getAntigravityUserDataRoot({ env: {}, platform: "win32", homeDir: "C:\\Users\\alice" }),
+    /环境变量 APPDATA 不存在/,
   );
 });

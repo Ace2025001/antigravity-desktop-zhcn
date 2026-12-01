@@ -776,6 +776,20 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                     }
                 } catch (_macPanelErr) {}
             };
+            const _zhEnsureMacPackMenuOnAppMenu = (appMenu) => {
+                if (process.platform !== 'darwin' || !appMenu || !electron_1.MenuItem) return false;
+                try {
+                    const appSub = appMenu.items && appMenu.items[0] && appMenu.items[0].submenu;
+                    if (!appSub || !Array.isArray(appSub.items)) return false;
+                    if (appSub.items.some((it) => it && it.id === 'agy-zhcn-pack-center')) return false;
+                    const checkIdx = appSub.items.findIndex((it) => it && (it.id === 'check-for-updates' || it.label === 'Check for Updates' || it.label === '检查更新'));
+                    const insertPos = checkIdx >= 0 ? checkIdx + 1 : Math.min(2, appSub.items.length);
+                    appSub.insert(insertPos, new electron_1.MenuItem({ id: 'agy-zhcn-pack-center', label: '汉化中心', click: () => { _zhOpenMacPanel('update').catch(() => {}); } }));
+                    return true;
+                } catch (_macEnsureErr) {
+                    return false;
+                }
+            };
             const _zhAttachMacAppMenu = async (attempt = 0) => {
                 if (process.platform !== 'darwin' || !electron_1.Menu || typeof electron_1.Menu.getApplicationMenu !== 'function' || typeof electron_1.MenuItem !== 'function') return;
                 try {
@@ -785,11 +799,9 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                         if (attempt < 15) setTimeout(() => { _zhAttachMacAppMenu(attempt + 1).catch(() => {}); }, 400);
                         return;
                     }
-                    if (appSub.items.some((it) => it && it.id === 'agy-zhcn-pack-center')) return;
-                    const checkIdx = appSub.items.findIndex((it) => it && (it.id === 'check-for-updates' || it.label === 'Check for Updates' || it.label === '检查更新'));
-                    const insertPos = checkIdx >= 0 ? checkIdx + 1 : Math.min(2, appSub.items.length);
-                    appSub.insert(insertPos, new electron_1.MenuItem({ id: 'agy-zhcn-pack-center', label: '汉化中心', click: () => { _zhOpenMacPanel('update').catch(() => {}); } }));
-                    electron_1.Menu.setApplicationMenu(appMenu);
+                    if (_zhEnsureMacPackMenuOnAppMenu(appMenu)) {
+                        electron_1.Menu.setApplicationMenu(appMenu);
+                    }
                 } catch (_macMenuErr) {}
             };
             electron_1.app.whenReady().then(() => {
@@ -964,7 +976,12 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                             if (item.submenu) walk(item.submenu.items);
                         }
                     };
-                    if (menu) walk(menu.items);
+                    if (menu) {
+                        walk(menu.items);
+                        if (typeof _zhEnsureMacPackMenuOnAppMenu === 'function') {
+                            _zhEnsureMacPackMenuOnAppMenu(menu);
+                        }
+                    }
                     return origSetApplicationMenu.call(this, menu);
                 };
             }

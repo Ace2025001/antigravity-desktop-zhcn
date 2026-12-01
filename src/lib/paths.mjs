@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { stat } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -245,24 +246,38 @@ export async function getInstallRoot(options) {
   return (await resolveInstallRoot(options)).installRoot;
 }
 
-export function getStateRoot() {
-  if (process.env.AGY_ZHCN_STATE_DIR) {
-    return path.resolve(process.env.AGY_ZHCN_STATE_DIR);
+export function getStateRoot({ env = process.env, platform = process.platform, homeDir = os.homedir() } = {}) {
+  if (env.AGY_ZHCN_STATE_DIR) {
+    return path.resolve(env.AGY_ZHCN_STATE_DIR);
   }
-  if (!process.env.LOCALAPPDATA) {
+  const pathApi = platform === "win32" ? path.win32 : path.posix;
+  if (platform === "darwin") {
+    return pathApi.join(homeDir, "Library", "Application Support", "AntigravityZhcn");
+  }
+  if (platform !== "win32") {
+    return pathApi.join(homeDir, ".antigravity-zhcn");
+  }
+  if (!env.LOCALAPPDATA) {
     throw new Error("环境变量 LOCALAPPDATA 不存在。");
   }
-  return path.join(process.env.LOCALAPPDATA, "AntigravityZhcn");
+  return pathApi.join(env.LOCALAPPDATA, "AntigravityZhcn");
 }
 
-export function getAntigravityUserDataRoot() {
-  if (process.env.AGY_USER_DATA_PATH) {
-    return path.resolve(process.env.AGY_USER_DATA_PATH);
+export function getAntigravityUserDataRoot({ env = process.env, platform = process.platform, homeDir = os.homedir() } = {}) {
+  if (env.AGY_USER_DATA_PATH) {
+    return path.resolve(env.AGY_USER_DATA_PATH);
   }
-  if (!process.env.APPDATA) {
+  const pathApi = platform === "win32" ? path.win32 : path.posix;
+  if (platform === "darwin") {
+    return pathApi.join(homeDir, "Library", "Application Support", "Antigravity");
+  }
+  if (platform !== "win32") {
+    return pathApi.join(homeDir, ".config", "Antigravity");
+  }
+  if (!env.APPDATA) {
     throw new Error("环境变量 APPDATA 不存在。");
   }
-  return path.join(process.env.APPDATA, "Antigravity");
+  return pathApi.join(env.APPDATA, "Antigravity");
 }
 
 export function getRuntimePreviewRoot() {

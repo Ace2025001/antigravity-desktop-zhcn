@@ -118,8 +118,18 @@ if (
     if (error.code === "ENOENT") return null;
     throw error;
   });
+  let mainPatchUpToDate = false;
+  if (previousState.backupPath && previousState.patchedCustomSchemeSha256) {
+    try {
+      const origScheme = await readFileFromAsar(previousState.backupPath, CUSTOM_SCHEME_PATH);
+      const expectedPatchedHash = sha256Buffer(Buffer.from(patchCustomSchemeSource(origScheme.toString("utf8")), "utf8"));
+      mainPatchUpToDate = expectedPatchedHash === previousState.patchedCustomSchemeSha256;
+    } catch {
+      mainPatchUpToDate = false;
+    }
+  }
   if (previousState.toolFingerprint !== toolFingerprint || currentBundleHash !== previousState.localizedBundleSha256) {
-    if (process.env.AGY_SILENT_LAUNCH === "1") {
+    if (process.env.AGY_SILENT_LAUNCH === "1" && mainPatchUpToDate) {
       const embedded = await readEmbeddedWindowsUi(inspection);
       if (embedded) {
         const dict = await loadDomTranslations();
@@ -138,11 +148,15 @@ if (
         process.exit(0);
       }
     }
+    if (abortIfRunning && !launchedByTool && (await clientProcesses()).length) {
+      warn("客户端正在运行，后台更新主进程不会关闭它。");
+      process.exit(3);
+    }
     info("汉化包有更新，需要先恢复原版文件，再重新应用中文。");
     process.env.AGY_UI_RERUN = "1";
     const restored = spawnSync(process.execPath, [path.join(projectRoot, "src/cli.mjs"), "restore"], { stdio: "inherit", windowsHide: true });
     if (restored.status !== 0) throw new Error("未完成恢复，已停止更新。");
-    const updated = spawnSync(process.execPath, [path.join(projectRoot, "scripts/auto-follow-update.mjs")], { stdio: "inherit", windowsHide: true });
+    const updated = spawnSync(process.execPath, [path.join(projectRoot, "scripts/auto-follow-update.mjs"), ...process.argv.slice(2)], { stdio: "inherit", windowsHide: true });
     process.exit(updated.status ?? 1);
   }
   ok("当前版本已经汉化，直接打开 Antigravity");

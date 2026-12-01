@@ -1460,7 +1460,7 @@ export function createRuntimeOverlay(dictionary) {
       btnHeadReload.type = "button";
       btnHeadReload.textContent = "刷新界面";
       btnHeadReload.style.cssText = "padding:2px 7px;border-radius:5px;border:1px solid var(--border,rgba(127,127,127,.28));background:transparent;color:inherit;font-size:11px;cursor:pointer;opacity:.85;";
-      __bindPackTip(btnHeadReload, "立即刷新当前客户端窗口（Ctrl+R），使配置与词库改动生效", __bindBtnPress(btnHeadReload, false));
+      __bindPackTip(btnHeadReload, () => "立即刷新当前客户端窗口（" + (__packPanelState.platform === "darwin" ? "⌘R" : "Ctrl+R") + "），使配置与词库改动生效", __bindBtnPress(btnHeadReload, false));
       btnHeadReload.onclick = (ev) => { try { ev?.stopPropagation?.(); location.reload(); } catch {} };
       const btnClose = document.createElement("button");
       btnClose.type = "button";
@@ -1825,7 +1825,9 @@ export function createRuntimeOverlay(dictionary) {
         if (key === "uiMode" && data.uiMode !== val) {
           __packPanelState.pendingModeReload = false;
           __packPanelState.settingsMsgOk = false;
-          __packPanelState.settingsMsg = "当前主进程为旧版，请退出并重装一次补丁后再切换";
+          __packPanelState.settingsMsg = __packPanelState.platform === "darwin"
+            ? "主进程尚未更新，请按 ⌘Q 退出并运行一次“启动中文.command”后再切换"
+            : "主进程尚未更新，请完全退出并重新打开一次客户端后重试（若仍不行再运行启动中文）";
         } else {
           const prevVal = __packPanelState.settings[key];
           __packPanelState.settings[key] = val;
