@@ -4917,12 +4917,12 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     'var dj={project4k:{title:"知识工作",description:"专为研究、写作与日常任务打造的精简界面。"},default:{title:"软件工程",description:"包含代码编写、开发工具及智能体管理的完整开发界面。"}}; '
   );
   sourceText = sourceText.replace(
-    'label:c.project4k.title,description:c.project4k.description',
-    'label:(({"Knowledge Work":"知识工作","Project 4K":"知识工作"}[c.project4k.title])||c.project4k.title),description:(({"Simplified interface for research, writing, and everyday tasks.":"专为研究、写作与日常任务打造的精简界面。","Project 4K interface without developer tooling.":"专为研究、写作与日常任务打造的精简界面。"}[c.project4k.description])||c.project4k.description)'
+    /label:([a-zA-Z0-9_$]+)\.project4k\.title,description:\1\.project4k\.description/g,
+    'label:(({"Knowledge Work":"知识工作","Knowledge Work (Project 4K)":"知识工作","Project 4K":"知识工作"}[$1.project4k.title])||(/Project 4K/i.test(String($1.project4k.title||""))?"知识工作":$1.project4k.title)),description:(({"Simplified interface for research, writing, and everyday tasks.":"专为研究、写作与日常任务打造的精简界面。","Project 4K interface without developer tooling.":"专为研究、写作与日常任务打造的精简界面。"}[$1.project4k.description])||$1.project4k.description)'
   );
   sourceText = sourceText.replace(
-    'label:c.default.title,description:c.default.description',
-    'label:(({"Software Engineering":"软件工程","Default":"软件工程"}[c.default.title])||c.default.title),description:(({"Full interface for coding, developer tools, and managing agents.":"包含代码编写、开发工具及智能体管理的完整开发界面。","The full developer experience.":"包含代码编写、开发工具及智能体管理的完整开发界面。"}[c.default.description])||c.default.description)'
+    /label:([a-zA-Z0-9_$]+)\.default\.title,description:\1\.default\.description/g,
+    'label:(({"Software Engineering":"软件工程","Default":"软件工程"}[$1.default.title])||$1.default.title),description:(({"Full interface for coding, developer tools, and managing agents.":"包含代码编写、开发工具及智能体管理的完整开发界面。","The full developer experience.":"包含代码编写、开发工具及智能体管理的完整开发界面。"}[$1.default.description])||$1.default.description)'
   );
 
   // 4. 设置 -> 浏览器偏好设置与子智能体执行规则断句深度原生汉化

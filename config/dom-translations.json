@@ -6768,7 +6768,7 @@
     "Killing task": "正在终止任务",
     "Knowledge": "知识库",
     "Knowledge Generation": "知识生成",
-    "Knowledge Work": "知识工作（Project 4K）",
+    "Knowledge Work": "知识工作",
     "Kotlin Multiplatform / KMP / shared Android+iOS auth code / `com.auth0.kmp`": "Kotlin Multiplatform / KMP / Android+iOS 共享认证代码 / `com.auth0.kmp`",
     "Kubernetes cluster, pod, node, and workload monitoring. Use when analyzing K8s health, resource optimization, pod failures, OOMKills, scheduling, or security posture. Also use for Kubernetes operational events like pod restarts, OOM events, evictions, and cluster event history. Trigger: \"Kubernetes pods\", \"K8s cluster health\", \"OOMKill\", \"pod restarts\", \"container CPU\", \"namespace resource usage\", \"over-provisioned pods\", \"privileged containers\", \"pod placement\", \"K8s node capacity\", \"running containers by cluster\", \"workload scheduling\", \"pod evictions\", \"K8s labels and annotations\", \"kubernetes events\", \"pod restart events\", \"OOM events\", \"K8s event history\". Do NOT use for explaining existing queries, product documentation questions, AWS-specific resource queries, service-level RED metrics, distributed tracing, or log analysis — use the relevant skill instead.": "Kubernetes 集群、Pod、节点和工作负载监控。在分析 K8s 健康状况、资源优化、Pod 故障、OOMKill、调度或安全态势时使用。也适用于 Kubernetes 运维事件，如 Pod 重启、OOM 事件、驱逐（evictions）和集群事件历史记录。触发词：“Kubernetes Pod”、“K8s 集群健康状况”、“OOMKill”、“Pod 重启”、“容器 CPU”、“命名空间资源使用率”、“过度配置的 Pod”、“特权容器”、“Pod 放置”、“K8s 节点容量”、“按集群统计的运行中容器”、“工作负载调度”、“Pod 驱逐”、“K8s 标签与注解”、“kubernetes 事件”、“Pod 重启事件”、“OOM 事件”、“K8s 事件历史记录”。请勿用于解释现有查询、回答产品文档问题、AWS 特定资源查询、服务级 RED 指标、分布式链路追踪或日志分析——这些场景请改用相应的专属技能。",
     "LAYOUT CONTROLS": "布局控制",
@@ -14120,7 +14120,8 @@
     "Antigravity Business": "Antigravity 企业版",
     "Gemini Enterprise": "Gemini 企业版",
     "Gemini Code Assist Standard": "Gemini Code Assist 标准版",
-    "Gemini Code Assist Enterprise": "Gemini Code Assist 企业版"
+    "Gemini Code Assist Enterprise": "Gemini Code Assist 企业版",
+    "Knowledge Work (Project 4K)": "知识工作"
   },
   "patterns": [
     {

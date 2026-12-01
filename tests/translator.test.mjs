@@ -5017,3 +5017,19 @@ test("汉化中心支持切换官方原版英文界面，且 __AGY_ZHCN_PANEL_ON
   assert.match(allElements.map((e) => e.textContent).join("\n"), /当前主进程为旧版，请退出并重装一次补丁后再切换/);
   uiModeState = savedUiMode;
 });
+
+test("知识工作界面布局卡片去掉 (Project 4K) 后缀并兼容 2.36.0 变量名", async () => {
+  const current = await loadDomTranslations();
+  assert.equal(translateDictionaryValue("Knowledge Work", current), "知识工作");
+  assert.equal(translateDictionaryValue("Knowledge Work (Project 4K)", current), "知识工作");
+
+  const sample2360Layout = `d=[{value:2,slug:"non-technical",label:d.project4k.title,description:d.project4k.description,icon:"work"},{value:1,slug:"developer",label:d.default.title,description:d.default.description,icon:"handyman"}];`;
+  const bundle = createLocalizedBundle(Buffer.from(sample2360Layout, "utf8"), current, { skipCoverage: true });
+  const full = bundle.buffer.toString("utf8");
+  const idx = full.indexOf("/* __AGY_ZHCN_SIDECAR_OVERLAY_BEGIN__ */");
+  const main = idx > 0 ? full.slice(0, idx) : full;
+  assert.match(main, /"Knowledge Work":"知识工作"/);
+  assert.match(main, /"Knowledge Work \(Project 4K\)":"知识工作"/);
+  assert.match(main, /"Software Engineering":"软件工程"/);
+  assert.doesNotMatch(main, /label:d\.project4k\.title,description:d\.project4k\.description/);
+});
