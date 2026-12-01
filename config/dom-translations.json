@@ -14091,7 +14091,36 @@
     "This account is ineligible for higher rate limits through a Google AI plan at this time.": "当前账号暂不符合通过 Google AI 方案获取更高配额的资格。",
     "You are logged in using Application Default Credentials (ADC). To log out, undo any changes to ~/.gemini/config/config.json (or unset AGY_ADC_AUTH if launched from terminal) and restart the application.": "你当前通过应用默认凭据 (ADC) 登录。如需退出，请撤销对 ~/.gemini/config/config.json 的更改（或若从终端启动请取消设置 AGY_ADC_AUTH），然后重启应用。",
     "The agent made no code changes, but other files may still be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "智能体未修改代码，但如果工作区同时因其他原因（例如同步）发生变化，其他文件仍可能受到影响。",
-    "The files below were changed by the agent and will be reverted, but other files may also be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "以下由智能体修改的文件将被还原，但如果工作区同时因其他原因（例如同步）发生变化，其他文件仍可能受到影响。"
+    "The files below were changed by the agent and will be reverted, but other files may also be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "以下由智能体修改的文件将被还原，但如果工作区同时因其他原因（例如同步）发生变化，其他文件仍可能受到影响。",
+    "Upgrade to AI Pro": "升级至 AI Pro",
+    "Upgrade to AI Ultra": "升级至 AI Ultra",
+    "Upgrade to Google AI Pro": "升级至 Google AI Pro",
+    "Upgrade to Google AI Ultra": "升级至 Google AI Ultra",
+    "Upgrade to Pro": "升级至 Pro",
+    "Upgrade to Ultra": "升级至 Ultra",
+    "Upgrade to Enterprise": "升级至 Enterprise",
+    "Upgrade to Teams": "升级至 Teams",
+    "Upgrade plan": "升级订阅",
+    "Manage plan": "管理方案",
+    "Manage subscription": "管理订阅",
+    "Compare plans": "对比方案",
+    "Contact sales": "联系销售",
+    "Available on Google AI Ultra plans. Not included with your current plan.": "仅限 Google AI Ultra 方案使用。当前方案不包含此模型。",
+    "Available on Google AI Pro plans. Not included with your current plan.": "仅限 Google AI Pro 方案使用。当前方案不包含此模型。",
+    "Antigravity Individual Quota": "Antigravity 个人版配额",
+    "Antigravity Team Quota": "Antigravity 团队版配额",
+    "Antigravity Teams Quota": "Antigravity 团队版配额",
+    "Antigravity Business Quota": "Antigravity 企业版配额",
+    "Antigravity Standard Quota": "Antigravity 标准版配额",
+    "Individual Quota": "个人版配额",
+    "Team Quota": "团队版配额",
+    "Teams Quota": "团队版配额",
+    "Business Quota": "企业版配额",
+    "Standard Quota": "标准版配额",
+    "Antigravity Business": "Antigravity 企业版",
+    "Gemini Enterprise": "Gemini 企业版",
+    "Gemini Code Assist Standard": "Gemini Code Assist 标准版",
+    "Gemini Code Assist Enterprise": "Gemini Code Assist 企业版"
   },
   "patterns": [
     {
@@ -31863,6 +31892,26 @@
       "source": "^(.+?)\\. Starting in local workspace\\.$",
       "target": "$1。正在本地工作区中启动。",
       "flags": "u"
+    },
+    {
+      "source": "^Upgrade to (?:the )?((?:(?:Google|Antigravity)\\s+)?(?:AI\\s+)?(?:Free|Starter|Plus|Pro|Ultra|Max|Teams?|Business|Enterprise|Standard|Individual)(?:\\s+(?:AI|Plus|Pro|Ultra|Max|Tier|tier|Plans?|plans?))*)$",
+      "flags": "u",
+      "target": "升级至 $1"
+    },
+    {
+      "source": "^Available (?:only )?on (.+?)\\s+plans?\\.\\s*Not included with your current plan\\.?$",
+      "flags": "u",
+      "target": "仅限 $1 方案使用。当前方案不包含此模型。"
+    },
+    {
+      "source": "^Requires (?:a |an |the )?(.+?)(?:\\s+plan|\\s+subscription)?\\s+for access\\.?$",
+      "flags": "u",
+      "target": "需要 $1 方可使用。"
+    },
+    {
+      "source": "^Available for (.+) project$",
+      "flags": "u",
+      "target": "适用于 $1 项目"
     }
   ],
   "dynamic": {

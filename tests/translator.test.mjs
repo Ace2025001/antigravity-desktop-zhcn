@@ -4722,7 +4722,7 @@ test("账号资格说明、ADC 与工作区异常提示及 2.36.0 变量包装�
   const fullOut = bundle.buffer.toString("utf8");
   const overlayIdx = fullOut.indexOf("\n;");
   const out = overlayIdx > 0 ? fullOut.slice(0, overlayIdx) : fullOut;
-  assert.match(out, /"Learn More":"了解更多"/);
+  assert.match(out, /globalThis\.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__\(g\.userTier\?\.upgradeButtonText\|\|"Upgrade"\)/);
   assert.match(out, /globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\(g\.userTier\?\.upgradeSubscriptionText\|\|""\)/);
   assert.match(out, /globalThis\.__AGY_ZHCN_TRANSLATE_PLAN__\(J\)/);
   assert.match(out, /F\.createElement\("div",\{className:"font-medium"\},"你的方案："/);
@@ -4730,4 +4730,136 @@ test("账号资格说明、ADC 与工作区异常提示及 2.36.0 变量包装�
   assert.match(out, /"刷新配额与点数数据"/);
   assert.match(out, /label:`可用 AI 点数：\$\{C\?\?"0"\}`/);
   assert.match(out, /F\.createElement\("span",null,\(globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\?globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\(c\?\.userTier\?\.upgradeSubscriptionText\):c\?\.userTier\?\.upgradeSubscriptionText\)\)/);
+});
+
+test("全订阅等级（Ultra/Pro/Teams/Enterprise）按钮、体验徽章、模型选择器与许可证变量全部覆盖", async () => {
+  const current = await loadDomTranslations();
+
+  // 1. 验证新增词典条目与动态模式
+  assert.equal(translateDictionaryValue("Upgrade to AI Ultra", current), "升级至 AI Ultra");
+  assert.equal(translateDictionaryValue("Upgrade to Google AI Pro", current), "升级至 Google AI Pro");
+  assert.equal(translateDictionaryValue("Upgrade to Teams", current), "升级至 Teams");
+  assert.equal(
+    translateDictionaryValue("Available on Google AI Ultra plans. Not included with your current plan.", current),
+    "仅限 Google AI Ultra 方案使用。当前方案不包含此模型。"
+  );
+  assert.equal(translateDictionaryValue("Requires Enterprise Pro plan for access.", current), "需要 Enterprise Pro 方可使用。");
+  assert.equal(translateDictionaryValue("Available for my-gcp project", current), "适用于 my-gcp 项目");
+  assert.equal(translateDictionaryValue("Antigravity Individual Quota", current), "Antigravity 个人版配额");
+
+  // 2. 运行时升级按钮、方案名、标签徽章与说明多等级验证
+  const overlay = createRuntimeOverlay(current);
+  const fakeDoc = {
+    readyState: "loading",
+    documentElement: {
+      nodeType: 1, lang: "en", dataset: {},
+      closest: () => null, querySelector: () => null, querySelectorAll: () => [],
+      getAttribute: () => null, hasAttribute: () => false, setAttribute() {},
+    },
+    addEventListener() {},
+    createTreeWalker: () => ({ nextNode: () => null }),
+  };
+  const sb = {
+    window: { location: { protocol: "https:" } },
+    document: fakeDoc,
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_ELEMENT: 1, SHOW_TEXT: 4 },
+    MutationObserver: class { observe() {} },
+    fetch: async () => ({ ok: false }),
+    setTimeout, clearTimeout, queueMicrotask, Set, Map, WeakMap, RegExp, Object, Array, String, Number, Boolean, Math, Date, Promise, URLSearchParams,
+  };
+  sb.globalThis = sb;
+  new vm.Script(overlay).runInContext(vm.createContext(sb));
+
+  const trBtn = sb.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__;
+  const trPlan = sb.__AGY_ZHCN_TRANSLATE_PLAN__;
+  const trDesc = sb.__AGY_ZHCN_TRANSLATE_PLAN_DESC__;
+  const trTag = sb.__AGY_ZHCN_TRANSLATE_TAG__;
+  const trModelDesc = sb.__AGY_ZHCN_TRANSLATE_MODEL_DESC__;
+
+  assert.equal(trBtn("Upgrade to AI Ultra"), "升级至 AI Ultra");
+  assert.equal(trBtn("Upgrade to AI Pro"), "升级至 AI Pro");
+  assert.equal(trBtn("Upgrade to Google AI Ultra"), "升级至 Google AI Ultra");
+  assert.equal(trBtn("Switch to Google AI Pro"), "切换至 Google AI Pro");
+  assert.equal(trBtn("Manage plan"), "管理方案");
+  assert.equal(trBtn("Learn More"), "了解更多");
+  assert.equal(trBtn("Submit Appeal"), "提交申诉");
+  assert.equal(trBtn("升级至 AI Ultra"), "升级至 AI Ultra", "按钮翻译应支持幂等");
+
+  assert.equal(trPlan("Google AI Pro"), "Google AI Pro");
+  assert.equal(trPlan("Google AI Ultra"), "Google AI Ultra");
+  assert.equal(trPlan("Antigravity Individual Quota"), "Antigravity 个人版配额");
+  assert.equal(trPlan("Antigravity Teams Quota"), "Antigravity 团队版配额");
+  assert.equal(trPlan("Gemini Enterprise"), "Gemini 企业版");
+  assert.equal(trPlan("Preview"), "预览版");
+
+  assert.equal(
+    trDesc("Google AI Ultra users receive the highest rate limits."),
+    "Google AI Ultra 用户享有最高配额。"
+  );
+  assert.equal(
+    trDesc("Enterprise users receive priority quota on Antigravity."),
+    "企业版用户在 Antigravity 上享有优先配额。"
+  );
+  assert.equal(
+    trDesc("Available on Google AI Ultra plans. Not included with your current plan."),
+    "仅限 Google AI Ultra 方案使用。当前方案不包含此模型。"
+  );
+
+  assert.equal(trTag("Paid Ultra"), "付费 Ultra");
+  assert.equal(trTag("Paid Enterprise"), "付费 Enterprise");
+  assert.equal(trTag("Preview"), "预览版");
+  assert.equal(
+    trModelDesc("Available only on paid Google AI Pro and Ultra plans. Not included with your current plan."),
+    "仅限付费 Google AI Pro 与 Ultra 方案使用。当前方案不包含此模型。"
+  );
+
+  // 3. 验证 2.36.0 模型选择器 Hjd/Cjd/Gjd、标题徽章 Tud、通知 Rvc/Uvc/hIb、许可证 P4b/T4b、配额组 L9b 与 D5 源码包装全部命中
+  const sample2360AllVars = [
+    'function Hjd(){var {userStatus:a}=gX(),{logEvent:b}=kN(),{openUrlInSystemBrowser:c}=dN(),d=lk().get("inputComponent")?.showModelSelectorUpgradePrompts===!0;a=a?.userTier;var f=a?.upgradeSubscriptionUri,g=d&&f&&qM(f)?sM(f,"utm_campaign","argon_model_selector"):void 0,h=(0,F.useCallback)((m,n)=>{g&&(c(g),m={surface:m},n&&(m.model_id=n),b("upgrade_subscription_clicked",{extra:m}))},[g,c,b]),k=a?.description||a?.name||"",l=a?.upgradeButtonText;return(0,F.useMemo)(()=>g?{planName:k,buttonText:l||"Upgrade",\naccessText:l||"Upgrade for access",openUpgrade:h}:void 0,[g,k,l,h])};',
+    'var Cjd=F.createElement(NQ,{className:"whitespace-normal","data-testid":"model-selector-plan-locked-header"},c??"Not available on your plan");',
+    'var CjdItem=F.createElement(hp,null,", not available, opens in your browser");',
+    'var Gjd=F.createElement(OQ,{title:"Usage",onOpenChange:()=>{}},F.createElement(PQ,{"data-testid":"model-selector-view-usage"},F.createElement(iz,{name:"speed"}),F.createElement("span",{ref:h,className:"text-sm flex-1"},"View Usage")));',
+    'var GjdFooter=F.createElement(hp,null," (opens in your browser)");',
+    'var GjdPlans=F.createElement("a",{href:k,onClick:()=>{d("upgrade_subscription_clicked",{extra:{upgrade_subscription_uri:k}})},target:"_blank",rel:"noopener noreferrer",className:"underline hover:opacity-80 transition-opacity text-link"},"View plans");',
+    'var Tud=()=>{var a=Bl(ND)?.userTier?.clientExperienceTag;return a?F.createElement("div",{className:"text-sm font-medium bg-muted rounded px-1 py-0.5 ml-1"},F.createElement("span",null,a)):null};',
+    'var RvcNote=Rvc({utmCampaign:"ARGON_LIMIT_REACHED_BANNER",primaryAction:x?{label:n||"Upgrade",onClick:()=>{}}:void 0});',
+    'var UvcAppeal={primaryAction:{label:B.appealLinkText,onClick:()=>{}}};',
+    'var hIbAct=F.createElement("a",{href:c},d||"See plans");',
+    'var P4bItem=F.createElement("span",{className:"font-medium"},a.tierDisplayName||a.userTier);var P4bSub=F.createElement("span",null,"Available for ",b," project");',
+    'var T4bLoc=F.createElement("span",null,"Location: ",B.location||"Global");',
+    'var MQuota=F.createElement(dW,{title:"Model Quota",subtitle:x});',
+    'function L9b({group:a}){var b=(0,F.useId)(),c=a.buckets&&a.buckets.length>0;return F.createElement(dW,{title:a.displayName},F.createElement(XK,{id:b},a.description));}',
+    'var D5=({option:a,iconOnly:b=!1})=>{var c=GN(),d=a.tagTitle?.trim();a=a.tagDescription?.trim();return F.createElement("span",null,d,a);};',
+  ].join("\n");
+
+  const bundle2 = createLocalizedBundle(
+    Buffer.from(sample2360AllVars, "utf8"),
+    { ...current, packVersion: "3.1.10" },
+    { skipCoverage: true }
+  );
+  const fullOut2 = bundle2.buffer.toString("utf8");
+  const overlayIdx2 = fullOut2.indexOf("/* __AGY_ZHCN_SIDECAR_OVERLAY_BEGIN__ */");
+  const main2 = overlayIdx2 > 0 ? fullOut2.slice(0, overlayIdx2) : fullOut2;
+
+  assert.doesNotThrow(() => new vm.Script(main2));
+  assert.match(main2, /planName:\(globalThis\.__AGY_ZHCN_TRANSLATE_PLAN__\?globalThis\.__AGY_ZHCN_TRANSLATE_PLAN__\(k\):k\)/);
+  assert.match(main2, /buttonText:\(globalThis\.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__\?globalThis\.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__\(l\|\|"Upgrade"\):\(l\|\|"升级"\)\)/);
+  assert.match(main2, /accessText:\(globalThis\.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__\?globalThis\.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__\(l\|\|"Upgrade for access"\):\(l\|\|"升级以获取访问权限"\)\)/);
+  assert.match(main2, /"data-testid":"model-selector-plan-locked-header"\},\(globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\?globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\(c\):c\)\?\?"你当前的方案暂不可用"/);
+  assert.match(main2, /"，暂不可用，将在浏览器中打开"/);
+  assert.match(main2, /"（将在浏览器中打开）"/);
+  assert.match(main2, /title:"用量".*"查看用量"/);
+  assert.match(main2, /"查看订阅方案"/);
+  assert.match(main2, /globalThis\.__AGY_ZHCN_TRANSLATE_PLAN__\(a\)/);
+  assert.match(main2, /primaryAction:x\?\{label:\(globalThis\.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__\?globalThis\.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__\(n\|\|"Upgrade"\):\(n\|\|"升级"\)\)/);
+  assert.match(main2, /primaryAction:\{label:\(globalThis\.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__\?globalThis\.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__\(B\.appealLinkText\):B\.appealLinkText\)/);
+  assert.match(main2, /globalThis\.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__\(d\|\|"See plans"\)/);
+  assert.match(main2, /globalThis\.__AGY_ZHCN_TRANSLATE_PLAN__\(a\.tierDisplayName\|\|a\.userTier\)/);
+  assert.match(main2, /"适用于 ",b," 项目"/);
+  assert.match(main2, /"位置："/);
+  assert.match(main2, /title:"模型配额",subtitle:\(globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\?globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\(x\):x\)/);
+  assert.match(main2, /globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\(a\.description\)/);
+  assert.match(main2, /globalThis\.__AGY_ZHCN_TRANSLATE_TAG__\(d\)/);
+  assert.match(main2, /globalThis\.__AGY_ZHCN_TRANSLATE_MODEL_DESC__\(a\)/);
 });
