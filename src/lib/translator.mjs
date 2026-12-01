@@ -482,6 +482,11 @@ export function createRuntimeOverlay(dictionary) {
     "Antigravity Plus Quota": "Antigravity Plus 配额",
     "Antigravity Base Quota": "Antigravity 基础配额",
     "Antigravity Enterprise Quota": "Antigravity 企业版配额",
+    "Antigravity Individual Quota": "Antigravity 个人版配额",
+    "Antigravity Team Quota": "Antigravity 团队版配额",
+    "Antigravity Teams Quota": "Antigravity 团队版配额",
+    "Antigravity Business Quota": "Antigravity 企业版配额",
+    "Antigravity Standard Quota": "Antigravity 标准版配额",
     "Starter Quota": "入门版配额",
     "Pro Quota": "专业版配额",
     "Ultra Quota": "旗舰版配额",
@@ -489,11 +494,30 @@ export function createRuntimeOverlay(dictionary) {
     "Plus Quota": "Plus 配额",
     "Base Quota": "基础配额",
     "Enterprise Quota": "企业版配额",
+    "Individual Quota": "个人版配额",
+    "Team Quota": "团队版配额",
+    "Teams Quota": "团队版配额",
+    "Business Quota": "企业版配额",
+    "Standard Quota": "标准版配额",
+    "Antigravity Business": "Antigravity 企业版",
+    "Gemini Enterprise": "Gemini 企业版",
+    "Gemini Code Assist Standard": "Gemini Code Assist 标准版",
+    "Gemini Code Assist Enterprise": "Gemini Code Assist 企业版",
     "Google AI Plus": "Google AI Plus",
     "Google AI Pro": "Google AI Pro",
     "Google AI Ultra": "Google AI Ultra",
     "Free Tier": "免费版",
+    "Free tier": "免费版",
     "Free": "免费版",
+    "Enterprise": "企业版",
+    "Business": "企业版",
+    "Individual": "个人版",
+    "Team": "团队版",
+    "Teams": "团队版",
+    "Standard": "标准版",
+    "Internal": "内部版",
+    "Preview": "预览版",
+    "Beta": "测试版",
     "Enterprise Gateway": "企业网关"
   };
 
@@ -503,6 +527,8 @@ export function createRuntimeOverlay(dictionary) {
     if (__planNameMap[trimmed]) return __planNameMap[trimmed];
     var dictHit = exactTranslations.get(trimmed);
     if (dictHit !== undefined && !/Pro\\s+配额|Ultra\\s+配额|限额/.test(dictHit)) return dictHit;
+    var tr = translateValue(trimmed);
+    if (tr !== null && tr !== trimmed && !/Pro\\s+配额|Ultra\\s+配额|限额/.test(tr)) return tr;
     return trimmed
       .replace(/\\bStarter Quota\\b/gi, "入门版配额")
       .replace(/\\bPro Quota\\b/gi, "专业版配额")
@@ -511,28 +537,103 @@ export function createRuntimeOverlay(dictionary) {
       .replace(/\\bPlus Quota\\b/gi, "Plus 配额")
       .replace(/\\bBase Quota\\b/gi, "基础配额")
       .replace(/\\bEnterprise Quota\\b/gi, "企业版配额")
+      .replace(/\\bIndividual Quota\\b/gi, "个人版配额")
+      .replace(/\\bTeams? Quota\\b/gi, "团队版配额")
+      .replace(/\\bBusiness Quota\\b/gi, "企业版配额")
+      .replace(/\\bStandard Quota\\b/gi, "标准版配额")
       .replace(/\\bFree Tier\\b/gi, "免费版")
       .replace(/\\bQuota\\b/gi, "配额");
+  }
+
+  const __upgradeBtnExactMap = {
+    "Upgrade": "升级",
+    "Manage": "管理",
+    "Manage plan": "管理方案",
+    "Manage Plan": "管理方案",
+    "Manage subscription": "管理订阅",
+    "Manage Subscription": "管理订阅",
+    "Manage license": "管理许可证",
+    "Manage License": "管理许可证",
+    "Learn more": "了解更多",
+    "Learn More": "了解更多",
+    "See plans": "查看方案",
+    "See Plans": "查看方案",
+    "View plans": "查看订阅方案",
+    "View Plans": "查看订阅方案",
+    "Compare plans": "对比方案",
+    "Compare Plans": "对比方案",
+    "Upgrade plan": "升级订阅",
+    "Upgrade Plan": "升级订阅",
+    "Upgrade subscription": "升级订阅",
+    "Upgrade Subscription": "升级订阅",
+    "Upgrade for access": "升级以获取访问权限",
+    "Submit Appeal": "提交申诉",
+    "Subscribe": "订阅",
+    "Renew": "续订",
+    "Get started": "开始使用",
+    "Get Started": "开始使用",
+    "Contact sales": "联系销售",
+    "Contact Sales": "联系销售",
+    "Purchase Credits": "购买点数",
+    "Enable Overages": "启用超额使用",
+    "Select another model": "选择其他模型"
+  };
+
+  function __translateUpgradeButton(btn) {
+    if (typeof btn !== "string" || !btn.trim()) return btn;
+    var t = btn.trim();
+    if (/[\\u4e00-\\u9fff]/.test(t)) return btn;
+    if (__upgradeBtnExactMap[t]) return __upgradeBtnExactMap[t];
+    var mUp = t.match(/^(Upgrade|Switch|Get)(?:\\s+to)?\\s+(?:the\\s+|a\\s+|an\\s+)?(.+?)(?:\\s+plans?)?$/i);
+    if (mUp) {
+      var act = mUp[1].toLowerCase();
+      var target = __translatePlanName(mUp[2].trim().replace(/\\s+plans?$/i, ""));
+      if (act === "upgrade") return "升级至 " + target;
+      if (act === "switch") return "切换至 " + target;
+      return "获取 " + target;
+    }
+    var mSee = t.match(/^(?:See|View)\\s+(.+?)\\s+plans?$/i);
+    if (mSee) return "查看 " + __translatePlanName(mSee[1].trim()) + " 方案";
+    var mMgr = t.match(/^Manage\\s+(?:your\\s+)?(.+?)(?:\\s+(plan|subscription))?$/i);
+    if (mMgr) {
+      var subj = mMgr[1].trim();
+      var suffix = mMgr[2] ? (/subscription/i.test(mMgr[2]) ? "订阅" : "方案") : "";
+      return "管理 " + __translatePlanName(subj) + (suffix ? " " + suffix : "");
+    }
+    var tr = translateValue(t);
+    if (tr !== null) return tr;
+    return btn;
   }
 
   function __translatePlanSentence(t) {
     if (!t) return "";
     var exact = exactTranslations.get(t);
     if (exact !== undefined && !/限制|限额/.test(exact)) return exact;
-    var m1 = t.match(/^(Free users(?: and Google AI (?:Plus|Pro)(?: users)?)?|Google AI (?:Plus|Pro|Ultra) users) (?:receive|get|have|enjoy) (?:the )?(minimum base(?:line)?|base(?:line)?|higher|higher model|priority|expanded|increased|generous)?\\s*(?:rate )?(?:limits|quota) on Antigravity\\.?$/i);
+    var m1 = t.match(/^(Free(?:\\s+users)?(?:\\s+and\\s+Google AI (?:Plus|Pro)(?:\\s+users)?)?|(?:Google AI|Antigravity)\\s+(?:Plus|Pro|Ultra|Starter|Individual|Teams?|Business|Enterprise|Standard)(?:\\s+and\\s+(?:Google AI\\s+)?(?:Pro|Ultra))?\\s+users|(?:Enterprise|Business|Individual|Teams?|Pay-as-you-go|Starter)\\s+users)\\s+(?:receive|get|have|enjoy)\\s+(?:the\\s+)?(minimum base(?:line)?|base(?:line)?|highest|higher|higher model|priority|expanded|increased|generous)?\\s*(?:rate\\s+)?(?:limits|quota)(?:\\s+on\\s+Antigravity)?\\.?$/i);
     if (m1) {
       var who = m1[1]
-        .replace(/Free users and Google AI Plus(?: users)?/i, "免费用户与 Google AI Plus 用户")
-        .replace(/Free users and Google AI Pro(?: users)?/i, "免费用户与 Google AI Pro 用户")
-        .replace(/Free users/i, "免费用户")
-        .replace(/Google AI Plus users/i, "Google AI Plus 用户")
-        .replace(/Google AI Pro users/i, "Google AI Pro 用户")
-        .replace(/Google AI Ultra users/i, "Google AI Ultra 用户");
+        .replace(/Free(?:\\s+users)?\\s+and\\s+Google AI Plus(?:\\s+users)?/i, "免费用户与 Google AI Plus 用户")
+        .replace(/Free(?:\\s+users)?\\s+and\\s+Google AI Pro(?:\\s+users)?/i, "免费用户与 Google AI Pro 用户")
+        .replace(/Free\\s+users/i, "免费用户")
+        .replace(/Google AI (Plus|Pro|Ultra) and (Plus|Pro|Ultra) users/i, "Google AI $1 与 $2 用户")
+        .replace(/Google AI (Plus|Pro|Ultra) users/i, "Google AI $1 用户")
+        .replace(/Antigravity\\s+Starter\\s+users/i, "Antigravity 入门版用户")
+        .replace(/Antigravity\\s+Individual\\s+users/i, "Antigravity 个人版用户")
+        .replace(/Antigravity\\s+Teams?\\s+users/i, "Antigravity 团队版用户")
+        .replace(/Antigravity\\s+(?:Business|Enterprise)\\s+users/i, "Antigravity 企业版用户")
+        .replace(/Antigravity\\s+Standard\\s+users/i, "Antigravity 标准版用户")
+        .replace(/Antigravity\\s+(Plus|Pro|Ultra)\\s+users/i, "Antigravity $1 用户")
+        .replace(/Starter\\s+users/i, "入门版用户")
+        .replace(/Individual\\s+users/i, "个人版用户")
+        .replace(/Teams?\\s+users/i, "团队版用户")
+        .replace(/(?:Enterprise|Business)\\s+users/i, "企业版用户")
+        .replace(/Pay-as-you-go\\s+users/i, "按量付费用户");
       var tierMap = {
         "minimum base": "最低基础配额",
         "minimum baseline": "最低基础配额",
         "base": "基础配额",
         "baseline": "基础配额",
+        "highest": "最高配额",
         "higher": "更高配额",
         "higher model": "更高的模型配额",
         "priority": "优先配额",
@@ -541,17 +642,18 @@ export function createRuntimeOverlay(dictionary) {
         "generous": "充裕配额"
       };
       var tier = tierMap[(m1[2] || "base").toLowerCase()] || "基础配额";
-      return who + "在 Antigravity 上享有" + tier + "。";
+      return /on\\s+Antigravity\\.?$/i.test(t) ? (who + "在 Antigravity 上享有" + tier + "。") : (who + "享有" + tier + "。");
     }
-    var m2 = t.match(/^(?:You can\\s+)?(?:upgrade|switch) to (?:the |a |an )?(.+?)(?:\\s+(or above|or higher))?\\s*(?:plans?\\s*)?(?:for|to (?:receive|get|unlock|access|enjoy))\\s+(higher|priority|expanded|increased|unlimited|more)\\s+(?:model\\s+)?(?:rate\\s+)?(?:limits|quota)\\.?$/i);
+    var m2 = t.match(/^(?:You can\\s+)?(?:upgrade|switch) to (?:the |a |an )?(.+?)(?:\\s+(or above|or higher))?\\s*(?:plans?\\s*)?(?:for|to (?:receive|get|unlock|access|enjoy))\\s+(?:the\\s+)?(highest|higher|priority|expanded|increased|unlimited|more)\\s+(?:model\\s+)?(?:rate\\s+)?(?:limits|quota)\\.?$/i);
     if (m2) {
       var targetPlan = m2[1].trim()
         .replace(/\\s+(?:plans?|tier)$/i, "")
         .replace(/\\bor\\b/gi, "或");
       var suffix = (/[\\u4e00-\\u9fff]$/.test(targetPlan) ? "" : " ") + (m2[2] ? "或更高方案" : "方案");
-      return "你可以升级至 " + targetPlan + suffix + "以获取更高配额。";
+      var qLabel = m2[3].toLowerCase() === "highest" ? "最高配额" : "更高配额";
+      return "你可以升级至 " + targetPlan + suffix + "以获取" + qLabel + "。";
     }
-    var m3 = t.match(/^(?:Upgrade|Switch) to (?:a |an )?(.+?)(?:\\s+(or above|or higher))?\\s*(?:plan)?\\s*(?:for|to get|to receive)\\s+(?:higher|more)\\s+(?:rate\\s+)?(?:limits|quota)\\.?$/i);
+    var m3 = t.match(/^(?:Upgrade|Switch) to (?:a |an )?(.+?)(?:\\s+(or above|or higher))?\\s*(?:plan)?\\s*(?:for|to get|to receive)\\s+(?:higher|highest|more)\\s+(?:rate\\s+)?(?:limits|quota)\\.?$/i);
     if (m3) {
       var p3 = m3[1].trim().replace(/\\s+plans?$/i, "");
       var s3 = (/[\\u4e00-\\u9fff]$/.test(p3) ? "" : " ") + (m3[2] ? "或更高方案" : "方案");
@@ -565,6 +667,11 @@ export function createRuntimeOverlay(dictionary) {
         return "当前账号暂不符合通过 " + via4 + suffix4 + "获取更高配额的资格。";
       }
       return "当前账号暂不符合获取更高配额的资格。";
+    }
+    var m5 = t.match(/^Available\\s+(?:only\\s+)?on\\s+(paid\\s+)?(.+?)\\s+plans?\\.\\s*Not\\s+included\\s+with\\s+your\\s+current\\s+plan\\.?$/i);
+    if (m5) {
+      var p5 = m5[2].trim().replace(/\\band\\b/gi, "与");
+      return (m5[1] ? "仅限付费 " : "仅限 ") + p5 + " 方案使用。当前方案不包含此模型。";
     }
     var tr = translateValue(t);
     if (tr !== null && !/限额|速率限制|最高限制|最低基础限制|更高额度限制/.test(tr)) return tr;
@@ -1043,12 +1150,45 @@ export function createRuntimeOverlay(dictionary) {
     return null;
   }
 
+  const __tagTitleExactMap = {
+    "Notice": "提示",
+    "Unavailable": "不可用",
+    "New": "新",
+    "Fast": "快速",
+    "Default": "默认",
+    "Leaving Soon": "即将下线",
+    "Leaving soon": "即将下线",
+    "Paid Pro": "付费 Pro",
+    "Paid Plus": "付费 Plus",
+    "Paid Ultra": "付费 Ultra",
+    "Preview": "预览版",
+    "Experimental": "实验性",
+    "Beta": "测试版",
+    "Enterprise": "企业版",
+    "Teams": "团队版",
+    "Team": "团队版",
+    "Not PII/NTK": "不含 PII/NTK"
+  };
+
+  function __translateModelTagTitle(title) {
+    if (typeof title !== "string" || !title.trim()) return title;
+    var t = title.trim();
+    if (/[\\u4e00-\\u9fff]/.test(t)) return title;
+    if (__tagTitleExactMap[t]) return __tagTitleExactMap[t];
+    var mPaid = t.match(/^Paid\\s+(.+)$/i);
+    if (mPaid) return "付费 " + mPaid[1].trim();
+    var tr = translateValue(t);
+    if (tr !== null) return tr;
+    return title;
+  }
+
   function __translateModelTagDesc(desc) {
     if (typeof desc !== "string" || !desc.trim()) return desc;
     var t = desc.trim();
+    if (/[\\u4e00-\\u9fff]/.test(t)) return desc;
     var hit = exactTranslations.get(t);
     if (hit !== undefined) return hit;
-    var mOffload = t.match(/^([A-Za-z0-9 .+-]+)\s+that\s+may\s+offload\s+routine\s+steps\s+to\s+([A-Za-z0-9 .+-]+)\.\s*Same\s+([A-Za-z0-9 .+-]+)-level\s+quality,\s*fewer\s+tokens\s+used\.?$/i);
+    var mOffload = t.match(/^([A-Za-z0-9 .+-]+)\\s+that\\s+may\\s+offload\\s+routine\\s+steps\\s+to\\s+([A-Za-z0-9 .+-]+)\\.\\s*Same\\s+([A-Za-z0-9 .+-]+)-level\\s+quality,\\s*fewer\\s+tokens\\s+used\\.?$/i);
     if (mOffload) {
       return "可将常规步骤交由 " + mOffload[2].trim() + " 分担执行的 " + mOffload[1].trim() + " 模型。保持同等的 " + mOffload[3].trim() + " 级质量，消耗更少 Token。";
     }
@@ -1062,10 +1202,13 @@ export function createRuntimeOverlay(dictionary) {
     if (mLeaving) {
       return "建议使用 " + mLeaving[1].trim() + "，模型质量更优且配额消耗更低。此模型将于 " + __fmtEnDate(mLeaving[2].trim()) + " 下线。";
     }
-    var mPaidPlan = t.match(/^Available\\s+on\\s+paid\\s+(.+?)\\s+plans?\\.\\s*Not\\s+included\\s+with\\s+your\\s+current\\s+plan\\.?$/i);
+    var mPaidPlan = t.match(/^Available\\s+(?:only\\s+)?on\\s+(paid\\s+)?(.+?)\\s+plans?\\.\\s*Not\\s+included\\s+with\\s+your\\s+current\\s+plan\\.?$/i);
     if (mPaidPlan) {
-      return "仅限付费 " + mPaidPlan[1].trim() + " 方案使用。当前方案不包含此模型。";
+      var pList = mPaidPlan[2].trim().replace(/\\band\\b/gi, "与");
+      return (mPaidPlan[1] ? "仅限付费 " : "仅限 ") + pList + " 方案使用。当前方案不包含此模型。";
     }
+    var planSent = __translatePlanSentence(t);
+    if (planSent !== null) return planSent;
     var tr = translateValue(desc);
     if (tr !== null) return tr;
     return desc;
@@ -1074,6 +1217,8 @@ export function createRuntimeOverlay(dictionary) {
   globalThis.__AGY_ZHCN_TRANSLATE_PLUGIN_DESC__ = __translatePluginDesc;
   globalThis.__AGY_ZHCN_TRANSLATE_PLAN__ = __translatePlanName;
   globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__ = __translatePlanDesc;
+  globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__ = __translateUpgradeButton;
+  globalThis.__AGY_ZHCN_TRANSLATE_TAG__ = __translateModelTagTitle;
   globalThis.__AGY_ZHCN_TRANSLATE_CHAPTER__ = __translateChapterTitle;
   globalThis.__AGY_ZHCN_TRANSLATE_DUR__ = __fmtDurToZh;
   globalThis.__AGY_ZHCN_TRANSLATE_MODEL_DESC__ = __translateModelTagDesc;
@@ -4158,13 +4303,13 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     sourceText,
     '=a=>a.modelOrAlias?{label:a.label',
     /([a-zA-Z0-9_$]+)=a=>a\.modelOrAlias\?\{label:a\.label,value:a\.modelOrAlias\.choice\.case==="model"\?a\.modelOrAlias\.choice\.value:([A-Za-z0-9_$]+)\.Model\.UNSPECIFIED,modelAlias:a\.modelOrAlias\.choice\.case==="alias"\?a\.modelOrAlias\.choice\.value:void 0,disabled:a\.disabled,supportedMimeTypes:new Map\(Object\.entries\(a\.supportedMimeTypes\)\),quotaInfo:a\.quotaInfo,tagTitle:a\.tagTitle,tagDescription:a\.tagDescription,/,
-    '$1=a=>a.modelOrAlias?{label:(a.label==="GPT-OSS 120B (Medium)"?"GPT-OSS 120B (中)":typeof a.label==="string"?a.label.replace(/\\s*\\(Thinking\\)/gi," (思考)"):a.label),value:a.modelOrAlias.choice.case==="model"?a.modelOrAlias.choice.value:$2.Model.UNSPECIFIED,modelAlias:a.modelOrAlias.choice.case==="alias"?a.modelOrAlias.choice.value:void 0,disabled:a.disabled,supportedMimeTypes:new Map(Object.entries(a.supportedMimeTypes)),quotaInfo:a.quotaInfo,tagTitle:({"Notice":"提示","Unavailable":"不可用","New":"新","Fast":"快速","Default":"默认","Leaving Soon":"即将下线","Leaving soon":"即将下线","Paid Pro":"付费 Pro","Paid Plus":"付费 Plus","Paid Ultra":"付费 Ultra"}[a.tagTitle]||globalThis.__AGY_ZHCN_TRANSLATE__?.(a.tagTitle)||a.tagTitle),tagDescription:a.tagDescription==="GPT-OSS will be removed from Antigravity on November 2, 2026."?"GPT-OSS 将于 2026 年 11 月 2 日从 Antigravity 中移除。":(a.tagDescription&&(globalThis.__AGY_ZHCN_TRANSLATE_MODEL_DESC__?.(a.tagDescription)||globalThis.__AGY_ZHCN_TRANSLATE__?.(a.tagDescription)||a.tagDescription)),'
+    '$1=a=>a.modelOrAlias?{label:(a.label==="GPT-OSS 120B (Medium)"?"GPT-OSS 120B (中)":typeof a.label==="string"?a.label.replace(/\\s*\\(Thinking\\)/gi," (思考)"):a.label),value:a.modelOrAlias.choice.case==="model"?a.modelOrAlias.choice.value:$2.Model.UNSPECIFIED,modelAlias:a.modelOrAlias.choice.case==="alias"?a.modelOrAlias.choice.value:void 0,disabled:a.disabled,supportedMimeTypes:new Map(Object.entries(a.supportedMimeTypes)),quotaInfo:a.quotaInfo,tagTitle:(globalThis.__AGY_ZHCN_TRANSLATE_TAG__?globalThis.__AGY_ZHCN_TRANSLATE_TAG__(a.tagTitle):({"Notice":"提示","Unavailable":"不可用","New":"新","Fast":"快速","Default":"默认","Leaving Soon":"即将下线","Leaving soon":"即将下线","Paid Pro":"付费 Pro","Paid Plus":"付费 Plus","Paid Ultra":"付费 Ultra"}[a.tagTitle]||globalThis.__AGY_ZHCN_TRANSLATE__?.(a.tagTitle)||a.tagTitle)),tagDescription:a.tagDescription==="GPT-OSS will be removed from Antigravity on November 2, 2026."?"GPT-OSS 将于 2026 年 11 月 2 日从 Antigravity 中移除。":(a.tagDescription&&(globalThis.__AGY_ZHCN_TRANSLATE_MODEL_DESC__?.(a.tagDescription)||globalThis.__AGY_ZHCN_TRANSLATE__?.(a.tagDescription)||a.tagDescription)),'
   );
 
   // 兜底支持已解构参数的适配层
   sourceText = sourceText.replace(
     /\{label:a\.label,value:a\.modelOrAlias\.choice\.case==="model"\?a\.modelOrAlias\.choice\.value:([A-Za-z0-9_$]+)\.Model\.UNSPECIFIED,modelAlias:a\.modelOrAlias\.choice\.case==="alias"\?a\.modelOrAlias\.choice\.value:void 0,disabled:a\.disabled,supportedMimeTypes:new Map\(Object\.entries\(a\.supportedMimeTypes\)\),quotaInfo:a\.quotaInfo,tagTitle:a\.tagTitle,tagDescription:a\.tagDescription,/,
-    '{label:(a.label==="GPT-OSS 120B (Medium)"?"GPT-OSS 120B (中)":typeof a.label==="string"?a.label.replace(/\\s*\\(Thinking\\)/gi," (思考)"):a.label),value:a.modelOrAlias.choice.case==="model"?a.modelOrAlias.choice.value:$1.Model.UNSPECIFIED,modelAlias:a.modelOrAlias.choice.case==="alias"?a.modelOrAlias.choice.value:void 0,disabled:a.disabled,supportedMimeTypes:new Map(Object.entries(a.supportedMimeTypes)),quotaInfo:a.quotaInfo,tagTitle:({"Notice":"提示","Unavailable":"不可用","New":"新","Fast":"快速","Default":"默认","Leaving Soon":"即将下线","Leaving soon":"即将下线","Paid Pro":"付费 Pro","Paid Plus":"付费 Plus","Paid Ultra":"付费 Ultra"}[a.tagTitle]||globalThis.__AGY_ZHCN_TRANSLATE__?.(a.tagTitle)||a.tagTitle),tagDescription:a.tagDescription==="GPT-OSS will be removed from Antigravity on November 2, 2026."?"GPT-OSS 将于 2026 年 11 月 2 日从 Antigravity 中移除。":(a.tagDescription&&(globalThis.__AGY_ZHCN_TRANSLATE_MODEL_DESC__?.(a.tagDescription)||globalThis.__AGY_ZHCN_TRANSLATE__?.(a.tagDescription)||a.tagDescription)),'
+    '{label:(a.label==="GPT-OSS 120B (Medium)"?"GPT-OSS 120B (中)":typeof a.label==="string"?a.label.replace(/\\s*\\(Thinking\\)/gi," (思考)"):a.label),value:a.modelOrAlias.choice.case==="model"?a.modelOrAlias.choice.value:$1.Model.UNSPECIFIED,modelAlias:a.modelOrAlias.choice.case==="alias"?a.modelOrAlias.choice.value:void 0,disabled:a.disabled,supportedMimeTypes:new Map(Object.entries(a.supportedMimeTypes)),quotaInfo:a.quotaInfo,tagTitle:(globalThis.__AGY_ZHCN_TRANSLATE_TAG__?globalThis.__AGY_ZHCN_TRANSLATE_TAG__(a.tagTitle):({"Notice":"提示","Unavailable":"不可用","New":"新","Fast":"快速","Default":"默认","Leaving Soon":"即将下线","Leaving soon":"即将下线","Paid Pro":"付费 Pro","Paid Plus":"付费 Plus","Paid Ultra":"付费 Ultra"}[a.tagTitle]||globalThis.__AGY_ZHCN_TRANSLATE__?.(a.tagTitle)||a.tagTitle)),tagDescription:a.tagDescription==="GPT-OSS will be removed from Antigravity on November 2, 2026."?"GPT-OSS 将于 2026 年 11 月 2 日从 Antigravity 中移除。":(a.tagDescription&&(globalThis.__AGY_ZHCN_TRANSLATE_MODEL_DESC__?.(a.tagDescription)||globalThis.__AGY_ZHCN_TRANSLATE__?.(a.tagDescription)||a.tagDescription)),'
   );
 
   // 模型选择器标签徽章组件汉化（Notice -> 提示，Unavailable -> 不可用，兼容多版本混淆名）
@@ -4668,7 +4813,7 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   );
   sourceText = sourceText.replace(
     'd||"See plans"',
-    'd||"查看方案"'
+    '(globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__?globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__(d||"See plans"):(d||"查看方案"))'
   );
   sourceText = sourceText.replace(
     'b=`${f} ${b}`',
@@ -5356,7 +5501,7 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     sourceText,
     'upgradeButtonText||"Upgrade"',
     /([a-zA-Z0-9_$]+(?:\??\.userTier\??)?\.upgradeButtonText)\|\|"Upgrade"/g,
-    '({"Upgrade":"升级","Manage":"管理","Learn more":"了解更多","Learn More":"了解更多"}[$1]||$1||"升级")'
+    '(globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__?globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__($1||"Upgrade"):($1||"升级"))'
   );
   sourceText = sourceText.replace(
     /label:"Google One [Rr]eferral",description:"Share your referral link with friends",rightElement:([A-Za-z_$][\w$]*)\.createElement\(([a-zA-Z0-9_$]+),\{variant:"secondary",size:"sm","data-testid":"g1-referral-invite-button",onClick:([^}]+)\}\},"Invite a Friend"\)/g,
@@ -5413,6 +5558,87 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     '=(a,b,c,d,f,g)=>{if(g)return a=',
     /([a-zA-Z0-9_$]+)=\(a,b,c,d,f,g\)=>\{if\(g\)return a=a(?:\?\.trim\(\))?\|\|"this model",b&&\(b=new Date\(b\),!Number\.isNaN\(b\.getTime\(\)\)\)\?`Your quota for \$\{a\} will reset on \$\{b\.toLocaleString\(\)\}\. (?:Switch to another available model to continue\.|请切换到其他可用模型以继续。)`:`Your quota for \$\{a\} has been reached\. (?:Switch to another available model to continue\.|请切换到其他可用模型以继续。)`;g="";var h=d!==void 0;h&&c&&\(f===void 0\|\|d<f\)&&\(g=`You need \$\{f\?"at least "\+f:"more"\} AI Credits to send messages\. To continue using \$\{a\|\|"this model"\} now, purchase more AI Credits\.`\);if\(b\)try\{let k=[\s\r\n]*\(new Date\(b\)\)\.toLocaleString\(\);[\s\r\n]*g\+=` (?:Your plan's baseline quota will refresh on|你的方案基线配额将于) \$\{k\}(?:\.| 刷新。)`\}catch\(k\)\{console\.warn\("Failed to parse quota reset timestamp",k\)\}h&&!c&&\(g\+=" (?:To continue using this model now, enable AI Credit overages\.|若要立即继续使用此模型，请启用 AI 点数超额使用。)"\);return g\};/g,
     '$1=(a,b,c,d,f,g)=>{if(g)return a=a?.trim()||"此模型",b&&(b=new Date(b),!Number.isNaN(b.getTime()))?`你的 ${a} 配额将于 ${b.toLocaleString()} 重置。请切换到其他可用模型以继续。`:`你的 ${a} 配额已达上限。请切换到其他可用模型以继续。`;g="";var h=d!==void 0;h&&c&&(f===void 0||d<f)&&(g=`你还需要 ${f?"至少 "+f:"更多"} AI 点数才能继续发送消息。若要立即继续使用${a||"此模型"}，请购买更多 AI 点数。`);if(b)try{let k=(new Date(b)).toLocaleString();g+=` 你的方案基线配额将于 ${k} 刷新。`}catch(k){console.warn("Failed to parse quota reset timestamp",k)}h&&!c&&(g+=" 若要立即继续使用此模型，请启用 AI 点数超额使用。");return g};'
+  );
+  // 2.36.0 跨版本：全订阅等级变量全覆盖（模型选择器 Hjd/Cjd/Gjd、标题栏体验标签 Tud、配额通知 Rvc/Tvc/Uvc、许可证 P4b/T4b、配额分组 L9b/Model Quota 与 D5 标签）
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"argon_model_selector"',
+    /([a-zA-Z0-9_$]+)=([a-zA-Z0-9_$]+)\?\.description\|\|\2\?\.name\|\|"",([a-zA-Z0-9_$]+)=\2\?\.upgradeButtonText;return\(0,([A-Za-z_$][\w$]*)\.useMemo\)\(\(\)=>([a-zA-Z0-9_$]+)\?\{planName:\1,buttonText:\3\|\|"Upgrade",[\s\r\n]*accessText:\3\|\|"Upgrade for access",openUpgrade:([a-zA-Z0-9_$]+)\}:void 0,\[\5,\1,\3,\6\]\)/g,
+    '$1=$2?.description||$2?.name||"",$3=$2?.upgradeButtonText;return(0,$4.useMemo)(()=>$5?{planName:(globalThis.__AGY_ZHCN_TRANSLATE_PLAN__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN__($1):$1),buttonText:(globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__?globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__($3||"Upgrade"):($3||"升级")),accessText:(globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__?globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__($3||"Upgrade for access"):($3||"升级以获取访问权限")),openUpgrade:$6}:void 0,[$5,$1,$3,$6])'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"model-selector-plan-locked-header"',
+    /"data-testid":"model-selector-plan-locked-header"\},([a-zA-Z0-9_$]+)\?\?"Not available on your plan"/g,
+    '"data-testid":"model-selector-plan-locked-header"},(globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__($1):$1)??"你当前的方案暂不可用"'
+  );
+  sourceText = sourceText.replaceAll(',", not available, opens in your browser"', ',"，暂不可用，将在浏览器中打开"');
+  sourceText = sourceText.replaceAll('," (opens in your browser)"', ',"（将在浏览器中打开）"');
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"model-selector-view-usage"',
+    /title:"Usage",onOpenChange:\(\)=>\{\}\},([A-Za-z_$][\w$]*)\.createElement\(([a-zA-Z0-9_$]+),\{"data-testid":"model-selector-view-usage"\},([\s\S]{0,160}?)"View Usage"/g,
+    'title:"用量",onOpenChange:()=>{}},$1.createElement($2,{"data-testid":"model-selector-view-usage"},$3"查看用量"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"upgrade_subscription_clicked"',
+    /className:"underline hover:opacity-80 transition-opacity text-link"\},"View plans"\)/g,
+    'className:"underline hover:opacity-80 transition-opacity text-link"},"查看订阅方案")'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'clientExperienceTag',
+    /var ([a-zA-Z0-9_$]+)=\(\)=>\{var a=([a-zA-Z0-9_$]+\([a-zA-Z0-9_$]+\))\?\.userTier\?\.clientExperienceTag;return a\?([A-Za-z_$][\w$]*)\.createElement\("div",\{className:"text-sm font-medium bg-muted rounded px-1 py-0\.5 ml-1"\},\3\.createElement\("span",null,a\)\):null\};/g,
+    'var $1=()=>{var a=$2?.userTier?.clientExperienceTag;return a?$3.createElement("div",{className:"text-sm font-medium bg-muted rounded px-1 py-0.5 ml-1"},$3.createElement("span",null,(globalThis.__AGY_ZHCN_TRANSLATE_PLAN__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN__(a):a))):null};'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'ARGON_LIMIT_REACHED_BANNER',
+    /primaryAction:([a-zA-Z0-9_$]+)\?\{label:([a-zA-Z0-9_$]+)\|\|"Upgrade",onClick:/g,
+    'primaryAction:$1?{label:(globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__?globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__($2||"Upgrade"):($2||"升级")),onClick:'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '.appealLinkText',
+    /primaryAction:\{label:([a-zA-Z0-9_$]+)\.appealLinkText,onClick:/g,
+    'primaryAction:{label:(globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__?globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__($1.appealLinkText):$1.appealLinkText),onClick:'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '.tierDisplayName||',
+    /([a-zA-Z0-9_$]+\.tierDisplayName\|\|[a-zA-Z0-9_$]+\.userTier)/g,
+    '(globalThis.__AGY_ZHCN_TRANSLATE_PLAN__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN__($1):$1)'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Available for "',
+    /"Available for ",([a-zA-Z0-9_$]+)," project"/g,
+    '"适用于 ",$1," 项目"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Location: "',
+    /"Location: ",([a-zA-Z0-9_$]+)\.location\|\|"Global"/g,
+    '"位置：",($1.location==="Global"||!$1.location?"全局":$1.location)'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'title:"Model Quota"',
+    /\{title:"Model Quota",subtitle:([a-zA-Z0-9_$]+)\}/g,
+    '{title:"模型配额",subtitle:(globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__($1):$1)}'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'a.buckets&&a.buckets.length>0',
+    /function ([a-zA-Z0-9_$]+)\(\{group:a\}\)\{var b=\(0,([A-Za-z_$][\w$]*)\.useId\)\(\),c=a\.buckets&&a\.buckets\.length>0;/g,
+    'function $1({group:a}){var b=(0,$2.useId)(),c=a.buckets&&a.buckets.length>0;if(a.description){var _d=globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__(a.description):a.description;if(_d!==a.description)a={...a,description:_d};}'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'a.tagTitle?.trim();a=a.tagDescription?.trim()',
+    /var ([a-zA-Z0-9_$]+)=\(\{option:a,iconOnly:b=!1\}\)=>\{var c=([a-zA-Z0-9_$]+)\(\),d=a\.tagTitle\?\.trim\(\);a=a\.tagDescription\?\.trim\(\);/g,
+    'var $1=({option:a,iconOnly:b=!1})=>{var c=$2(),d=a.tagTitle?.trim();a=a.tagDescription?.trim();if(d&&globalThis.__AGY_ZHCN_TRANSLATE_TAG__)d=globalThis.__AGY_ZHCN_TRANSLATE_TAG__(d);if(a&&globalThis.__AGY_ZHCN_TRANSLATE_MODEL_DESC__)a=globalThis.__AGY_ZHCN_TRANSLATE_MODEL_DESC__(a);'
   );
 
   // [核心修复 7] 首次引导最后一步弹窗（模块化拆分，容忍换行/变量名变更与遥测文案差异）
