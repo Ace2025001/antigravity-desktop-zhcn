@@ -18,7 +18,7 @@ A **Simplified Chinese (zh-CN) language pack / Chinese patch** for the **Google 
 
 1. Download [**Antigravity-Windows+Mac.zip**](https://github.com/Ace2025001/antigravity-desktop-zhcn/releases/latest/download/Antigravity-Windows%2BMac.zip) and extract it, then run it from the extracted folder.
 2. Open `win启动` (Windows) or `mac启动` (macOS).
-3. Run **`启动中文`** (Start Chinese). Use **`卸载汉化`** (uninstall) to restore English, and manage settings or check updates from **汉化中心** in the top-left `Antigravity` menu inside the client.
+3. Run **`启动中文`** (Start Chinese). Open **汉化中心** in the top-left `Antigravity` menu (the system menu bar on Mac) inside the client to manage settings, check updates, or switch instantly between Chinese and official English without uninstalling. When you want to **completely uninstall** the pack and restore original client files, run **`卸载汉化`**.
 
 ![Antigravity localization center inside the client: open from the top-left Antigravity menu to check version, inspect updates, and change settings](docs/images/zhcn-pack-center.png)
 
@@ -48,7 +48,7 @@ The first run asks setup questions; press Enter to accept the recommended values
 
 ## Features
 
-- **汉化中心 (Pack Center)**: open it from the top-left `Antigravity` menu (the system menu bar on Mac) to see versions, check for updates and change every setting; hover for hints, one click saves.
+- **汉化中心 (Pack Center)**: open it from the top-left `Antigravity` menu (the system menu bar on Mac) to see versions, check for updates, toggle instantly between Chinese and official English, and change every setting; hover for hints, one click saves.
 - **Ready to run**: bundled runtime, no Node.js needed; finds the client automatically.
 - **Thorough**: 17,000+ curated translations: menus, tray, settings, agent execution traces and tool calls (file edits, shell commands with exit codes, MCP tools, image generation), the Swarm side panel, the plugin marketplace (100+ plugins), quotas and input shortcuts. Names such as `agy` CLI, Catppuccin and Dracula are kept.
 - **Reversible**: one click restores the official English client; on Mac the official app is kept and a Chinese copy is built alongside.
@@ -65,7 +65,7 @@ The first run asks setup questions; press Enter to accept the recommended values
 ## FAQ
 
 - **Will using this language pack get my account banned?** **No — the language pack itself will not cause a ban:** it only replaces on-screen English UI labels locally on your computer without touching your login credentials or any requests sent to Google, and all source code is open for inspection (restore English anytime via `卸载汉化`). Bans are typically triggered by account or policy issues under Google's Terms of Service — such as public shared network nodes used by thousands of people / low-reputation shared exit IPs, frequent region switching, feeding models into third-party AI tools via reverse proxies, mismatches between account profile and sign-in region, or account sharing, group-buy accounts, and multi-location concurrent logins.
-- **Restore English?** Save your work and run `卸载汉化`; the official English client is restored and your conversations are kept.
+- **Switch back to English or completely uninstall?** For a quick switch without uninstalling, open **汉化中心 → 界面语言** inside the client to toggle official English on or off anytime (the Pack Center menu remains available to switch back). To completely uninstall and restore original client files, save your work and run `卸载汉化`; your conversations are kept in both cases.
 - **Full pack, language update or Source code?** First-time users need the full pack only. The language update is for existing users; Source code is for developers.
 - **Updating the pack?** Keep **Language pack auto-update** enabled to update automatically on launch/quit, or download the latest release and overwrite the folder.
 - **Install with an AI agent?** Ask Claude Code, Codex, Cursor or another agent to follow [docs/ai-install.md](docs/ai-install.md).
