@@ -1822,19 +1822,25 @@ export function createRuntimeOverlay(dictionary) {
       });
       const data = await resp.json().catch(() => null);
       if (data && data.ok) {
-        const prevVal = __packPanelState.settings[key];
-        __packPanelState.settings[key] = val;
-        __packPanelState.settingsMsgOk = true;
-        if (key === "uiMode") {
-          const modeChanged = prevVal !== val || (val === "original") !== Boolean(globalThis.__AGY_ZHCN_PANEL_ONLY__);
-          __packPanelState.pendingModeReload = modeChanged;
-          __packPanelState.settingsMsg = modeChanged
-            ? ("✓ 已切换为「" + txt + "」，点击右上角“立即刷新”即可切换")
-            : ("✓ 当前已是「" + txt + "」");
+        if (key === "uiMode" && data.uiMode !== val) {
+          __packPanelState.pendingModeReload = false;
+          __packPanelState.settingsMsgOk = false;
+          __packPanelState.settingsMsg = "当前主进程为旧版，请退出并重装一次补丁后再切换";
         } else {
-          __packPanelState.settingsMsg = (key === "onlineTranslate" || key === "titleAutoTranslate")
-            ? ("✓ 已设为「" + txt + "」（部分已开页面可点右上角“刷新界面”生效）")
-            : ("✓ 已保存：「" + txt + "」");
+          const prevVal = __packPanelState.settings[key];
+          __packPanelState.settings[key] = val;
+          __packPanelState.settingsMsgOk = true;
+          if (key === "uiMode") {
+            const modeChanged = prevVal !== val || (val === "original") !== Boolean(globalThis.__AGY_ZHCN_PANEL_ONLY__);
+            __packPanelState.pendingModeReload = modeChanged;
+            __packPanelState.settingsMsg = modeChanged
+              ? ("✓ 已切换为「" + txt + "」，点击右上角“立即刷新”即可切换")
+              : ("✓ 当前已是「" + txt + "」");
+          } else {
+            __packPanelState.settingsMsg = (key === "onlineTranslate" || key === "titleAutoTranslate")
+              ? ("✓ 已设为「" + txt + "」（部分已开页面可点右上角“刷新界面”生效）")
+              : ("✓ 已保存：「" + txt + "」");
+          }
         }
       } else {
         __packPanelState.settingsMsgOk = false;

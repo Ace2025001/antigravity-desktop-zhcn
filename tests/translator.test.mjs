@@ -4999,4 +4999,21 @@ test("汉化中心支持切换官方原版英文界面，且 __AGY_ZHCN_PANEL_ON
   assert.match(allElements.map((e) => e.textContent).join("\n"), /✓ 已切换为「中文汉化」/);
   const headReloadBtn = allElements.find((e) => e.tagName === "BUTTON" && e.textContent === "立即刷新");
   assert.ok(headReloadBtn, "切换模式保存后顶部刷新按钮应变为高亮“立即刷新”");
+
+  // 2. 模拟运行在未支持 uiMode 的旧版主进程时，点击切换应给出退出重装补丁提示而非误报已切换
+  const savedUiMode = uiModeState;
+  const origFetch = sb.fetch;
+  sb.fetch = async (url, opts) => {
+    if (String(url).startsWith("agy-zhcn://settings") && opts?.method === "POST") {
+      return {
+        headers: { get: () => "application/json" },
+        json: async () => ({ ok: true, writable: true, packAutoUpdate: "off", autoFollow: "auto" }),
+      };
+    }
+    return origFetch(url, opts);
+  };
+  const origBtn = allElements.find((e) => e.attrs?.["data-setting-key"] === "uiMode" && e.attrs?.["data-setting-val"] === "original");
+  await origBtn.onclick();
+  assert.match(allElements.map((e) => e.textContent).join("\n"), /当前主进程为旧版，请退出并重装一次补丁后再切换/);
+  uiModeState = savedUiMode;
 });
