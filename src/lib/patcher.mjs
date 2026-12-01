@@ -103,13 +103,21 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
         return next;
     };
     const _zhGetSettingsFile = () => _zhPath.join(_zhGetStateDir(), 'settings.json');
+    const _zhGetInitialUiMode = () => {
+        try {
+            const raw = JSON.parse(require('fs').readFileSync(_zhGetSettingsFile(), 'utf8'));
+            if (raw && raw.uiMode === 'original') return 'original';
+        } catch (_e) {}
+        return 'zhcn';
+    };
+    let _zhUiModeCached = _zhGetInitialUiMode();
     const _zhReadSettingsState = async () => {
         const now = Date.now();
         if (globalThis.__agyZhcnSettingsCache && now - globalThis.__agyZhcnSettingsCache.at < 3000) {
             return globalThis.__agyZhcnSettingsCache;
         }
         // onlineTranslate (UI fill-in) is off unless the settings file explicitly turns it on.
-        const value = { onlineTranslate: false, titleAutoTranslate: true, packAutoUpdate: 'auto', autoFollow: 'auto', titleWriteBack: false };
+        const value = { onlineTranslate: false, titleAutoTranslate: true, packAutoUpdate: 'auto', autoFollow: 'auto', titleWriteBack: false, uiMode: 'zhcn' };
         let exists = false;
         let startupPackMode = 'off';
         let raw = {};
@@ -134,6 +142,8 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                     value.autoFollow = raw.autoFollow;
                 }
                 if (typeof raw.titleWriteBack === 'boolean') value.titleWriteBack = raw.titleWriteBack;
+                if (raw.uiMode === 'original' || raw.uiMode === 'zhcn') value.uiMode = raw.uiMode;
+                _zhUiModeCached = value.uiMode;
             }
         } catch (_settingsErr) {}
         const snapshot = { at: now, value, exists, startupPackMode, raw };
@@ -179,6 +189,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
             onlineTranslate: current.value.onlineTranslate,
             titleAutoTranslate: current.value.titleAutoTranslate,
             titleWriteBack: Boolean(prev.titleWriteBack),
+            uiMode: current.value.uiMode === 'original' ? 'original' : 'zhcn',
         };
         let autoFollowChanged = false;
         if (patch && (patch.autoFollow === 'auto' || patch.autoFollow === 'ask' || patch.autoFollow === 'off')) {
@@ -190,6 +201,10 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
         }
         if (patch && typeof patch.onlineTranslate === 'boolean') next.onlineTranslate = patch.onlineTranslate;
         if (patch && typeof patch.titleAutoTranslate === 'boolean') next.titleAutoTranslate = patch.titleAutoTranslate;
+        if (patch && (patch.uiMode === 'original' || patch.uiMode === 'zhcn')) {
+            next.uiMode = patch.uiMode;
+        }
+        _zhUiModeCached = next.uiMode;
         next.updatedAt = new Date().toISOString();
         const settingsFile = _zhGetSettingsFile();
         await _zhFs.mkdir(_zhPath.dirname(settingsFile), { recursive: true });
@@ -815,13 +830,13 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                     const scPath = require('path');
                     const scBegin = '/* __AGY_ZHCN_SIDECAR_OVERLAY_BEGIN__ */';
                     const scEnd = '/* __AGY_ZHCN_SIDECAR_OVERLAY_END__ */';
-                    let sidecarOverlayCache = null;
-                    const loadSidecarOverlayScript = async () => {
+                    let overlayExtractCache = null;
+                    const loadOverlayBodyFromBundle = async () => {
                         try {
                             const bundlePath = scPath.join(electron_1.app.getPath('userData'), 'agy_zhcn_ui_main.js');
                             const st = await scFs.stat(bundlePath);
-                            if (sidecarOverlayCache && sidecarOverlayCache.mtimeMs === st.mtimeMs && sidecarOverlayCache.size === st.size) {
-                                return sidecarOverlayCache.body;
+                            if (overlayExtractCache && overlayExtractCache.mtimeMs === st.mtimeMs && overlayExtractCache.size === st.size) {
+                                return overlayExtractCache.overlay;
                             }
                             const raw = await scFs.readFile(bundlePath, 'utf8');
                             const sIdx = raw.lastIndexOf(scBegin);
@@ -829,9 +844,8 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                             if (sIdx < 0 || eIdx < 0) return '';
                             const overlay = raw.slice(sIdx + scBegin.length, eIdx).trim();
                             if (!overlay) return '';
-                            const body = '(function(){try{if(globalThis.__AGY_ZHCN_SIDECAR_APPLIED__)return;if(!globalThis.sidecar&&!document.getElementById("swarm-title")&&!document.getElementById("empty-body"))return;globalThis.__AGY_ZHCN_SIDECAR_APPLIED__=true;globalThis.__AGY_ZHCN_DISABLE_AUTO_TRANSLATE__=true;\\n' + overlay + '\\n}catch(_scErr){}})();';
-                            sidecarOverlayCache = { mtimeMs: st.mtimeMs, size: st.size, body };
-                            return body;
+                            overlayExtractCache = { mtimeMs: st.mtimeMs, size: st.size, overlay };
+                            return overlay;
                         } catch (_ovErr) {
                             return '';
                         }
@@ -841,14 +855,26 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                             if (!contents || typeof contents.getType !== 'function' || contents.getType() !== 'window') return;
                             contents.on('did-frame-finish-load', (event, isMainFrame, frameProcessId, frameRoutingId) => {
                                 try {
-                                    if (isMainFrame) return;
                                     const frame = (event && event.senderFrame) || (electron_1.webFrameMain && typeof electron_1.webFrameMain.fromId === 'function' && Number.isInteger(frameProcessId) && Number.isInteger(frameRoutingId) ? electron_1.webFrameMain.fromId(frameProcessId, frameRoutingId) : null);
-                                    if (!frame || !frame.parent || (typeof frame.isDestroyed === 'function' && frame.isDestroyed()) || typeof frame.executeJavaScript !== 'function') return;
+                                    if (!frame || (typeof frame.isDestroyed === 'function' && frame.isDestroyed()) || typeof frame.executeJavaScript !== 'function') return;
                                     const frameUrl = typeof frame.url === 'string' ? frame.url : '';
+                                    if (isMainFrame) {
+                                        if (_zhUiModeCached !== 'original') return;
+                                        const pageUrl = frameUrl || (typeof contents.getURL === 'function' ? contents.getURL() : '') || '';
+                                        if (!/^(?:vscode-file:|https?:\\/\\/(?:127\\.0\\.0\\.1|localhost)(?::\\d+)?\\/|file:)/i.test(pageUrl) || /^devtools:/i.test(pageUrl)) return;
+                                        Promise.resolve(loadOverlayBodyFromBundle()).then((overlay) => {
+                                            if (!overlay || (typeof contents.isDestroyed === 'function' && contents.isDestroyed()) || (typeof frame.isDestroyed === 'function' && frame.isDestroyed())) return;
+                                            const panelScript = '(function(){try{if(globalThis.__AGY_ZHCN_OPEN_PACK_PANEL__)return;if(!document||!document.documentElement)return;globalThis.__AGY_ZHCN_PANEL_ONLY__=true;\\n' + overlay + '\\n}catch(_poErr){}})();';
+                                            return frame.executeJavaScript(panelScript, false);
+                                        }).catch(() => {});
+                                        return;
+                                    }
+                                    if (_zhUiModeCached === 'original' || !frame.parent) return;
                                     if (!/^https?:\\/\\/(?:127\\.0\\.0\\.1|localhost)(?::\\d+)?\\//i.test(frameUrl)) return;
-                                    Promise.resolve(loadSidecarOverlayScript()).then((script) => {
-                                        if (!script || (typeof contents.isDestroyed === 'function' && contents.isDestroyed()) || (typeof frame.isDestroyed === 'function' && frame.isDestroyed())) return;
-                                        return frame.executeJavaScript(script, false);
+                                    Promise.resolve(loadOverlayBodyFromBundle()).then((overlay) => {
+                                        if (!overlay || (typeof contents.isDestroyed === 'function' && contents.isDestroyed()) || (typeof frame.isDestroyed === 'function' && frame.isDestroyed())) return;
+                                        const body = '(function(){try{if(globalThis.__AGY_ZHCN_SIDECAR_APPLIED__)return;if(!globalThis.sidecar&&!document.getElementById("swarm-title")&&!document.getElementById("empty-body"))return;globalThis.__AGY_ZHCN_SIDECAR_APPLIED__=true;globalThis.__AGY_ZHCN_DISABLE_AUTO_TRANSLATE__=true;\\n' + overlay + '\\n}catch(_scErr){}})();';
+                                        return frame.executeJavaScript(body, false);
                                     }).catch(() => {});
                                 } catch (_frameErr) {}
                             });
@@ -861,6 +887,10 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
     electron_1.session.defaultSession.webRequest.onBeforeRequest(
         { urls: ['https://127.0.0.1:*/main.js'] },
         (_details, callback) => {
+            if (_zhUiModeCached === 'original') {
+                callback({});
+                return;
+            }
             callback({ redirectURL: 'agy-zhcn://bundle/main.js' });
         }
     );
@@ -868,7 +898,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
     // Antigravity Desktop ZHCN: localize Electron native tray, dock, and application menus.
     try {
         const translateNativeMenuText = (text) => {
-            if (typeof text !== 'string') return text;
+            if (_zhUiModeCached === 'original' || typeof text !== 'string') return text;
             const trimmed = text.trim();
             if (process.platform === 'darwin') {
                 // The official updater dispatches actions by the visible label.
@@ -1105,7 +1135,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
         ];
 
         const translateDialogText = (text) => {
-            if (typeof text !== 'string') return text;
+            if (_zhUiModeCached === 'original' || typeof text !== 'string') return text;
             const trimmed = text.trim();
             if (!trimmed) return text;
 

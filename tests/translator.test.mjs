@@ -4222,7 +4222,7 @@ test("左上角 Antigravity 菜单合并为三项极简入口，并可在旧补�
       new vm.Script(overlay).runInContext(vm.createContext(sb));
       await sb.__AGY_ZHCN_OPEN_PACK_PANEL__();
       assert.equal(checkCount, 1);
-      assert.match(allElements.map((e) => e.textContent).join("\n"), /✓ 当前汉化包已是最新版本 v3\.1\.99（.+已核对，用时 .+ 秒）/);
+      assert.match(allElements.map((e) => e.textContent).join("\n"), /✓ 已是最新版 v3\.1\.99（.+ 核对）/);
 
       // 3分钟内重开面板直接复用结果，不再重复请求 GitHub
       await sb.__AGY_ZHCN_OPEN_PACK_PANEL__();
@@ -4862,4 +4862,141 @@ test("全订阅等级（Ultra/Pro/Teams/Enterprise）按钮、体验徽章、模
   assert.match(main2, /globalThis\.__AGY_ZHCN_TRANSLATE_PLAN_DESC__\(a\.description\)/);
   assert.match(main2, /globalThis\.__AGY_ZHCN_TRANSLATE_TAG__\(d\)/);
   assert.match(main2, /globalThis\.__AGY_ZHCN_TRANSLATE_MODEL_DESC__\(a\)/);
+});
+
+test("汉化中心支持切换官方原版英文界面，且 __AGY_ZHCN_PANEL_ONLY__ 模式下零翻译并保留汉化中心入口", async () => {
+  const current = await loadDomTranslations();
+  const overlay = createRuntimeOverlay({ ...current, packVersion: "3.1.10" });
+
+  // 1. 验证原版模式（__AGY_ZHCN_PANEL_ONLY__ = true）不翻译页面英文、不改 lang，仅向 Antigravity 下拉菜单挂入“汉化中心”并支持切回中文
+  const listeners = {};
+  const clonedSpan = { textContent: "Check for Updates", remove() {} };
+  const clonedBtn = {
+    attrs: { "data-testid": "title-menu-bar-option", tabindex: "-1" },
+    className: "w-full px-3 py-1.5 pointer-events-none",
+    matches: (s) => s.includes("title-menu-bar-option"),
+    querySelectorAll: (s) => (s === "span" ? [clonedSpan] : []),
+    removeAttribute(k) { delete this.attrs[k]; },
+    setAttribute(k, v) { this.attrs[k] = v; },
+    getAttribute(k) { return this.attrs[k] ?? null; },
+    addEventListener(ev, fn) { (listeners[ev] ||= []).push(fn); },
+  };
+  const clonedRow = {
+    matches: () => false,
+    querySelector: (s) => (s.includes("button") || s.includes("title-menu-bar-option") ? clonedBtn : null),
+  };
+  const appended = [];
+  const popupEl = {
+    nodeType: 1,
+    querySelector: (s) => (s === "[data-agy-zhcn-pack-menu]" ? (appended.length ? clonedRow : null) : null),
+    querySelectorAll(s) {
+      if (s.includes("button")) return appended.length ? [verBtn, updBtn, clonedBtn] : [verBtn, updBtn];
+      return [];
+    },
+    closest: () => null,
+    appendChild(node) { appended.push(node); },
+  };
+  const rowWrap = () => ({ parentElement: popupEl, cloneNode: () => clonedRow });
+  const verBtn = { nodeType: 1, textContent: "Version 2.36.0", matches: (s) => s.includes("title-menu-bar-option"), closest: (s) => (s.includes("div.absolute") ? popupEl : null) };
+  const updBtn = { nodeType: 1, textContent: "Check for Updates", matches: (s) => s.includes("title-menu-bar-option"), closest: (s) => (s.includes("div.absolute") ? popupEl : null) };
+  verBtn.parentElement = rowWrap();
+  updBtn.parentElement = rowWrap();
+
+  const bodyChildren = [];
+  const allElements = [];
+  const makeEl = (tag) => {
+    const el = {
+      tagName: String(tag).toUpperCase(),
+      nodeType: 1,
+      attrs: {},
+      style: {},
+      children: [],
+      textContent: "",
+      disabled: false,
+      setAttribute(k, v) { this.attrs[k] = String(v); },
+      getAttribute(k) { return this.attrs[k] ?? null; },
+      removeAttribute(k) { delete this.attrs[k]; },
+      appendChild(child) { this.children.push(child); child.parentElement = this; return child; },
+      remove() {
+        const idx = bodyChildren.indexOf(this);
+        if (idx >= 0) bodyChildren.splice(idx, 1);
+      },
+      contains: () => false,
+      matches: () => false,
+      closest: () => null,
+      querySelectorAll: () => [],
+    };
+    allElements.push(el);
+    return el;
+  };
+  const fakeSettingsBtn = { nodeType: 1, textContent: "Settings" };
+  let walkerCount = 0;
+  let savedPayload = null;
+  let uiModeState = "original";
+  const fakeDoc = {
+    readyState: "complete",
+    documentElement: {
+      nodeType: 1, lang: "en", dataset: {},
+      closest: () => null, querySelector: () => null, querySelectorAll: () => [verBtn, updBtn],
+      getAttribute: () => null, hasAttribute: () => false, setAttribute() {},
+    },
+    body: {
+      nodeType: 1,
+      appendChild(c) { bodyChildren.push(c); return c; },
+      querySelector: (s) => (s.includes("data-agy-zhcn-pack-toast") ? bodyChildren.find((x) => x.attrs["data-agy-zhcn-pack-toast"]) || null : null),
+      querySelectorAll: () => [],
+    },
+    querySelector: (s) => (s.includes("data-agy-zhcn-pack-toast") ? bodyChildren.find((x) => x.attrs["data-agy-zhcn-pack-toast"]) || null : null),
+    createElement: makeEl,
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent() {},
+    createTreeWalker: () => ({ nextNode: () => { walkerCount++; return null; } }),
+  };
+  const sb = {
+    __AGY_ZHCN_PANEL_ONLY__: true,
+    window: { location: { protocol: "https:" } },
+    document: fakeDoc,
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_ELEMENT: 1, SHOW_TEXT: 4 },
+    KeyboardEvent: class { constructor(type, init) { this.type = type; this.key = init?.key; } },
+    MutationObserver: class { observe() {} },
+    fetch: async (url, opts) => {
+      if (String(url).startsWith("agy-zhcn://settings")) {
+        if (opts?.method === "POST") {
+          savedPayload = JSON.parse(opts.body);
+          if (savedPayload.uiMode) uiModeState = savedPayload.uiMode;
+        }
+        return {
+          headers: { get: () => "application/json" },
+          json: async () => ({ ok: true, writable: true, uiMode: uiModeState, packAutoUpdate: "off", autoFollow: "auto", onlineTranslate: true, titleAutoTranslate: true, platform: "win32", hasHook: true }),
+        };
+      }
+      return { headers: { get: () => "application/json" }, json: async () => ({ ok: false }) };
+    },
+    setTimeout, clearTimeout, queueMicrotask, Set, Map, WeakMap, RegExp, Object, Array, String, Number, Boolean, Math, Date, Promise, URLSearchParams,
+  };
+  sb.globalThis = sb;
+  new vm.Script(overlay).runInContext(vm.createContext(sb));
+
+  assert.equal(fakeDoc.documentElement.lang, "en", "原版模式下不应篡改 html lang 属性");
+  assert.equal(fakeSettingsBtn.textContent, "Settings", "原版模式下不应翻译页面上的英文元素");
+  assert.equal(walkerCount, 0, "原版模式下不应启动 DOM 翻译遍历器");
+  assert.equal(sb.__AGY_ZHCN__.strategy, "panel-only");
+  assert.equal(appended.length, 1, "原版模式下下拉菜单应自动补挂汉化中心入口");
+  assert.equal(clonedSpan.textContent, "汉化中心");
+
+  // 点击下拉菜单中的“汉化中心”，再在面板里切回中文汉化
+  for (const fn of listeners.click || []) fn({ preventDefault() {}, stopPropagation() {} });
+  await new Promise((r) => setTimeout(r, 15));
+
+  const verText = allElements.find((e) => (e.textContent || "").includes("当前：官方原版"));
+  assert.ok(verText, "原版模式下版本号行应提示当前处于官方原版");
+  const zhcnBtn = allElements.find((e) => e.attrs?.["data-setting-key"] === "uiMode" && e.attrs?.["data-setting-val"] === "zhcn");
+  assert.ok(zhcnBtn, "面板设置应包含“中文汉化”切换按钮");
+  await zhcnBtn.onclick();
+  assert.deepEqual(savedPayload, { uiMode: "zhcn" });
+  assert.match(allElements.map((e) => e.textContent).join("\n"), /✓ 已切换为「中文汉化」/);
+  const headReloadBtn = allElements.find((e) => e.tagName === "BUTTON" && e.textContent === "立即刷新");
+  assert.ok(headReloadBtn, "切换模式保存后顶部刷新按钮应变为高亮“立即刷新”");
 });

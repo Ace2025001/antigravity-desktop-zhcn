@@ -160,3 +160,27 @@ test("patchCustomSchemeSource injects pack-update-check, settings write, apply/s
   assert.doesNotThrow(() => new Function(patched));
 });
 
+test("主进程支持 uiMode=original 原版放行、跳过原生菜单与子框架注入，并在主窗口保留汉化中心独立入口", () => {
+  const sample = `
+function registerCustomSchemes() {
+    protocol.registerSchemesAsPrivileged([
+        {
+            scheme: 'vscode-webview',
+        },
+    ]);
+}
+function registerCustomSchemeHandlers() {
+    electron_1.protocol.handle('vscode-file', () => {});
+}
+`;
+  const patched = patchCustomSchemeSource(sample);
+  assert.doesNotThrow(() => new Function(patched));
+  assert.match(patched, /_zhGetInitialUiMode/);
+  assert.match(patched, /let _zhUiModeCached = _zhGetInitialUiMode\(\);/);
+  assert.match(patched, /if \(_zhUiModeCached === 'original'\) \{\s*callback\(\{\}\);\s*return;\s*\}/);
+  assert.match(patched, /if \(isMainFrame\)/);
+  assert.match(patched, /globalThis\.__AGY_ZHCN_PANEL_ONLY__=true;/);
+  assert.match(patched, /if \(_zhUiModeCached === 'original' \|\| !frame\.parent\) return;/);
+  assert.match(patched, /if \(_zhUiModeCached === 'original' \|\| typeof text !== 'string'\) return text;/);
+});
+

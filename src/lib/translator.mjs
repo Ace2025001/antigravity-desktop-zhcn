@@ -1246,7 +1246,8 @@ export function createRuntimeOverlay(dictionary) {
     lastCheckTimeStr: "",
     diagOpen: false,
     diagMsg: "",
-    settings: { packAutoUpdate: "auto", autoFollow: "auto", onlineTranslate: false, titleAutoTranslate: true },
+    pendingModeReload: false,
+    settings: { uiMode: "zhcn", packAutoUpdate: "auto", autoFollow: "auto", onlineTranslate: false, titleAutoTranslate: true },
   };
   let __packUiRefs = null;
   const __fmtTimeNow = () => {
@@ -1262,9 +1263,11 @@ export function createRuntimeOverlay(dictionary) {
     if (!__packUiRefs) return;
     const r = __packUiRefs;
     const st = __packPanelState;
-    r.verLine.textContent = st.maxApp
+    const isPanelOnly = Boolean(globalThis.__AGY_ZHCN_PANEL_ONLY__);
+    const baseVer = st.maxApp
       ? ("当前版本：v" + (st.cur || "未知") + "  ·  已适配最高客户端：" + st.maxApp)
       : ("当前版本：v" + (st.cur || "未知"));
+    r.verLine.textContent = isPanelOnly ? (baseVer + "  ·  当前：官方原版") : baseVer;
     r.statusLine.textContent = st.statusText;
     r.statusLine.style.color = st.statusKind === "latest" || st.statusKind === "updated"
       ? "#16a34a"
@@ -1295,6 +1298,14 @@ export function createRuntimeOverlay(dictionary) {
     r.btnSkip.style.opacity = cBusy ? "0.62" : "1";
     r.btnSkip.style.cursor = cBusy ? "wait" : "pointer";
     r.btnReload.style.display = (st.statusKind === "updated" && st.hot) ? "inline-flex" : "none";
+    if (r.btnHeadReload) {
+      const hiReload = Boolean(st.pendingModeReload);
+      r.btnHeadReload.textContent = hiReload ? "立即刷新" : "刷新界面";
+      r.btnHeadReload.style.background = hiReload ? "var(--primary,#2563eb)" : "transparent";
+      r.btnHeadReload.style.color = hiReload ? "#ffffff" : "inherit";
+      r.btnHeadReload.style.borderColor = hiReload ? "var(--primary,#2563eb)" : "var(--border,rgba(127,127,127,.28))";
+      r.btnHeadReload.style.opacity = hiReload ? "1" : "0.85";
+    }
     r.linkRelease.href = "https://github.com/Ace2025001/antigravity-desktop-zhcn";
 
     if (!st.settingsLoaded) {
@@ -1322,11 +1333,13 @@ export function createRuntimeOverlay(dictionary) {
       r.diagToggle.textContent = (st.diagOpen ? "▾ " : "▸ ") + "运行状态与诊断";
       r.diagBody.style.display = st.diagOpen ? "block" : "none";
       if (st.diagOpen && r.diagText) {
-        r.diagText.textContent =
-          "核心词库：" + exactTranslations.size + " 条精确 + " + patternTranslations.length + " 条动态\\n" +
-          "本页已汉化：" + stats.translatedTextNodes + " 处文本 / " + stats.translatedAttributes + " 处属性\\n" +
-          "智能缓存：界面补充 " + __learnedUiTranslations.size + " 条 · 标题翻译 " + __learnedTitleTranslations.size + " 条 · 手动保留 " + __manualTitleIds.size + " 个";
+        r.diagText.textContent = isPanelOnly
+          ? ("界面模式：官方原版英文（已停用翻译，仅保留汉化中心入口）\\n核心词库：" + exactTranslations.size + " 条精确 + " + patternTranslations.length + " 条动态（原版模式下未启用）")
+          : ("核心词库：" + exactTranslations.size + " 条精确 + " + patternTranslations.length + " 条动态\\n" +
+            "本页已汉化：" + stats.translatedTextNodes + " 处文本 / " + stats.translatedAttributes + " 处属性\\n" +
+            "智能缓存：界面补充 " + __learnedUiTranslations.size + " 条 · 标题翻译 " + __learnedTitleTranslations.size + " 条 · 手动保留 " + __manualTitleIds.size + " 个");
       }
+      if (r.btnRescan) r.btnRescan.style.display = isPanelOnly ? "none" : "inline-flex";
       if (r.diagMsg) r.diagMsg.textContent = st.diagMsg || "";
     }
     if (r.hideTipIfTargetHidden) r.hideTipIfTargetHidden();
@@ -1548,6 +1561,15 @@ export function createRuntimeOverlay(dictionary) {
         return row;
       };
       mkRow(
+        "界面语言",
+        "随时在简体中文界面与 100% 官方英文原版界面之间切换；原版模式下仅保留“汉化中心”入口方便切回",
+        "uiMode",
+        [
+          ["zhcn", "中文汉化", "使用本地精校词库呈现完整简体中文界面（默认）"],
+          ["original", "英文原版", "直接加载 100% 官方英文原版界面，仅保留“汉化中心”入口"],
+        ],
+      );
+      mkRow(
         "汉化包自动更新",
         "控制打开或退出客户端时是否联网核对并更新汉化包",
         "packAutoUpdate",
@@ -1737,8 +1759,8 @@ export function createRuntimeOverlay(dictionary) {
       btnReload.onclick = () => { try { location.reload(); } catch {} };
 
       __packUiRefs = {
-        wrap, verLine, updCard, statusLine, notesBox, btnCheck, btnApply, btnSkip, btnReload, linkRelease,
-        settingsTip, rowAutoFollow, settingButtons, tipBox, diagToggle, diagBody, diagText, diagMsg,
+        wrap, verLine, updCard, statusLine, notesBox, btnCheck, btnApply, btnSkip, btnReload, btnHeadReload, linkRelease,
+        settingsTip, rowAutoFollow, settingButtons, tipBox, diagToggle, diagBody, diagText, diagMsg, btnRescan,
         flashCard: (color = "var(--primary,#2563eb)") => {
           try {
             if (typeof updCard.animate !== "function") return;
@@ -1775,6 +1797,7 @@ export function createRuntimeOverlay(dictionary) {
       if (data.platform) __packPanelState.platform = data.platform;
       if (typeof data.hasHook === "boolean") __packPanelState.hasHook = data.hasHook;
       __packPanelState.settings = {
+        uiMode: data.uiMode === "original" ? "original" : "zhcn",
         packAutoUpdate: data.packAutoUpdate || "auto",
         autoFollow: data.autoFollow || "auto",
         onlineTranslate: Boolean(data.onlineTranslate),
@@ -1799,11 +1822,20 @@ export function createRuntimeOverlay(dictionary) {
       });
       const data = await resp.json().catch(() => null);
       if (data && data.ok) {
+        const prevVal = __packPanelState.settings[key];
         __packPanelState.settings[key] = val;
         __packPanelState.settingsMsgOk = true;
-        __packPanelState.settingsMsg = (key === "onlineTranslate" || key === "titleAutoTranslate")
-          ? ("✓ 已设为「" + txt + "」（部分已开页面可点右上角“刷新界面”生效）")
-          : ("✓ 已保存：「" + txt + "」");
+        if (key === "uiMode") {
+          const modeChanged = prevVal !== val || (val === "original") !== Boolean(globalThis.__AGY_ZHCN_PANEL_ONLY__);
+          __packPanelState.pendingModeReload = modeChanged;
+          __packPanelState.settingsMsg = modeChanged
+            ? ("✓ 已切换为「" + txt + "」，点击右上角“立即刷新”即可切换")
+            : ("✓ 当前已是「" + txt + "」");
+        } else {
+          __packPanelState.settingsMsg = (key === "onlineTranslate" || key === "titleAutoTranslate")
+            ? ("✓ 已设为「" + txt + "」（部分已开页面可点右上角“刷新界面”生效）")
+            : ("✓ 已保存：「" + txt + "」");
+        }
       } else {
         __packPanelState.settingsMsgOk = false;
         __packPanelState.settingsMsg = "保存失败，请重新打开客户端后再试";
@@ -1857,7 +1889,7 @@ export function createRuntimeOverlay(dictionary) {
         __packPanelState.lastCheckMs = Date.now() - t0;
         __packPanelState.lastCheckTimeStr = timeStr;
         __packPanelState.statusKind = "latest";
-        __packPanelState.statusText = "✓ 当前汉化包已是最新版本 v" + (__packPanelState.cur || data.latestVersion) + "（" + timeStr + " 已核对，用时 " + elapsedSec + " 秒）";
+        __packPanelState.statusText = "✓ 已是最新版 v" + (__packPanelState.cur || data.latestVersion) + "（" + timeStr + " 核对）";
         __packUiRefs?.flashCard?.("#16a34a");
       } else if (data.status === "update-available") {
         __packPanelState.lastCheckAt = Date.now();
@@ -3463,6 +3495,36 @@ export function createRuntimeOverlay(dictionary) {
   }
 
   function start() {
+    if (globalThis.__AGY_ZHCN_PANEL_ONLY__) {
+      const ensureMenuOnly = (node) => {
+        try { __ensurePackMenuEntry(node || document.documentElement); } catch (_) {}
+      };
+      ensureMenuOnly(document.documentElement);
+      const menuObserver = new MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+          for (const node of mutation.addedNodes) {
+            if (node && node.nodeType === Node.ELEMENT_NODE) ensureMenuOnly(node);
+          }
+        }
+      });
+      menuObserver.observe(document.documentElement, { subtree: true, childList: true });
+      if (typeof document.addEventListener === "function") {
+        document.addEventListener("click", (ev) => {
+          const target = ev?.target;
+          if (target && typeof target.closest === "function" && target.closest("[data-testid='title-menu-bar'], [data-testid='title-menu-bar-button']")) {
+            setTimeout(() => ensureMenuOnly(document.documentElement), 40);
+            setTimeout(() => ensureMenuOnly(document.documentElement), 140);
+          }
+        }, true);
+      }
+      globalThis.__AGY_ZHCN__ = Object.freeze({
+        version: "0.1.1",
+        strategy: "panel-only",
+        stats,
+        collector
+      });
+      return;
+    }
     document.documentElement.lang = "zh-CN";
     hookNativeContextMenu();
     translateTree(document.documentElement);

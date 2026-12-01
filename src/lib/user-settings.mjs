@@ -7,12 +7,14 @@ import path from "node:path";
 
 export const AUTO_FOLLOW_MODES = Object.freeze(["auto", "ask", "off"]);
 export const PACK_UPDATE_MODES = Object.freeze(["auto", "ask", "off"]);
+export const UI_MODES = Object.freeze(["zhcn", "original"]);
 export const DEFAULT_SETTINGS = Object.freeze({
   autoFollow: "auto",
   packAutoUpdate: "auto",
   onlineTranslate: true,
   titleAutoTranslate: true,
   titleWriteBack: false,
+  uiMode: "zhcn",
 });
 const SETTINGS_FILE = "settings.json";
 
@@ -74,6 +76,8 @@ export function normalizeSettings(raw = {}, { legacyExisting = null } = {}) {
   }
   const writeBack = parseBoolean(raw.titleWriteBack);
   if (writeBack !== undefined) settings.titleWriteBack = writeBack;
+  const uiMode = String(raw.uiMode ?? "").trim().toLowerCase();
+  if (UI_MODES.includes(uiMode)) settings.uiMode = uiMode;
   return settings;
 }
 
@@ -84,6 +88,8 @@ export function settingsFromEnv(env = process.env) {
   if (AUTO_FOLLOW_MODES.includes(mode)) overrides.autoFollow = mode;
   const packMode = String(env.AGY_PACK_AUTO_UPDATE ?? "").trim().toLowerCase();
   if (PACK_UPDATE_MODES.includes(packMode)) overrides.packAutoUpdate = packMode;
+  const uiMode = String(env.AGY_UI_MODE ?? "").trim().toLowerCase();
+  if (UI_MODES.includes(uiMode)) overrides.uiMode = uiMode;
   const online = parseBoolean(env.AGY_ONLINE_TRANSLATE);
   if (online !== undefined) overrides.onlineTranslate = online;
   const titleAuto = parseBoolean(env.AGY_TITLE_AUTO_TRANSLATE);
