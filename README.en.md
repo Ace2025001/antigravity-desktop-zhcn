@@ -4,7 +4,7 @@
 [![Downloads](https://img.shields.io/github/downloads/Ace2025001/antigravity-desktop-zhcn/total)](https://github.com/Ace2025001/antigravity-desktop-zhcn/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20macOS%20Apple%20Silicon-blue)](#supported-platforms)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tested client](https://img.shields.io/badge/tested%20client-2.36.0-brightgreen)](#supported-platforms)
+[![Tested client](https://img.shields.io/badge/tested%20client-2.37.0-brightgreen)](#supported-platforms)
 
 A **Simplified Chinese (zh-CN) language pack / Chinese patch** for the **Google Antigravity Desktop** client. Works on Windows x64 and Apple Silicon Macs, runs straight from the extracted folder, re-localizes right after you click “Restart to update” in the client, and restores English anytime.
 
@@ -50,14 +50,14 @@ The first run asks setup questions; press Enter to accept the recommended values
 
 - **汉化中心 (Pack Center)**: open it from the top-left `Antigravity` menu (the system menu bar on Mac) to see versions, check for updates, toggle instantly between Chinese and official English, and change every setting; hover for hints, one click saves.
 - **Ready to run**: bundled runtime, no Node.js needed; finds the client automatically.
-- **Thorough**: 17,000+ curated translations: menus, tray, settings, agent execution traces and tool calls (file edits, shell commands with exit codes, MCP tools, image generation), the Swarm side panel, the plugin marketplace (100+ plugins), quotas and input shortcuts. Names such as `agy` CLI, Catppuccin and Dracula are kept.
+- **Thorough**: 20,000+ curated translations: menus, tray, settings, agent execution traces and tool calls (file edits, shell commands with exit codes, MCP tools, image generation), the Swarm side panel, the plugin marketplace (100+ plugins), quotas and input shortcuts. Names such as `agy` CLI, Catppuccin and Dracula are kept.
 - **Reversible**: one click restores the official English client; on Mac the official app is kept and a Chinese copy is built alongside.
 
 ## Supported platforms
 
 | Item | Notes |
 |---|---|
-| Windows x64 | Tested on Antigravity Desktop 2.32.2, 2.33.0, 2.34.0, 2.35.1, 2.35.2 and 2.36.0; follows client updates automatically |
+| Windows x64 | Tested on Antigravity Desktop 2.32.2, 2.33.0, 2.34.0, 2.35.1, 2.35.2, 2.36.0 and 2.37.0; follows client updates automatically |
 | Apple Silicon macOS | Keeps the official app and builds a locally signed Chinese copy; Intel Macs not verified |
 | Scope | Antigravity Desktop client only — **not** the Antigravity IDE extension |
 | Compatibility | The client's file structure is checked before every run; new versions are adapted automatically when possible, otherwise it stops and tells you |

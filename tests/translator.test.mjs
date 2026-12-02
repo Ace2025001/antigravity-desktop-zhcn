@@ -5117,4 +5117,11 @@ test("2.37.0 新词条、Neon 品牌保护及 Harvey 与插件市场全量翻译
   assert.match(translateDictionaryValue("Orchestrates legal research with the Legal Dat...", current) || "", /Legal Data Hunter/);
   assert.equal(translateDictionaryValue("Handle Kling AI / 可灵 requests in Antigravity, including prompt-only planning, missing-asset next steps, generation preparation and approved image/video creation. Route creative work to the dedicated Skills; manage Elements, motion library, uploads, credits, existing tasks and account switching through the remote MCP.", current).includes("可灵"), true);
   assert.equal(translateDictionaryValue("Falcon MCP server URL", current), "Falcon MCP 服务器网址");
+  // 全市场存量 100 插件技能、48 字符截断与根文档覆盖回归
+  assert.equal(
+    translateDictionaryValue("Modern Web Guidance bridges this gap.", current),
+    "Modern Web Guidance 正好弥合了这一差距。",
+  );
+  assert.match(translateDictionaryValue("Read-only cross-channel scorecard for the connect...", current) || "", /只读/);
+  assert.equal(translateDictionaryValue("Audit, diagnose, or optimize website loading and interaction performance, Core Web Vitals, and Lighthouse performance scores.", current).includes("Core Web Vitals"), true);
 });

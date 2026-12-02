@@ -4,7 +4,7 @@
 [![下载量](https://img.shields.io/github/downloads/Ace2025001/antigravity-desktop-zhcn/total?label=%E4%B8%8B%E8%BD%BD%E9%87%8F)](https://github.com/Ace2025001/antigravity-desktop-zhcn/releases)
 [![平台](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows%20x64%20%7C%20macOS%20Apple%20%E8%8A%AF%E7%89%87-blue)](#支持范围)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![已适配客户端](https://img.shields.io/badge/%E5%B7%B2%E9%80%82%E9%85%8D%E5%AE%A2%E6%88%B7%E7%AB%AF-2.36.0-brightgreen)](#支持范围)
+[![已适配客户端](https://img.shields.io/badge/%E5%B7%B2%E9%80%82%E9%85%8D%E5%AE%A2%E6%88%B7%E7%AB%AF-2.37.0-brightgreen)](#支持范围)
 
 Google Antigravity（反重力）Desktop 桌面客户端的开源简体中文汉化包（Antigravity 中文语言包，也常被叫作汉化插件）。Windows 和 Apple 芯片 Mac 通用，解压即用，在客户端里点更新后自动跟着重新汉化，随时可以一键卸载汉化、回到官方原版。
 
@@ -22,7 +22,7 @@ Google Antigravity（反重力）Desktop 桌面客户端的开源简体中文汉
 - **更新后自动汉化**：在客户端里点“重启以更新”后，自动跟着重新汉化；也可以设为询问。
 - **汉化中心**：客户端左上角 `Antigravity` 菜单（Mac 在系统顶部菜单栏）打开，查看版本、检查更新、调整全部设置，也能不卸载直接秒切“中文汉化 / 英文原版”；悬停有说明，点一下就保存。
 - **汉化包自动更新**：打开或退出客户端时按设置检查新版本并校验 SHA-256，可自动升级或弹窗提醒。
-- **翻译全面**：1.7 万条人工整理的译文，用语统一，告别中英混杂；支持纯英文对话标题自动翻译。
+- **翻译全面**：2 万多条人工整理的译文，用语统一，告别中英混杂；支持纯英文对话标题自动翻译。
 - **新功能也有中文**：Antigravity 更新出了汉化包还没收录的新文字时，可以先用联网补充翻译临时显示中文，等收录了人工译文自动替换。
 - **安全可恢复**：对话记录原样保留，一键卸载汉化；Mac 保留官方原版，另建中文副本。
 
@@ -106,7 +106,7 @@ Mac 日常用 `Antigravity自动汉化.command` 打开，它会先检查客户�
 - **询问**：弹窗确认是否更新，点“稍后再说”则 24 小时内不再提醒。
 - **关闭**：保持当前版本。汉化中心里可以查看当前版本和已适配的最高客户端版本，并随时手动检查更新。
 
-**界面联网补充翻译**：界面优先使用 1.7 万多条人工校对译文。Antigravity 更新后出现还没收录的按钮、菜单、提示文字时，开启这项会通过谷歌翻译临时显示中文。
+**界面联网补充翻译**：界面优先使用 2 万多条人工校对译文。Antigravity 更新后出现还没收录的按钮、菜单、提示文字时，开启这项会通过谷歌翻译临时显示中文。
 
 - 结果只存在你的电脑上，汉化包收录人工译文后自动换成人工译文。
 - 只发送这些界面文字。对话内容、代码、终端输出、文件名、链接、路径、账号信息、你自己的技能和规则说明，以及你输入的内容都留在本机。
@@ -118,7 +118,7 @@ Mac 日常用 `Antigravity自动汉化.command` 打开，它会先检查客户�
 
 | 项目 | 说明 |
 |---|---|
-| Windows x64 | 已在 Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0 实测，支持更新后自动汉化 |
+| Windows x64 | 已在 Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0、2.37.0 实测，支持更新后自动汉化 |
 | Apple 芯片 Mac | 保留官方原版，另建整包本地签名的独立中文副本（避免修改原版引发闪退或损坏提示）；Intel Mac 未验证 |
 | 适用对象 | Antigravity Desktop 独立桌面客户端 |
 | 兼容方式 | 每次汉化前都会检查客户端文件结构；新版本会先尝试自动适配，结构对不上时停下并提示你 |
@@ -152,7 +152,7 @@ Mac 日常用 `Antigravity自动汉化.command` 打开，它会先检查客户�
 
 ### 支持哪些系统版本？
 
-支持 Windows x64（已在 Google Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0 实测）和 Apple 芯片 Mac，Intel Mac 未验证。只适用于反重力（Antigravity Desktop）独立桌面客户端。
+支持 Windows x64（已在 Google Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0、2.37.0 实测）和 Apple 芯片 Mac，Intel Mac 未验证。只适用于反重力（Antigravity Desktop）独立桌面客户端。
 
 ### 怎么更新语言包？
 
