@@ -5104,4 +5104,17 @@ test("2.37.0 新词条、Neon 品牌保护及 Harvey 与插件市场全量翻译
   vm.runInNewContext(overlay, sb);
   assert.equal(sb.__AGY_ZHCN_IS_ONLINE_ELIGIBLE__("Gemini 4 Neon High", null, false), false, "Neon 模型名受保护不得送去联网翻");
   assert.equal(sb.__AGY_ZHCN_IS_ONLINE_ELIGIBLE__("Orchestrator (Carbon)", null, false), false, "Orchestrator 模型项受保护不得送去联网翻");
+
+  // Legal Data Hunter 与新拉取插件详情、技能、48字截断及全市场 MCP 变量回归
+  assert.equal(translateDictionaryValue("Legal Data Hunter for Google Antigravity", current), "面向 Google Antigravity 的 Legal Data Hunter");
+  assert.equal(translateDictionaryValue("Remote MCP tools served from ", current), "远程 MCP 工具由以下地址提供： ");
+  assert.equal(translateDictionaryValue(": hybrid semantic and keyword search", current), "：语义与关键词混合检索");
+  assert.equal(translateDictionaryValue("Use it for", current), "适用场景");
+  assert.equal(
+    translateDictionaryValue("Orchestrates legal research with the Legal Data Hunter MCP (230+ jurisdictions, 38M+ documents) — statutes, case law, official doctrine, single-jurisdiction or broad multi-jurisdiction questions, regulatory topics such as GDPR enforcement, and memo-style answers with verified inline citations. Use as the default for general legal research questions; sibling skills handle side-by-side comparisons, single-citation lookups, risk scoring, and enumerated multi-issue memos.", current),
+    "通过 Legal Data Hunter MCP（覆盖 230 多个司法管辖区、3800 万余份文献）统筹法律检索——涵盖成文法、判例法、官方学说、单一或跨法域问题、GDPR 执法等监管议题及带核验行内引注的备忘录式回答。作为常规法律研究的默认入口；横向对比、单条引文解析、风险评级及多议题备忘录请使用配套姊妹技能。",
+  );
+  assert.match(translateDictionaryValue("Orchestrates legal research with the Legal Dat...", current) || "", /Legal Data Hunter/);
+  assert.equal(translateDictionaryValue("Handle Kling AI / 可灵 requests in Antigravity, including prompt-only planning, missing-asset next steps, generation preparation and approved image/video creation. Route creative work to the dedicated Skills; manage Elements, motion library, uploads, credits, existing tasks and account switching through the remote MCP.", current).includes("可灵"), true);
+  assert.equal(translateDictionaryValue("Falcon MCP server URL", current), "Falcon MCP 服务器网址");
 });
