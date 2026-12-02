@@ -5054,3 +5054,54 @@ test("知识工作界面布局卡片去掉 (Project 4K) 后缀并兼容 2.36.0 �
   assert.match(main, /"Software Engineering":"软件工程"/);
   assert.doesNotMatch(main, /label:d\.project4k\.title,description:d\.project4k\.description/);
 });
+
+test("2.37.0 新词条、Neon 品牌保护及 Harvey 与插件市场全量翻译覆盖", async () => {
+  const current = await loadDomTranslations();
+  assert.equal(translateDictionaryValue("Start paid Pro for Argon & Neon", current), "开通付费 Pro 方案即可使用 Argon 与 Neon");
+  assert.equal(translateDictionaryValue("Copy thread link", current), "复制话题链接");
+  assert.equal(translateDictionaryValue("Edit automation in chat", current), "在对话中编辑 automation");
+  assert.equal(translateDictionaryValue("Timed out fetching the session's title.", current), "获取该 session 的标题超时。");
+  assert.equal(translateDictionaryValue("research", current), "研究");
+
+  assert.equal(
+    translateDictionaryValue("Connect Harvey's legal AI to Antigravity for general legal Q&A, Vault project document analysis, and specialized knowledge source research.", current),
+    "将 Harvey 法律 AI 接入 Antigravity，用于通用法律问答、Vault 项目文档分析及专业知识库检索。",
+  );
+  assert.equal(
+    translateDictionaryValue("Connect Harvey's legal AI to Antigravity for ge...", current),
+    "将 Harvey 法律 AI 接入 Antigravity，用于通用法律问答、Vault…",
+  );
+  assert.equal(
+    translateDictionaryValue("Bring Harvey's legal intelligence into Antigravity for general legal inquiries, Vault project analysis, and specialized knowledge source research. The Harvey MCP server connects your agent to Harvey (", current),
+    "将 Harvey 的法律智能引入 Antigravity，用于处理常规法律咨询、Vault 项目分析与专业知识库检索。Harvey MCP 服务器会将你的智能体连接到 Harvey (",
+  );
+  assert.equal(
+    translateDictionaryValue(" provisioned by your Harvey workspace administrator or Harvey representative (see the ", current),
+    " 由你的 Harvey 工作区管理员或 Harvey 代表开通分配 (参见 ",
+  );
+  assert.equal(
+    translateDictionaryValue(": Ask general legal questions and get an answer from Harvey's broad legal knowledge, without referencing specific documents.", current),
+    "：提出常规法律问题，直接依据 Harvey 广泛的法律知识获取回答，无需关联特定文档。",
+  );
+  assert.equal(
+    translateDictionaryValue("OAuth 2.0 Client ID", current),
+    "OAuth 2.0 客户端 ID",
+  );
+  assert.equal(
+    translateDictionaryValue("Tools to work with molecules, their properties, and the data associated with them.", current),
+    "用于处理分子结构、分子性质及相关数据的工具集。",
+  );
+
+  const overlay = createRuntimeOverlay({ exact: current.exact, patterns: current.patterns });
+  const sb = {
+    document: { readyState: "loading", documentElement: { lang: "en" }, addEventListener() {} },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    MutationObserver: class { observe() {} },
+    setTimeout,
+    clearTimeout,
+  };
+  sb.globalThis = sb;
+  vm.runInNewContext(overlay, sb);
+  assert.equal(sb.__AGY_ZHCN_IS_ONLINE_ELIGIBLE__("Gemini 4 Neon High", null, false), false, "Neon 模型名受保护不得送去联网翻");
+  assert.equal(sb.__AGY_ZHCN_IS_ONLINE_ELIGIBLE__("Orchestrator (Carbon)", null, false), false, "Orchestrator 模型项受保护不得送去联网翻");
+});

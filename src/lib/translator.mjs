@@ -2152,11 +2152,11 @@ export function createRuntimeOverlay(dictionary) {
 
   const __PROTECTED_BRAND_PHRASES = [
     "Google Workspace", "Google Cloud", "Google Docs", "Google Sheets", "Google Slides",
-    "Google Drive", "Google Calendar", "Gemini 4 Carbon", "Gemini 4 Argon", "Gemini 4 Hydrogen",
+    "Google Drive", "Google Calendar", "Gemini 4 Carbon", "Gemini 4 Argon", "Gemini 4 Neon", "Gemini 4 Hydrogen",
     "Gemini 3.8 Flash", "Claude Sonnet", "Claude Opus", "GPT-OSS", "Antigravity", "BigQuery",
     "Looker", "GitHub", "GitLab", "Bitbucket", "Linear", "Notion", "Figma", "Canva", "Vercel",
     "Netlify", "Railway", "Dropbox", "Databricks", "Auth0", "Arize AX", "Arize",
-    "Orchestrator", "Gemini", "Claude", "Carbon", "Argon", "Hydrogen", "Tokens", "Token", "OAuth", "RBAC",
+    "Orchestrator", "Gemini", "Claude", "Carbon", "Argon", "Neon", "Hydrogen", "Tokens", "Token", "OAuth", "RBAC",
     "MCP", "SSO", "PAT", "CLI", "IDE", "SDK", "API", "WSL", "SSH", "JSON", "YAML", "HTML", "CSS",
     "Google AI Pro", "Google AI Plus", "Google AI Ultra", "Google AI Free", "Thinking effort",
     // Plugin marketplace / service names (src/lib/auto-learned-dict.mjs): keep as-is.

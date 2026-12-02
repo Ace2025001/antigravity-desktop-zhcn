@@ -14121,7 +14121,109 @@
     "Gemini Enterprise": "Gemini 企业版",
     "Gemini Code Assist Standard": "Gemini Code Assist 标准版",
     "Gemini Code Assist Enterprise": "Gemini Code Assist 企业版",
-    "Knowledge Work (Project 4K)": "知识工作"
+    "Knowledge Work (Project 4K)": "知识工作",
+    "Copied thread link": "已复制话题链接",
+    "Copy thread link": "复制话题链接",
+    "Thread link copied": "已复制话题链接",
+    "Quoted message": "引用的消息",
+    "Edit in chat": "在对话中编辑",
+    "Enable & apply": "启用并应用",
+    "Set up in chat": "在对话中设置",
+    "Set up or change a remote automation in chat": "在对话中设置或修改远程自动化",
+    "Set up remote automation in chat": "在对话中设置远程自动化",
+    "Sign-in is currently unavailable.": "当前暂无法登录。",
+    "Higher limits on AI Pro": "升级 AI Pro 可享更高配额",
+    "Higher limits on AI Ultra": "升级 AI Ultra 可享更高配额",
+    "Start paid Pro for Argon & Neon": "开通付费 Pro 方案即可使用 Argon 与 Neon",
+    "Upgrade for highest rate limits": "升级即可获得最高速率限制",
+    "Key is required.": "请输入键名。",
+    "Value is required.": "请输入值。",
+    "research": "研究",
+    "Research": "研究",
+    "Tools to work with molecules, their properties, and the data associated with them.": "用于处理分子结构、分子性质及相关数据的工具集。",
+    "Collection of tools for tandem mass spectrometry (MS/MS) analysis, including spectrum preprocessing, GNPS and MoNA spectral library search, SIRIUS formula prediction, and MetFrag and MAGMa fragment annotation.": "串联质谱（MS/MS）分析工具集合，包括谱图预处理、GNPS 与 MoNA 谱库检索、SIRIUS 分子式预测以及 MetFrag 与 MAGMa 碎片注释。",
+    "Search, synthesize, and review scientific literature, clinical trials, and preprints.": "检索、汇总并综述科研文献、临床试验与预印本。",
+    "Tools to analyze protein sequence, structure, function, interactions, and pathways.": "用于分析蛋白质序列、结构、功能、相互作用及代谢通路的工具集。",
+    "Connect Harvey's legal AI to Antigravity for general legal Q&A, Vault project document analysis, and specialized knowledge source research.": "将 Harvey 法律 AI 接入 Antigravity，用于通用法律问答、Vault 项目文档分析及专业知识库检索。",
+    "Manage Any.do personal tasks, workspace boards and sections, subtasks, reminders, and connected calendar events from your agent.": "通过你的智能体管理 Any.do 个人任务、工作区看板与分组、子任务、提醒事项及关联日历日程。",
+    "Search U.S. case law, federal dockets and filings, judges and oral arguments from CourtListener, and verify legal citations. Includes skills for legal research, citation checking, docket research and judge research.": "从 CourtListener 检索美国判例法、联邦案件卷宗与诉状、法官信息及口头辩论记录，并核验法律引文；内置法律研究、引文核查、卷宗检索与法官研究技能。",
+    "Civil legal guidance for people handling a U.S. court case without a lawyer: assess a case, find procedural deadlines, and get next steps.": "面向无律师代理美国民事诉讼当事人的法律指导：评估案情、查找程序截止日期并获取下一步行动建议。",
+    "Export Google Antigravity agent, model, tool, and sub-agent spans through the CoreWeave Forge SDK.": "通过 CoreWeave Forge SDK 导出 Google Antigravity 的智能体、模型、工具与子智能体调用追踪数据（spans）。",
+    "Create and edit images with Kling Image 4.0, generate Kling 4.0 and Flash videos with supported HDR settings, reuse Elements, and track tasks.": "使用 Kling Image 4.0 创建与编辑图像，生成支持 HDR 参数的 Kling 4.0 与 Flash 视频，复用主体元素（Elements）并追踪生成任务进度。",
+    "Use legal methods and guidance shared by practitioners directly in Antigravity. Discover legal agent skills and apply their authors' methodologies.": "直接在 Antigravity 中运用法律从业者分享的实务方法与指导，发现法律智能体技能并套用作者的方法论。",
+    "Search and resolve primary legal sources across 230+ jurisdictions: legislation, case law, and citations, via the Legal Data Hunter MCP.": "通过 Legal Data Hunter MCP 检索并解析覆盖 230 多个司法管辖区的一手法律渊源：法律法规、判例法及引文索引。",
+    "Bring Claude, GPT, Muse, Kimi & more into Antigravity. Run a multi-model panel with cross-model reactions, or ask one model for a second opinion.": "将 Claude、GPT、Muse、Kimi 等模型引入 Antigravity，可发起多模型圆桌评审与交叉互评，或向单个模型征询第二意见。",
+    "Direct access to the US state trial court system, enabling legal research and insights on cases, verdicts, judges, attorneys, motions, litigation trends, and more - all grounded and sourced from trial court data and documents.": "直连美国州级初审法院系统，围绕案件、裁决、法官、律师、动议与诉讼趋势等开展法律研究与深度洞察——全部依据初审法院真实数据与文书。",
+    "Databricks skills for the CLI, Apps, Lakebase, Model Serving, Lakeflow Jobs, Spark Declarative Pipelines, Declarative Automation Bundles (DABs), and classic-to-serverless migration. On CLI v1.27.0+, the skills tag CLI requests with loaded skill names in the User-Agent, sent to your Databricks workspace or account and, for some auth types, the token provider. Opt out with DATABRICKS_CLI_DISABLE_TELEMETRY=1.": "面向 CLI、Apps、Lakebase、Model Serving、Lakeflow Jobs、Spark Declarative Pipelines、Declarative Automation Bundles (DABs) 以及经典架构向无服务器架构迁移的 Databricks 技能集。在 CLI v1.27.0 及以上版本中，技能会在请求的用户代理（User-Agent）中附带已加载的技能名称并发送给你的 Databricks 工作区或账户（部分认证方式下也会发送给令牌提供方）；可通过设置环境变量 DATABRICKS_CLI_DISABLE_TELEMETRY=1 退出此行为。",
+    "Use Datadog directly in Antigravity through a preconfigured Datadog MCP server. Query logs, metrics, traces, dashboards, and more through natural conversation.": "通过预配置的 Datadog MCP 服务器直接在 Antigravity 中使用 Datadog，以自然对话方式查询日志、指标、链路追踪与仪表板等。",
+    "Bring Harvey's legal intelligence into Antigravity for general legal inquiries, Vault project analysis, and specialized knowledge source research. The Harvey MCP server connects your agent to Harvey (": "将 Harvey 的法律智能引入 Antigravity，用于处理常规法律咨询、Vault 项目分析与专业知识库检索。Harvey MCP 服务器会将你的智能体连接到 Harvey (",
+    ") so you can ask general legal questions, analyze documents across your Vault projects, and query specialized legal and regulatory research knowledge sources.": ")，让你能够提出常规法律问题、分析 Vault 项目中的文档并检索专业法律与监管研究知识库。",
+    "Bring Harvey's legal intelligence into Antigravity for general legal inquiries, Vault project analysis, and specialized knowledge source research. The Harvey MCP server connects your agent to Harvey (https://api.harvey.ai/hosted_mcp/mcp) so you can ask general legal questions, analyze documents across your Vault projects, and query specialized legal and regulatory research knowledge sources.": "将 Harvey 的法律智能引入 Antigravity，用于处理常规法律咨询、Vault 项目分析与专业知识库检索。Harvey MCP 服务器会将你的智能体连接到 Harvey (https://api.harvey.ai/hosted_mcp/mcp)，让你能够提出常规法律问题、分析 Vault 项目中的文档并检索专业法律与监管研究知识库。",
+    "Legal Q&A (": "法律问答 (",
+    "Legal Q&A": "法律问答",
+    ": Ask general legal questions and get an answer from Harvey's broad legal knowledge, without referencing specific documents.": "：提出常规法律问题，直接依据 Harvey 广泛的法律知识获取回答，无需关联特定文档。",
+    "List Vault projects (": "列出 Vault 项目 (",
+    "List Vault projects": "列出 Vault 项目",
+    ": See the Vault projects your Harvey account can access.": "：查看你的 Harvey 账户有权限访问的 Vault 项目。",
+    "Vault project analysis (": "Vault 项目分析 (",
+    "Vault project analysis": "Vault 项目分析",
+    ": Ask a question about the documents in one Vault project to review contracts, extract key clauses, and summarize findings.": "：针对单个 Vault 项目中的文档提问，用于审阅合同、提取关键条款并归纳分析结论。",
+    "List knowledge sources (": "列出知识库 (",
+    "List knowledge sources": "列出知识库",
+    ": See the research knowledge sources enabled for your account.": "：查看为你的账户启用的研究知识库。",
+    "Knowledge source research (": "知识库研究 (",
+    "Knowledge source research": "知识库研究",
+    ": Ask a question against one research knowledge source.": "：针对指定的研究知识库提出问题。",
+    "Each answer includes a \"Continue in Harvey\" link that opens the full thread in Harvey.": "每条回答均附带“在 Harvey 中继续”链接，点击即可在 Harvey 中打开完整对话主题。",
+    "An active Harvey account": "有效的 Harvey 账户",
+    "with Hosted MCP server access enabled for your organization.": "且所在组织已启用 Hosted MCP 服务器访问权限。",
+    "Harvey OAuth 2.0 credentials (Client ID and Client Secret)": "Harvey OAuth 2.0 凭据（Client ID 与 Client Secret）",
+    "provisioned by your Harvey workspace administrator or Harvey representative (see the": "由你的 Harvey 工作区管理员或 Harvey 代表开通分配 (参见",
+    "Harvey MCP Guide": "Harvey MCP 指南",
+    "Registered redirect URI": "已注册的重定向 URI",
+    ": Your Harvey OAuth 2.0 client must have": "：你的 Harvey OAuth 2.0 客户端必须将",
+    "registered as an allowed redirect URI.": "注册为允许的重定向 URI。",
+    "Add the Harvey plugin from the Antigravity Marketplace. Because the plugin requires OAuth credentials, it installs disabled until configured.": "从 Antigravity 插件市场添加 Harvey 插件。由于该插件需要 OAuth 凭据，安装后默认处于禁用状态，配置完成后即可启用。",
+    "Enable the plugin and enter the values Antigravity prompts you for:": "启用该插件并填写 Antigravity 提示你输入的值：",
+    "OAuth 2.0 Client ID": "OAuth 2.0 客户端 ID",
+    ": the OAuth 2.0 Client ID obtained from your Harvey workspace administrator or Harvey representative.": "：从你的 Harvey 工作区管理员或 Harvey 代表处获取的 OAuth 2.0 Client ID。",
+    "OAuth 2.0 Client Secret": "OAuth 2.0 客户端密钥",
+    ": the matching OAuth 2.0 Client Secret for that client.": "：与该客户端匹配的 OAuth 2.0 Client Secret。",
+    "Confirm that": "请确认",
+    "is registered as a redirect URI on your Harvey OAuth client, then complete the browser sign-in prompt when Antigravity connects to": "已注册为你的 Harvey OAuth 客户端的重定向 URI，然后在 Antigravity 连接以下地址时完成浏览器登录验证：",
+    "Verify the connection by asking:": "可通过提问以下问题来验证连接：",
+    "\"What Vault projects and knowledge sources do I have access to in Harvey?\"": "“我在 Harvey 中有权限访问哪些 Vault 项目和知识库？”",
+    "What Vault projects and knowledge sources do I have access to in Harvey?": "我在 Harvey 中有权限访问哪些 Vault 项目和知识库？",
+    "\"What Vault projects and knowledge sources are available in my Harvey workspace?\"": "“我的 Harvey 工作区中有哪些可用的 Vault 项目和知识库？”",
+    "What Vault projects and knowledge sources are available in my Harvey workspace?": "我的 Harvey 工作区中有哪些可用的 Vault 项目和知识库？",
+    "\"Analyze the agreements in my Series B Vault project and summarize the indemnification caps and governing law provisions.\"": "“分析我 B 轮（Series B）Vault 项目中的协议，并归纳赔偿责任上限与适用法律条款。”",
+    "Analyze the agreements in my Series B Vault project and summarize the indemnification caps and governing law provisions.": "分析我 B 轮（Series B）Vault 项目中的协议，并归纳赔偿责任上限与适用法律条款。",
+    "\"Compare the change-of-control and termination clauses across the contracts in my M&A due diligence Vault project.\"": "“对比我并购尽职调查（M&A due diligence）Vault 项目中各份合同的控制权变更与终止条款。”",
+    "Compare the change-of-control and termination clauses across the contracts in my M&A due diligence Vault project.": "对比我并购尽职调查（M&A due diligence）Vault 项目中各份合同的控制权变更与终止条款。",
+    "\"List my Harvey knowledge sources, then use the most relevant one to answer my question about capital gains tax for non-residents.\"": "“列出我的 Harvey 知识库，并使用最相关的一个回答我关于非居民资本利得税的问题。”",
+    "List my Harvey knowledge sources, then use the most relevant one to answer my question about capital gains tax for non-residents.": "列出我的 Harvey 知识库，并使用最相关的一个回答我关于非居民资本利得税的问题。",
+    "\"Ask Harvey to outline the key legal considerations for drafting a SaaS data processing addendum under GDPR and CCPA.\"": "“请 Harvey 概述根据 GDPR 和 CCPA 起草 SaaS 数据处理附录（DPA）时的关键法律考量。”",
+    "Ask Harvey to outline the key legal considerations for drafting a SaaS data processing addendum under GDPR and CCPA.": "请 Harvey 概述根据 GDPR 和 CCPA 起草 SaaS 数据处理附录（DPA）时的关键法律考量。",
+    "OAuth 2.0 Client ID provisioned by your Harvey workspace admin or Harvey representative, with redirect URI https://antigravity.google/oauth-callback registered.": "由你的 Harvey 工作区管理员或 Harvey 代表开通分配的 OAuth 2.0 Client ID，且已将 https://antigravity.google/oauth-callback 注册为重定向 URI。",
+    "OAuth 2.0 Client Secret paired with your Harvey Client ID, provided by your Harvey workspace admin or Harvey representative.": "与你的 Harvey Client ID 配对使用的 OAuth 2.0 Client Secret，由你的 Harvey 工作区管理员或 Harvey 代表提供。",
+    "Harvey MCP Usage Guidelines": "Harvey MCP 使用指南",
+    "General legal questions": "常规法律问题",
+    ": `ask_harvey`. Not for case law research or for questions about specific documents.": "：请使用 `ask_harvey`。不适用于判例法检索或针对特定文档的提问。",
+    ". Not for case law research or for questions about specific documents.": "。不适用于判例法检索或针对特定文档的提问。",
+    "Vault documents": "Vault 文档",
+    "call": "先调用",
+    "for the project ID, then": "获取项目 ID，再通过",
+    "with that": "传入对应的",
+    ". Never guess an ID.": "。切勿猜测 ID。",
+    "Research sources": "研究知识库",
+    "for the valid types, then": "获取有效知识库类型，再通过",
+    "One project or source per call": "每次调用仅限单个项目或知识库",
+    ": when a task spans several, make one call for each and combine the answers.": "：当任务涉及多个对象时，请分别发起单次调用后再汇总回答。",
+    "Calls are stateless": "调用为无状态请求",
+    ": put all context and jurisdiction in each question.": "：请在每次提问中包含完整上下文与适用司法管辖区信息。",
+    "Citations": "引用标注",
+    ": answers carry markers such as": "：回答会附带诸如",
+    "with no source list. Pass on the \"Continue in Harvey\" link; do not invent sources.": "之类的标注且不含来源列表。请直接向用户转交“在 Harvey 中继续”链接，切勿编造来源。"
   },
   "patterns": [
     {
@@ -31913,6 +32015,121 @@
       "source": "^Available for (.+) project$",
       "flags": "u",
       "target": "适用于 $1 项目"
+    },
+    {
+      "source": "^Couldn't fetch the (.+?)'s title\\.$",
+      "target": "无法获取该 $1 的标题。",
+      "flags": "u"
+    },
+    {
+      "source": "^Couldn't load (.+?) title$",
+      "target": "无法加载 $1 标题",
+      "flags": "u"
+    },
+    {
+      "source": "^Edit (.+?) in chat$",
+      "target": "在对话中编辑 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Enable & apply (.+)$",
+      "target": "启用并应用 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Retry loading sign-in for (.+)$",
+      "target": "重试加载 $1 登录",
+      "flags": "u"
+    },
+    {
+      "source": "^Timed out fetching the (.+?)'s title\\.$",
+      "target": "获取该 $1 的标题超时。",
+      "flags": "u"
+    },
+    {
+      "source": "^You don't have access to this (.+?), so its title couldn't be added\\.$",
+      "target": "你没有此 $1 的访问权限，因此无法添加其标题。",
+      "flags": "u"
+    },
+    {
+      "source": "^Tools to work with molecules, their propertie.*(?:\\.\\.\\.|…)$",
+      "target": "用于处理分子结构、分子性质及相关数据的工具…",
+      "flags": "u"
+    },
+    {
+      "source": "^Collection of tools for tandem mass spectromet.*(?:\\.\\.\\.|…)$",
+      "target": "串联质谱（MS/MS）分析工具集合，包括谱图预处理、GNPS 与 MoNA 谱…",
+      "flags": "u"
+    },
+    {
+      "source": "^Search, synthesize, and review scientific liter.*(?:\\.\\.\\.|…)$",
+      "target": "检索、汇总并综述科研文献、临床试验与预印本…",
+      "flags": "u"
+    },
+    {
+      "source": "^Tools to analyze protein sequence, structure, f.*(?:\\.\\.\\.|…)$",
+      "target": "用于分析蛋白质序列、结构、功能、相互作用及代谢通路…",
+      "flags": "u"
+    },
+    {
+      "source": "^Connect Harvey's legal AI to Antigravity for ge.*(?:\\.\\.\\.|…)$",
+      "target": "将 Harvey 法律 AI 接入 Antigravity，用于通用法律问答、Vault…",
+      "flags": "u"
+    },
+    {
+      "source": "^Manage Any\\.do personal tasks, workspace boards .*(?:\\.\\.\\.|…)$",
+      "target": "通过你的智能体管理 Any.do 个人任务、工作区看板与分组、子任务…",
+      "flags": "u"
+    },
+    {
+      "source": "^Search U\\.S\\. case law, federal dockets and filin.*(?:\\.\\.\\.|…)$",
+      "target": "从 CourtListener 检索美国判例法、联邦案件卷宗与诉状、法官信息及口…",
+      "flags": "u"
+    },
+    {
+      "source": "^Civil legal guidance for people handling a U\\.S\\..*(?:\\.\\.\\.|…)$",
+      "target": "面向无律师代理美国民事诉讼当事人的法律指导：评估案情、查找程序截止日期…",
+      "flags": "u"
+    },
+    {
+      "source": "^Export Google Antigravity agent, model, tool, a.*(?:\\.\\.\\.|…)$",
+      "target": "通过 CoreWeave Forge SDK 导出 Google Antigravity 的智能体、模型、工具…",
+      "flags": "u"
+    },
+    {
+      "source": "^Create and edit images with Kling Image 4\\.0, ge.*(?:\\.\\.\\.|…)$",
+      "target": "使用 Kling Image 4.0 创建与编辑图像，生成支持 HDR 参数的 Kling 4.0 与…",
+      "flags": "u"
+    },
+    {
+      "source": "^Use legal methods and guidance shared by pract.*(?:\\.\\.\\.|…)$",
+      "target": "直接在 Antigravity 中运用法律从业者分享的实务方法与指导，发现法律智能…",
+      "flags": "u"
+    },
+    {
+      "source": "^Search and resolve primary legal sources acros.*(?:\\.\\.\\.|…)$",
+      "target": "通过 Legal Data Hunter MCP 检索并解析覆盖 230 多个司法管辖区的一手法律…",
+      "flags": "u"
+    },
+    {
+      "source": "^Bring Claude, GPT, Muse, Kimi & more into Anti.*(?:\\.\\.\\.|…)$",
+      "target": "将 Claude、GPT、Muse、Kimi 等模型引入 Antigravity，可发起多模型圆桌…",
+      "flags": "u"
+    },
+    {
+      "source": "^Direct access to the US state trial court sys.*(?:\\.\\.\\.|…)$",
+      "target": "直连美国州级初审法院系统，围绕案件、裁决、法官、律师、动议与诉讼趋势等开展…",
+      "flags": "u"
+    },
+    {
+      "source": "^Databricks skills for the CLI, Apps, Lakebase,.*(?:\\.\\.\\.|…)$",
+      "target": "面向 CLI、Apps、Lakebase、Model Serving 等的 Databricks 技能…",
+      "flags": "u"
+    },
+    {
+      "source": "^Use Datadog directly in Antigravity through a .*(?:\\.\\.\\.|…)$",
+      "target": "通过预配置的 Datadog MCP 服务器直接在 Antigravity 中使用 Datadog…",
+      "flags": "u"
     }
   ],
   "dynamic": {
