@@ -17019,7 +17019,8 @@
     "Google AI Ultra · Trial": "Google AI Ultra · 试用版",
     "Your Google AI Pro trial has lower rate limits and fewer models than paid Pro. You can upgrade to a paid Google AI Pro or Ultra plan for full access.": "你的 Google AI Pro 试用版比付费 Pro 的配额更低、可用模型更少。你可以升级到付费 Google AI Pro 或 Ultra 方案以获得完整访问权限。",
     "Your Google AI Pro trial has lower rate limits and fewer models than paid Pro.": "你的 Google AI Pro 试用版比付费 Pro 的配额更低、可用模型更少。",
-    "You can upgrade to a paid Google AI Pro or Ultra plan for full access.": "你可以升级到付费 Google AI Pro 或 Ultra 方案以获得完整访问权限。"
+    "You can upgrade to a paid Google AI Pro or Ultra plan for full access.": "你可以升级到付费 Google AI Pro 或 Ultra 方案以获得完整访问权限。",
+    "Both Carbon and Argon are now included as part of the entire Gemini entitlement, so you can use them for much longer.": "Carbon 与 Argon 现已全部纳入 Gemini 整体配额权益中，你可以更长时间地使用它们。"
   },
   "patterns": [
     {
@@ -36730,6 +36731,11 @@
     {
       "source": "^(?:Your\\s+)?(.+?)\\s+trial\\s+has\\s+lower\\s+(?:rate\\s+)?(?:limits|quota)\\s+and\\s+fewer\\s+models\\s+than\\s+paid\\s+(.+?)\\.\\s*(?:You can\\s+)?upgrade\\s+to\\s+(?:a\\s+|the\\s+)?paid\\s+(.+?)(?:\\s+plan)?\\s+for\\s+full\\s+access\\.$",
       "target": "你的 $1 试用版比付费 $2 的配额更低、可用模型更少。你可以升级到付费 $3 方案以获得完整访问权限。",
+      "flags": "u"
+    },
+    {
+      "source": "^Both (.+?) and (.+?) are now included as part of the entire (.+?) entitlement, so you can use them for much longer\\.$",
+      "target": "$1 与 $2 现已全部纳入 $3 整体配额权益中，你可以更长时间地使用它们。",
       "flags": "u"
     }
   ],

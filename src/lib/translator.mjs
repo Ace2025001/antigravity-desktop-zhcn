@@ -2259,6 +2259,7 @@ export function createRuntimeOverlay(dictionary) {
 
   function __isInsideUserContent(el, isAttribute) {
     if (!el || typeof el.closest !== "function") return false;
+    if (el.closest("[data-testid='nux-card']")) return false;
     if (el.closest(__CONTENT_CONTAINER_SELECTOR)) return true;
     if (!isAttribute && el.closest(__EDITABLE_SELECTOR)) return true;
     if (isAttribute && el.parentElement && typeof el.parentElement.closest === "function" && el.parentElement.closest("[contenteditable='true'],[data-lexical-editor='true']")) return true;
@@ -2799,6 +2800,20 @@ export function createRuntimeOverlay(dictionary) {
     }
   }
 
+  let __autoRetryRescanTimer = null;
+  function __scheduleAutoRetryRescan() {
+    if (__autoRetryRescanTimer || typeof document === "undefined" || !document.documentElement) return;
+    __autoRetryRescanTimer = setTimeout(() => {
+      __autoRetryRescanTimer = null;
+      try {
+        if (document.documentElement) translateTree(document.documentElement);
+      } catch (_) {}
+    }, __AUTO_RETRY_COOLDOWN_MS + 500);
+    if (__autoRetryRescanTimer && typeof __autoRetryRescanTimer.unref === "function") {
+      __autoRetryRescanTimer.unref();
+    }
+  }
+
   async function __translateAndLearnAsync(core, { isTitle = false } = {}) {
     const kind = isTitle === true ? "title" : "ui";
     const learned = kind === "title" ? __learnedTitleTranslations : __learnedUiTranslations;
@@ -2836,8 +2851,10 @@ export function createRuntimeOverlay(dictionary) {
         return polished;
       }
       __autoFailedRetryAt.set(normalized, Date.now() + __AUTO_RETRY_COOLDOWN_MS);
+      __scheduleAutoRetryRescan();
     } catch (_) {
       __autoFailedRetryAt.set(normalized, Date.now() + __AUTO_RETRY_COOLDOWN_MS);
+      __scheduleAutoRetryRescan();
     } finally {
       __autoPendingKeys.delete(normalized);
       const waiters = __autoNodeSubscribers.get(normalized);

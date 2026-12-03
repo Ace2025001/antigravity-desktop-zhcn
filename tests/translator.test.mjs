@@ -5136,4 +5136,28 @@ test("2.37.0 新词条、Neon 品牌保护及 Harvey 与插件市场全量翻译
     translateDictionaryValue("Your Google AI Pro trial has lower rate limits and fewer models than paid Pro. You can upgrade to a paid Google AI Pro or Ultra plan for full access.", current),
     "你的 Google AI Pro 试用版比付费 Pro 的配额更低、可用模型更少。你可以升级到付费 Google AI Pro 或 Ultra 方案以获得完整访问权限。",
   );
+
+  // NUX 官方公告卡：即使位于 artifact-view 内也放行界面联网补充，并覆盖 Carbon/Argon 权益公告
+  assert.equal(
+    translateDictionaryValue("Both Carbon and Argon are now included as part of the entire Gemini entitlement, so you can use them for much longer.", current),
+    "Carbon 与 Argon 现已全部纳入 Gemini 整体配额权益中，你可以更长时间地使用它们。",
+  );
+  const artifactWrap = {
+    nodeType: 1, tagName: "DIV", parentElement: null,
+    getAttribute: (k) => (k === "data-testid" ? "artifact-view" : null),
+    closest(sel) { return sel.includes("artifact-view") ? this : null; }
+  };
+  const nuxCardEl = {
+    nodeType: 1, tagName: "DIV", parentElement: artifactWrap,
+    getAttribute: (k) => (k === "data-testid" ? "nux-card" : null),
+    closest(sel) {
+      if (sel.includes("nux-card")) return this;
+      return this.parentElement ? this.parentElement.closest(sel) : null;
+    }
+  };
+  assert.equal(
+    sb.__AGY_ZHCN_IS_ONLINE_ELIGIBLE__("A brand new feature is now available for your workspace.", nuxCardEl, false),
+    true,
+    "nux-card 官方公告卡即使挂载在 artifact-view 内也应允许界面联网补充翻译",
+  );
 });
