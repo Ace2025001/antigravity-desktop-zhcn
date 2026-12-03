@@ -17013,7 +17013,13 @@
     "). To use your own Keenable account, get an API key from the": "）。如需使用你自己的 Keenable 账户，请从以下位置获取 API 密钥：",
     "and add the server with it in": "，并使用该密钥将服务器添加至",
     "over HTTPS. Search queries and requested URLs are sent to Keenable, along with an": "（通过 HTTPS）。搜索查询和请求的 URL 会发送至 Keenable，同时还会附带一个",
-    ") that identifies the plugin's traffic. It sends no credentials, runs no local code or shell commands, and reads no local files. See the": "）以标识来自该插件的流量。它不发送任何凭据，不运行任何本地代码或 Shell 命令，也不读取任何本地文件。请参阅"
+    ") that identifies the plugin's traffic. It sends no credentials, runs no local code or shell commands, and reads no local files. See the": "）以标识来自该插件的流量。它不发送任何凭据，不运行任何本地代码或 Shell 命令，也不读取任何本地文件。请参阅",
+    "Google AI Plus · Trial": "Google AI Plus · 试用版",
+    "Google AI Pro · Trial": "Google AI Pro · 试用版",
+    "Google AI Ultra · Trial": "Google AI Ultra · 试用版",
+    "Your Google AI Pro trial has lower rate limits and fewer models than paid Pro. You can upgrade to a paid Google AI Pro or Ultra plan for full access.": "你的 Google AI Pro 试用版比付费 Pro 的配额更低、可用模型更少。你可以升级到付费 Google AI Pro 或 Ultra 方案以获得完整访问权限。",
+    "Your Google AI Pro trial has lower rate limits and fewer models than paid Pro.": "你的 Google AI Pro 试用版比付费 Pro 的配额更低、可用模型更少。",
+    "You can upgrade to a paid Google AI Pro or Ultra plan for full access.": "你可以升级到付费 Google AI Pro 或 Ultra 方案以获得完整访问权限。"
   },
   "patterns": [
     {
@@ -36714,6 +36720,16 @@
     {
       "source": "^Connect to and use the Grafana Cloud MCP serve.*(?:\\.\\.\\.|…)$",
       "target": "高效连接并使用 Grafana Cloud MCP 服务器，包括自然…",
+      "flags": "u"
+    },
+    {
+      "source": "^Google AI (Plus|Pro|Ultra) · Trial$",
+      "target": "Google AI $1 · 试用版",
+      "flags": "u"
+    },
+    {
+      "source": "^(?:Your\\s+)?(.+?)\\s+trial\\s+has\\s+lower\\s+(?:rate\\s+)?(?:limits|quota)\\s+and\\s+fewer\\s+models\\s+than\\s+paid\\s+(.+?)\\.\\s*(?:You can\\s+)?upgrade\\s+to\\s+(?:a\\s+|the\\s+)?paid\\s+(.+?)(?:\\s+plan)?\\s+for\\s+full\\s+access\\.$",
+      "target": "你的 $1 试用版比付费 $2 的配额更低、可用模型更少。你可以升级到付费 $3 方案以获得完整访问权限。",
       "flags": "u"
     }
   ],

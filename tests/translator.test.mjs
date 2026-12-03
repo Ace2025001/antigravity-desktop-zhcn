@@ -5124,4 +5124,16 @@ test("2.37.0 新词条、Neon 品牌保护及 Harvey 与插件市场全量翻译
   );
   assert.match(translateDictionaryValue("Read-only cross-channel scorecard for the connect...", current) || "", /只读/);
   assert.equal(translateDictionaryValue("Audit, diagnose, or optimize website loading and interaction performance, Core Web Vitals, and Lighthouse performance scores.", current).includes("Core Web Vitals"), true);
+
+  // 试用版订阅方案与 Trial 限额说明（含 __translatePlanName / __translatePlanDesc 与词典兜底）
+  assert.equal(sb.__AGY_ZHCN_TRANSLATE_PLAN__("Google AI Pro · Trial"), "Google AI Pro · 试用版");
+  assert.equal(sb.__AGY_ZHCN_TRANSLATE_PLAN__("Enterprise · Trial"), "企业版 · 试用版");
+  assert.equal(
+    sb.__AGY_ZHCN_TRANSLATE_PLAN_DESC__("Your Google AI Pro trial has lower rate limits and fewer models than paid Pro. You can upgrade to a paid Google AI Pro or Ultra plan for full access."),
+    "你的 Google AI Pro 试用版比付费 Pro 的配额更低、可用模型更少。你可以升级到付费 Google AI Pro 或 Ultra 方案以获得完整访问权限。",
+  );
+  assert.equal(
+    translateDictionaryValue("Your Google AI Pro trial has lower rate limits and fewer models than paid Pro. You can upgrade to a paid Google AI Pro or Ultra plan for full access.", current),
+    "你的 Google AI Pro 试用版比付费 Pro 的配额更低、可用模型更少。你可以升级到付费 Google AI Pro 或 Ultra 方案以获得完整访问权限。",
+  );
 });

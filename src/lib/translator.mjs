@@ -506,6 +506,10 @@ export function createRuntimeOverlay(dictionary) {
     "Google AI Plus": "Google AI Plus",
     "Google AI Pro": "Google AI Pro",
     "Google AI Ultra": "Google AI Ultra",
+    "Google AI Plus · Trial": "Google AI Plus · 试用版",
+    "Google AI Pro · Trial": "Google AI Pro · 试用版",
+    "Google AI Ultra · Trial": "Google AI Ultra · 试用版",
+    "Trial": "试用版",
     "Free Tier": "免费版",
     "Free tier": "免费版",
     "Free": "免费版",
@@ -525,6 +529,12 @@ export function createRuntimeOverlay(dictionary) {
     if (typeof name !== "string" || !name.trim()) return name;
     var trimmed = name.trim();
     if (__planNameMap[trimmed]) return __planNameMap[trimmed];
+    var mMid = trimmed.match(/^(.+?)\\s*·\\s*(.+)$/);
+    if (mMid) {
+      var leftT = __translatePlanName(mMid[1]);
+      var rightT = __translatePlanName(mMid[2]);
+      if (leftT !== mMid[1] || rightT !== mMid[2]) return leftT + " · " + rightT;
+    }
     var dictHit = exactTranslations.get(trimmed);
     if (dictHit !== undefined && !/Pro\\s+配额|Ultra\\s+配额|限额/.test(dictHit)) return dictHit;
     var tr = translateValue(trimmed);
@@ -542,6 +552,8 @@ export function createRuntimeOverlay(dictionary) {
       .replace(/\\bBusiness Quota\\b/gi, "企业版配额")
       .replace(/\\bStandard Quota\\b/gi, "标准版配额")
       .replace(/\\bFree Tier\\b/gi, "免费版")
+      .replace(/\\s*·\\s*Trial\\b/gi, " · 试用版")
+      .replace(/\\bTrial\\b/gi, "试用版")
       .replace(/\\bQuota\\b/gi, "配额");
   }
 
@@ -672,6 +684,17 @@ export function createRuntimeOverlay(dictionary) {
     if (m5) {
       var p5 = m5[2].trim().replace(/\\band\\b/gi, "与");
       return (m5[1] ? "仅限付费 " : "仅限 ") + p5 + " 方案使用。当前方案不包含此模型。";
+    }
+    var mTrial = t.match(/^(?:Your\\s+)?(.+?)\\s+trial\\s+has\\s+lower\\s+(?:rate\\s+)?(?:limits|quota)\\s+and\\s+fewer\\s+models\\s+than\\s+(paid\\s+)?(.+?)\\.?$/i);
+    if (mTrial) {
+      var curT = __translatePlanName(mTrial[1].trim());
+      var tgtT = __translatePlanName(mTrial[3].trim());
+      return "你的 " + curT + " 试用版比" + (mTrial[2] ? "付费 " : "") + tgtT + " 的配额更低、可用模型更少。";
+    }
+    var mFull = t.match(/^(?:You can\\s+)?(?:upgrade|switch)\\s+to\\s+(?:the\\s+|a\\s+|an\\s+)?(paid\\s+)?(.+?)(?:\\s+plan)?\\s+for\\s+full\\s+access\\.?$/i);
+    if (mFull) {
+      var upT = mFull[2].trim().replace(/\\s+plans?$/i, "").replace(/\\bor\\b/gi, "或");
+      return "你可以升级到" + (mFull[1] ? "付费 " : " ") + upT + " 方案以获得完整访问权限。";
     }
     var tr = translateValue(t);
     if (tr !== null && !/限额|速率限制|最高限制|最低基础限制|更高额度限制/.test(tr)) return tr;
