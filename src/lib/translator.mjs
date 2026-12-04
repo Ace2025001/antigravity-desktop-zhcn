@@ -3649,6 +3649,12 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     /("data-testid":"banked-resets-count",className:"[^"]+"},[a-zA-Z0-9_$]+\([a-zA-Z0-9_$]+\))," available"/g,
     '$1," 次可用"'
   );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"This permanently deletes all of your "',
+    /"This permanently deletes all of your ",([a-zA-Z0-9_$]+)\.agents," conversations, projects, scheduled tasks, connected plugins and settings, and stops any running ",\s*\1\.agentsLower,"\. It can't be undone\. Data in the desktop app and your Google account are not affected, and you can keep using ",\1\.agents," afterwards\."/g,
+    (_, v) => `"这将永久删除你的全部 ",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体")," 对话、项目、定时任务、已连接插件与设置，并停止所有运行中的",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体"),"。此操作无法撤销。桌面端应用及你的 Google 账号中的数据不受影响，之后你仍可继续使用",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体"),"。"`
+  );
 
   // 左上角 Antigravity 下拉菜单：版本、检查更新、汉化中心（不带版本号，避免热更新或自动更新后与右下角面板版本显示不一致）
   sourceText = fastAnchorReplace(

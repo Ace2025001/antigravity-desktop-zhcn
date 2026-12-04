@@ -4989,7 +4989,7 @@
     "Delete ABFS Workspace": "删除 ABFS 工作区",
     "Delete All Data": "删除所有数据",
     "Delete All Remote Agents Data": "删除所有远程智能体数据",
-    "Delete All Remote Agents Data?": "确定删除所有远程智能体数据？",
+    "Delete All Remote Agents Data?": "删除所有远程智能体数据？",
     "Delete Conversation": "删除对话",
     "Delete Data Directory": "删除数据目录",
     "Delete Group": "删除分组",
@@ -8043,7 +8043,7 @@
     "Permanently delete this project.": "永久删除此项目。",
     "Permanently delete this workspace": "永久删除此工作区",
     "Permanently delete this workspace.": "永久删除此工作区。",
-    "Permanently delete your remote conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.": "永久删除你的远程对话、项目、定时任务、已连接插件与设置。桌面客户端和你的 Google 账号中的数据不受影响。",
+    "Permanently delete your remote conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.": "永久删除你的远程对话、项目、定时任务、已连接插件与设置。桌面端应用及你的 Google 账号中的数据不受影响。",
     "Permission Details": "权限详情",
     "Permission Format": "权限格式",
     "Permission Preset": "权限预设",
@@ -17418,7 +17418,12 @@
     "Visualize, analyze, and render protein and molec...": "使用 PyMOL 可视化、分析和渲染蛋白质及分子结构",
     "Query the Reactome database (Analysis and Conten...": "查询 Reactome 数据库（分析与内容服务）",
     "Query the STRING database for protein-protein in...": "在 STRING 数据库中查询蛋白质-蛋白质相互作用（PPI）、功能富集…",
-    "Access protein metadata, function, taxonomy, and...": "跨 UniProtKB、UniParc 和 UniRef 访问蛋白质元数…"
+    "Access protein metadata, function, taxonomy, and...": "跨 UniProtKB、UniParc 和 UniRef 访问蛋白质元数…",
+    "Cloud Agents Data": "云智能体数据",
+    "Delete all Cloud Agents data": "删除所有云智能体数据",
+    "Delete All Cloud Agents Data?": "删除所有云智能体数据？",
+    "Permanently delete your cloud conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.": "永久删除你的云端对话、项目、定时任务、已连接插件与设置。桌面端应用及你的 Google 账号中的数据不受影响。",
+    "Hidden": "已隐藏"
   },
   "patterns": [
     {
