@@ -2268,7 +2268,7 @@ export function createRuntimeOverlay(dictionary) {
     const card = el.closest(".flex-col, button, [role='button'], div");
     if (card && card.querySelector && card.querySelector(".rounded-full, [class*='avatar'], [data-tooltip-id*='account']")) {
       const text = card.textContent || "";
-      if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(text)) return true;
+      if (/[^\\s@]+@[^\\s@]+\\.[^\\s@]+/.test(text)) return true;
     }
     for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
       const id = node.getAttribute && node.getAttribute("data-testid");
@@ -3629,6 +3629,26 @@ export function createRuntimeOverlay(dictionary) {
 export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage = false } = {}) {
   let sourceText = sourceBuffer.toString("utf8");
   const resolvedPackVersion = (typeof dictionary?.packVersion === "string" && dictionary.packVersion.trim()) || DEFAULT_PACK_VERSION;
+
+  // 2.38.0 API Keys 拆段副标题与 Banked Resets 计数后缀（避免变量名变化与半中半英）
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"your Google AI Studio key"',
+    /"your Google AI Studio key"/g,
+    '"你的 Google AI Studio 密钥"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '" to use Gemini models at API pricing for chats on this computer."',
+    /"Add ",([a-zA-Z0-9_$]+\.createElement\([a-zA-Z0-9_$]+,null\))," to use Gemini models at API pricing for chats on this computer\."/g,
+    '"添加 ",$1,"，以便在此电脑上的对话中按 API 定价使用 Gemini 模型。"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"banked-resets-count"',
+    /("data-testid":"banked-resets-count",className:"[^"]+"},[a-zA-Z0-9_$]+\([a-zA-Z0-9_$]+\))," available"/g,
+    '$1," 次可用"'
+  );
 
   // 左上角 Antigravity 下拉菜单：版本、检查更新、汉化中心（不带版本号，避免热更新或自动更新后与右下角面板版本显示不一致）
   sourceText = fastAnchorReplace(

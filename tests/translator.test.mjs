@@ -5160,4 +5160,30 @@ test("2.37.0 新词条、Neon 品牌保护及 Harvey 与插件市场全量翻译
     true,
     "nux-card 官方公告卡即使挂载在 artifact-view 内也应允许界面联网补充翻译",
   );
+
+  // 2.38.0 新增：节日氛围装饰、隐藏姓名与邮箱、API Keys、Banked Resets 储备重置与组织托管
+  assert.equal(translateDictionaryValue("Seasonal touches", current), "节日氛围装饰");
+  assert.equal(translateDictionaryValue("Small holiday details through Jan 1", current), "截至 1 月 1 日的节假日小彩蛋");
+  assert.equal(translateDictionaryValue("Hide Seasonal Touches", current), "隐藏节日氛围装饰");
+  assert.equal(translateDictionaryValue("Hide snow", current), "隐藏飘雪");
+  assert.equal(translateDictionaryValue("Hide name and email", current), "隐藏姓名与邮箱");
+  assert.equal(translateDictionaryValue("API Keys", current), "API 密钥");
+  assert.equal(translateDictionaryValue("Gemini API Key", current), "Gemini API 密钥");
+  assert.equal(translateDictionaryValue("Enter API key", current), "输入 API 密钥");
+  assert.equal(translateDictionaryValue("Saved Gemini API key ending in 9X2K", current), "已保存尾号为 9X2K 的 Gemini API 密钥");
+  assert.equal(translateDictionaryValue("Banked Resets", current), "储备重置");
+  assert.equal(translateDictionaryValue("Use banked reset (2 left)", current), "使用储备重置（剩余 2 次）");
+  assert.equal(translateDictionaryValue("3 banked resets available", current), "可用 3 次储备重置");
+  assert.equal(translateDictionaryValue("Redeemed Gemini quota reset! Gemini 5h limit is back to 100%.", current), "已兑换 Gemini quota reset！Gemini 5h limit 已恢复至 100%。");
+  assert.equal(translateDictionaryValue("Managed by Acme Corp", current), "由 Acme Corp 托管");
+
+  const apiKeyFragmentSrc = Buffer.from(
+    'F.createElement("a",{href:"x"},"your Google AI Studio key");F.createElement(F.Fragment,null,"Add ",F.createElement(gkc,null)," to use Gemini models at API pricing for chats on this computer.");F.createElement("span",{"data-testid":"banked-resets-count",className:"text-sm text-muted-foreground"},Akc(a)," available")',
+    "utf8",
+  );
+  const apiKeyRes = createLocalizedBundle(apiKeyFragmentSrc, current, { skipCoverage: true });
+  const apiKeyLocalized = (Buffer.isBuffer(apiKeyRes) ? apiKeyRes : apiKeyRes.buffer).toString("utf8");
+  assert.match(apiKeyLocalized, /"你的 Google AI Studio 密钥"/);
+  assert.match(apiKeyLocalized, /"添加 ",F\.createElement\(gkc,null\),",以便|"添加 ",F\.createElement\(gkc,null\),"，以便在此电脑上的对话中按 API 定价使用 Gemini 模型。"/);
+  assert.match(apiKeyLocalized, /"banked-resets-count".*" 次可用"/);
 });
