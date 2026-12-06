@@ -3287,30 +3287,19 @@ export function createRuntimeOverlay(dictionary) {
     }
   }
 
-  async function translateDynamicElement(element) {
-    const thoughtContext = element?.closest?.("[data-testid*='thinking'], [data-testid*='thought']");
-    if (
-      (!element?.matches?.(dynamicSelector) && !thoughtContext) ||
-      element.dataset.agyZhcnDynamic ||
-      element.closest(dynamicBlockedSelector) ||
-      element.parentElement?.querySelector("[contenteditable='true'], [data-lexical-editor='true']") ||
-      element.querySelector(dynamicSelector)
-    ) return;
-    const source = element.textContent?.trim();
-    if (
-      !source || source.length < 18 || source.length > 8000 ||
-      !/[A-Za-z]{3,}/.test(source) ||
-      (source.match(/[\u4e00-\u9fff]/g) || []).length > 8
-    ) return;
-    // The original prototype posted paragraph text (including model thinking)
-    // to a local translator on 127.0.0.1:45831 that was never shipped. That
-    // request is removed: page text must not leave the page except through the
-    // main-process proxy, which honours the user's online-translation switch.
-    element.dataset.agyZhcnDynamic = "done";
+  // 已废弃的空壳函数不再在每个 DOM 节点上同步调用，避免高频变更时额外创建 Promise 与查询 DOM。
+  const __NON_MENU_TAGS = new Set(["SPAN", "P", "A", "LI", "UL", "OL", "CODE", "PRE", "SVG", "PATH", "IMG", "INPUT", "TEXTAREA", "LABEL", "STRONG", "EM", "BR", "HR", "TR", "TD", "TH"]);
+  function __isMenuCandidateRoot(root) {
+    if (!root) return false;
+    if (root.nodeType === Node.DOCUMENT_NODE) return true;
+    if (root.nodeType !== Node.ELEMENT_NODE) return false;
+    const tag = root.tagName;
+    if (__NON_MENU_TAGS.has(tag)) return false;
+    return true;
   }
 
   function __ensurePackMenuEntry(root) {
-    if (typeof document === "undefined") return;
+    if (typeof document === "undefined" || !__isMenuCandidateRoot(root)) return;
     const scope = (root && root.nodeType === 1 && typeof root.querySelectorAll === "function") ? root : document;
     const popups = [];
     const seenPopups = new Set();
@@ -3380,6 +3369,12 @@ export function createRuntimeOverlay(dictionary) {
     }
   }
 
+  function __isInsideEditableOrCode(node) {
+    const el = node && node.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+    if (!el || typeof el.closest !== "function") return false;
+    return Boolean(el.closest("[contenteditable='true'],[data-lexical-editor='true'],.monaco-editor,textarea,input,code,pre"));
+  }
+
   function translateTree(root) {
     if (!root) return;
     if (root.nodeType === Node.TEXT_NODE) {
@@ -3389,14 +3384,28 @@ export function createRuntimeOverlay(dictionary) {
     if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_NODE) {
       return;
     }
+    if (root.nodeType === Node.ELEMENT_NODE && isBlocked(root)) {
+      translateElementAttributes(root);
+      return;
+    }
     __ensurePackMenuEntry(root);
     if (root.nodeType === Node.ELEMENT_NODE) {
       translateElementAttributes(root);
-      translateDynamicElement(root);
     }
+    const rejectVal = typeof NodeFilter !== "undefined" && typeof NodeFilter.FILTER_REJECT === "number" ? NodeFilter.FILTER_REJECT : 2;
+    const acceptVal = typeof NodeFilter !== "undefined" && typeof NodeFilter.FILTER_ACCEPT === "number" ? NodeFilter.FILTER_ACCEPT : 1;
     const walker = document.createTreeWalker(
       root,
-      NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT
+      NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+      {
+        acceptNode(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && isBlocked(node)) {
+            translateElementAttributes(node);
+            return rejectVal;
+          }
+          return acceptVal;
+        }
+      }
     );
     let current;
     while ((current = walker.nextNode())) {
@@ -3404,7 +3413,6 @@ export function createRuntimeOverlay(dictionary) {
         translateTextNode(current);
       } else {
         translateElementAttributes(current);
-        translateDynamicElement(current);
       }
     }
   }
@@ -3593,10 +3601,12 @@ export function createRuntimeOverlay(dictionary) {
     const observer = new MutationObserver((mutations) => {
       for (const mutation of mutations) {
         if (mutation.type === "characterData") {
+          if (__isInsideEditableOrCode(mutation.target)) continue;
           enqueue(mutation.target);
         } else if (mutation.type === "attributes") {
           enqueue(mutation.target);
         } else {
+          if (__isInsideEditableOrCode(mutation.target)) continue;
           for (const node of mutation.addedNodes) enqueue(node);
         }
       }
