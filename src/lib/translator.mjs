@@ -3665,6 +3665,25 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     /"This permanently deletes all of your ",([a-zA-Z0-9_$]+)\.agents," conversations, projects, scheduled tasks, connected plugins and settings, and stops any running ",\s*\1\.agentsLower,"\. It can't be undone\. Data in the desktop app and your Google account are not affected, and you can keep using ",\1\.agents," afterwards\."/g,
     (_, v) => `"这将永久删除你的全部 ",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体")," 对话、项目、定时任务、已连接插件与设置，并停止所有运行中的",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体"),"。此操作无法撤销。桌面端应用及你的 Google 账号中的数据不受影响，之后你仍可继续使用",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体"),"。"`
   );
+  // 2.38.0 上下文窗口（context-usage-panel）拆段与 Free（剩余，防全局词典误翻为“免费”）
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"context-usage-panel"',
+    /("data-testid":"context-usage-panel"\},[a-zA-Z0-9_$]+\.createElement\("div",\{className:"font-medium text-muted-foreground"\},)"Context Window"(\),[a-zA-Z0-9_$]+\.createElement\("div",\{className:"flex items-center justify-between text-foreground tabular-nums"\},[a-zA-Z0-9_$]+\.createElement\("span",null,)([a-zA-Z0-9_$]+),"% used"(\)," ",[a-zA-Z0-9_$]+\.createElement\("span",\{className:"text-muted-foreground"\},\s*[a-zA-Z0-9_$]+\([a-zA-Z0-9_$]+\.usedTokens\))," of"," ",([a-zA-Z0-9_$]+\([a-zA-Z0-9_$]+\.maxTokens\))," tokens"/g,
+    '$1"上下文窗口"$2"已用 ",$3,"%"$4," / ",$5," Token"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'label:"Instructions and tools",tokens:',
+    /label:"Instructions and tools",tokens:/g,
+    'label:"指令与工具",tokens:'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'label:"Free",tokens:',
+    /label:"Free",tokens:/g,
+    'label:"剩余",tokens:'
+  );
 
   // 左上角 Antigravity 下拉菜单：版本、检查更新、汉化中心（不带版本号，避免热更新或自动更新后与右下角面板版本显示不一致）
   sourceText = fastAnchorReplace(

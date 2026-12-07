@@ -5186,4 +5186,22 @@ test("2.37.0 新词条、Neon 品牌保护及 Harvey 与插件市场全量翻译
   assert.match(apiKeyLocalized, /"你的 Google AI Studio 密钥"/);
   assert.match(apiKeyLocalized, /"添加 ",F\.createElement\(gkc,null\),",以便|"添加 ",F\.createElement\(gkc,null\),"，以便在此电脑上的对话中按 API 定价使用 Gemini 模型。"/);
   assert.match(apiKeyLocalized, /"banked-resets-count".*" 次可用"/);
+
+  // 2.38.0 上下文窗口（context-usage-panel）拆段、剩余空间防误翻与无障碍提示
+  assert.equal(translateDictionaryValue("Context Window", current), "上下文窗口");
+  assert.equal(translateDictionaryValue("Instructions and tools", current), "指令与工具");
+  assert.equal(translateDictionaryValue("Context window 42% full", current), "上下文窗口已使用 42%");
+  assert.equal(translateDictionaryValue("Context window about 85% full, compacted since the last response", current), "上下文窗口已使用约 85%（自上次回复后已自动压缩）");
+  assert.equal(translateDictionaryValue("42% of the context window used", current), "已使用上下文窗口的 42%");
+  const ctxPanelSrc = Buffer.from(
+    'F.createElement("div",{className:"flex flex-col gap-2 p-3 text-sm","data-testid":"context-usage-panel"},F.createElement("div",{className:"font-medium text-muted-foreground"},"Context Window"),F.createElement("div",{className:"flex items-center justify-between text-foreground tabular-nums"},F.createElement("span",null,b,"% used")," ",F.createElement("span",{className:"text-muted-foreground"},Gyd(a.usedTokens)," of"," ",Gyd(a.maxTokens)," tokens")),F.createElement(Oyd,{swatchClassName:"x",label:"Instructions and tools",tokens:a.instructionTokens}),F.createElement(Oyd,{swatchClassName:"y",label:"Free",tokens:a.freeTokens}))',
+    "utf8",
+  );
+  const ctxPanelRes = createLocalizedBundle(ctxPanelSrc, current, { skipCoverage: true });
+  const ctxPanelLocalized = (Buffer.isBuffer(ctxPanelRes) ? ctxPanelRes : ctxPanelRes.buffer).toString("utf8");
+  assert.match(ctxPanelLocalized, /"上下文窗口"/);
+  assert.match(ctxPanelLocalized, /"已用 ",b,"%"/);
+  assert.match(ctxPanelLocalized, /" \/ ",Gyd\(a\.maxTokens\)," Token"/);
+  assert.match(ctxPanelLocalized, /label:"指令与工具",tokens:/);
+  assert.match(ctxPanelLocalized, /label:"剩余",tokens:/);
 });

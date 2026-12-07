@@ -17423,7 +17423,8 @@
     "Delete all Cloud Agents data": "删除所有云智能体数据",
     "Delete All Cloud Agents Data?": "删除所有云智能体数据？",
     "Permanently delete your cloud conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.": "永久删除你的云端对话、项目、定时任务、已连接插件与设置。桌面端应用及你的 Google 账号中的数据不受影响。",
-    "Hidden": "已隐藏"
+    "Hidden": "已隐藏",
+    "Context Window": "上下文窗口"
   },
   "patterns": [
     {
@@ -37385,6 +37386,11 @@
       "source": "^Your connection expired\\. Enter your (.+?) to reconnect\\.$",
       "flags": "u",
       "target": "你的连接已过期，请输入你的 $1 以重新连接。"
+    },
+    {
+      "source": "^(\\d+)% of the context window used$",
+      "flags": "u",
+      "target": "已使用上下文窗口的 $1%"
     }
   ],
   "dynamic": {
