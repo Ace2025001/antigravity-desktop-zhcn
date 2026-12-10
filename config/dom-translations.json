@@ -17424,7 +17424,260 @@
     "Delete All Cloud Agents Data?": "删除所有云智能体数据？",
     "Permanently delete your cloud conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.": "永久删除你的云端对话、项目、定时任务、已连接插件与设置。桌面端应用及你的 Google 账号中的数据不受影响。",
     "Hidden": "已隐藏",
-    "Context Window": "上下文窗口"
+    "Context Window": "上下文窗口",
+    "Account Error:": "账号错误：",
+    "Action allowed.": "已允许操作。",
+    "Action denied.": "已拒绝操作。",
+    "Action dismissed.": "已忽略操作。",
+    "Add a remote MCP server by URL to use its tools in your agents.": "通过 URL 添加远程 MCP 服务器，以便在智能体中使用其工具。",
+    "Add the app in System Settings and enable it.": "请在系统设置中添加该应用并启用。",
+    "Add the app in System Settings and enable it. Already enabled? Remove and re-add the app.": "请在系统设置中添加该应用并启用。如果已经启用，请移除该应用后重新添加。",
+    "Added 1 team agent to sidebar": "已将 1 个团队智能体添加到侧边栏",
+    "After image": "操作后画面",
+    "Agent Access": "智能体访问",
+    "Agent default": "智能体默认",
+    "Agent emotes": "智能体表情动作",
+    "Amend staged changes into the current commit. This commit is already pushed; amending will require a force push.": "将已暂存的更改修订到当前提交中。该提交已推送到远程，修订后需要强制推送。",
+    "An automation with this name already exists on this computer. Run it remotely, or go back and rename it.": "此电脑上已存在同名的自动化任务。请改为远程运行，或返回修改名称。",
+    "App permissions were reset. Every app asks again.": "应用权限已重置，所有应用都需要重新请求授权。",
+    "Attachment removed": "附件已移除",
+    "Automation backlog": "自动化待办",
+    "Available plans": "可用方案",
+    "Base branch for new worktree": "新建工作树的基础分支",
+    "Before image": "操作前画面",
+    "Best of N is not supported on Remote Control conversations.": "远程控制对话不支持 Best of N。",
+    "Bookmark thread": "收藏讨论串",
+    "Browser control action was pre-empted": "浏览器控制操作已被抢占",
+    "Cancel routing": "取消路由",
+    "Cancel routing check": "取消路由检查",
+    "Capture screen": "截取屏幕",
+    "Capture window": "截取窗口",
+    "Checking active workstreams and references...": "正在检查活动工作流与引用…",
+    "Checking open threads...": "正在检查进行中的讨论串…",
+    "Choose matching thread": "选择匹配的讨论串",
+    "Choose sites to sign into using your Chrome sessions. Nothing is selected until you choose it.": "选择要使用 Chrome 会话登录的网站。在你主动选择之前，不会选中任何网站。",
+    "Choose which agents to show in your sidebar.": "选择要在侧边栏中显示的智能体。",
+    "Clicked element in Browser": "已在浏览器中点击元素",
+    "Close new agents popover": "关闭新智能体弹窗",
+    "Command is required": "请填写命令",
+    "Computer access granted.": "已授予电脑控制权限。",
+    "Computer access ready": "电脑控制权限已就绪",
+    "Computer access required": "需要电脑控制权限",
+    "Computer is working": "正在操作电脑",
+    "Computer steps": "电脑操作步骤",
+    "Computer Use": "电脑操控",
+    "Computer view is unavailable": "电脑视图不可用",
+    "Computer windows": "电脑窗口",
+    "Configure the websites the agent can visit or read.": "配置智能体可以访问或读取的网站。",
+    "Confirm action": "确认操作",
+    "Confirmation required": "需要确认",
+    "Connect an account so the agent can run automations while you're offline.": "关联账号后，智能体即可在你离线时继续运行自动化任务。",
+    "Control request canceled": "控制请求已取消",
+    "Control which apps the agent can use without asking. Terminals, code editors, password managers, and System Settings are always blocked.": "控制智能体无需询问即可使用的应用。终端、代码编辑器、密码管理器与系统设置始终处于拦截状态。",
+    "Conversation snoozed": "对话已推迟提醒",
+    "Cookie name is required.": "Cookie 名称不能为空。",
+    "Copy message link": "复制消息链接",
+    "Copy text": "复制文本",
+    "Could not connect to computer view": "无法连接到电脑视图",
+    "Couldn't archive conversation": "无法归档对话",
+    "Couldn't delete conversation": "无法删除对话",
+    "Couldn't mark as unread conversation": "无法将对话标记为未读",
+    "Couldn't move conversation": "无法移动对话",
+    "Couldn't pin conversation": "无法置顶对话",
+    "Couldn't rename conversation": "无法重命名对话",
+    "Couldn't respond to conversation": "无法响应对话",
+    "Couldn't restore conversation": "无法恢复对话",
+    "Couldn't revert conversation": "无法回退对话",
+    "Couldn't set permissions for conversation": "无法设置对话权限",
+    "Couldn't stop conversation": "无法停止对话",
+    "Couldn't unpin conversation": "无法取消置顶对话",
+    "Create ABFS Workspace (Alpha)": "创建 ABFS 工作区 (Alpha)",
+    "Create Cog Workspace": "创建 Cog 工作区",
+    "Create new instead": "改为新建",
+    "Create new now": "立即新建",
+    "Create new thread instead": "改为新建讨论串",
+    "Dismiss matching open threads": "忽略匹配的进行中讨论串",
+    "Dismiss routing error": "忽略路由错误",
+    "Duplicate project name": "项目名称重复",
+    "Duplicate workspace name": "工作区名称重复",
+    "Edit workspace name": "编辑工作区名称",
+    "Enable the app in System Settings, or drag it in.": "请在系统设置中启用该应用，或将其拖入。",
+    "Enable the app in System Settings, or drag it in. Already enabled? Remove and re-add the app.": "请在系统设置中启用该应用，或将其拖入。如果已经启用，请移除该应用后重新添加。",
+    "Enter credentials directly in the app, then reply in chat.": "请直接在应用中输入凭据，然后在对话中回复。",
+    "Environment paused. Click to resume it and load the image.": "环境已暂停，点击恢复以加载图片。",
+    "Environment paused. Click to resume it and load the video.": "环境已暂停，点击恢复以加载视频。",
+    "Everyone in this project sees this": "此项目中的所有成员均可查看",
+    "Existing thread found": "发现已有讨论串",
+    "Existing thread match": "匹配到已有讨论串",
+    "Expand 1 earlier update": "展开 1 条较早更新",
+    "Failed to check open threads.": "检查进行中的讨论串失败。",
+    "Failed to create workspace": "创建工作区失败",
+    "Failed to delete project": "删除项目失败",
+    "Failed to delete workspace": "删除工作区失败",
+    "Failed to mark as unread conversation": "将对话标记为未读失败",
+    "Failed to move conversation": "移动对话失败",
+    "Failed to pin conversation": "置顶对话失败",
+    "Failed to restore conversation": "恢复对话失败",
+    "Failed to reveal file in native file manager": "在系统文件管理器中显示文件失败",
+    "Failed to set permissions for conversation": "设置对话权限失败",
+    "Failed to unpin conversation": "取消置顶对话失败",
+    "Failed to write MCP config": "写入 MCP 配置失败",
+    "File is empty": "文件为空",
+    "Focus app": "聚焦应用",
+    "Fold linked items": "折叠关联项",
+    "Forked conversation ready": "分支对话已就绪",
+    "Free tier conversations may be used to improve Google products and AI models, and may be reviewed by people. Avoid sharing confidential information.": "免费版对话内容可能会用于改进 Google 产品和 AI 模型，并可能由人工审阅。请勿在对话中分享机密信息。",
+    "Gemini platform API": "Gemini 平台 API",
+    "Get access through my organization": "通过所属组织获取访问权限",
+    "Get more access": "获取更多权限",
+    "Google Sheet": "Google 表格",
+    "Hidden 1 team agent from sidebar": "已从侧边栏隐藏 1 个团队智能体",
+    "Hide all": "全部隐藏",
+    "In 1 hour": "1 小时后",
+    "In 3 hours": "3 小时后",
+    "Inspect window": "检查窗口",
+    "Keep track of your current AI Credits in the": "可在以下位置查看当前的 AI 积分：",
+    "Latest status": "最新状态",
+    "Loading app...": "正在加载应用…",
+    "Loading bundle...": "正在加载扩展包…",
+    "Loading computer steps…": "正在加载电脑操作步骤…",
+    "Loading models…": "正在加载模型…",
+    "Loading open threads and recent activity...": "正在加载进行中的讨论串与近期动态…",
+    "Loading plans...": "正在加载订阅方案…",
+    "Make default: this account": "设为默认：此账号",
+    "Message link copied": "已复制消息链接",
+    "Message queued. Sends after agent finishes working. Actions available: Send Now, Edit, Delete.": "消息已排队，将在智能体完成当前工作后发送。可用操作：立即发送、编辑、删除。",
+    "Message subagent, @ to mention, / for actions": "向子智能体发送消息，@ 提及，/ 执行操作",
+    "Mon 9:00 AM": "周一上午 9:00",
+    "Move pointer": "移动指针",
+    "Moved conversation down": "已下移对话",
+    "Moved conversation up": "已上移对话",
+    "Multiple matching threads": "多个匹配的讨论串",
+    "Mute Antigravity": "静音 Antigravity",
+    "Mute Jetski": "静音 Jetski",
+    "New Project...": "新建项目…",
+    "New Workspace...": "新建工作区…",
+    "Next week": "下周",
+    "No active browser tab found": "未找到活动的浏览器标签页",
+    "No active computer session": "当前没有活动的电脑会话",
+    "No computer steps recorded": "暂无电脑操作步骤记录",
+    "No mic audio detected. Switch mic": "未检测到麦克风音频。切换麦克风",
+    "No mic audio detected. Switch microphone.": "未检测到麦克风音频。请切换麦克风。",
+    "No plan found": "未找到订阅方案",
+    "No plan found for this account. Antigravity may not be set up or available for your organization yet.": "未找到此账号的订阅方案。你的所属组织可能尚未配置或开通 Antigravity。",
+    "No projects found. Switch locations to continue.": "未找到项目，请切换位置以继续。",
+    "No saved app permissions.": "暂无已保存的应用权限。",
+    "No workspaces": "暂无工作区",
+    "No workspaces found. Switch locations to continue.": "未找到工作区，请切换位置以继续。",
+    "Only you see this": "仅你可见",
+    "Open a Desktop Hub window on your host machine to stream and control built-in browser tabs.": "请在宿主机上打开 Desktop Hub 窗口，以串流和控制内置浏览器标签页。",
+    "Open Desktop Hub window required": "需要先打开 Desktop Hub 窗口",
+    "Open the desktop app to review and allow this action.": "请打开桌面端应用查看并允许此操作。",
+    "Organization prepaid AI credits are empty": "组织预付费 AI 积分已用尽",
+    "Original conversation": "原始对话",
+    "Original conversation was deleted": "原始对话已被删除",
+    "Other plan options": "其他方案选项",
+    "Pay only for the tokens you use, billed through Gemini platform API.": "仅按实际使用的 Token 付费，通过 Gemini 平台 API 计费。",
+    "Pay-as-you-go usage is not enabled": "未启用按量付费",
+    "Pay-as-you-go usage is not enabled for your organization. Turn on pay-as-you-go billing or ask your admin to continue.": "你的所属组织尚未启用按量付费。请开启按量付费结算，或联系管理员以继续。",
+    "Pin Project": "置顶项目",
+    "Pin Workspace": "置顶工作区",
+    "Play hover and status emotes on agent avatars": "在智能体头像上播放悬停及状态表情动画",
+    "Press key": "按键",
+    "Proceed to this site (unsafe)": "继续前往此网站（不安全）",
+    "Project deleted": "项目已删除",
+    "Project setting": "项目设置",
+    "Query param is required.": "查询参数不能为空。",
+    "Quote in reply": "引用回复",
+    "Ranking candidate threads...": "正在为候选讨论串排序…",
+    "Reading candidate thread messages...": "正在读取候选讨论串消息…",
+    "Relaunch the app to apply Screen Recording.": "请重启应用以使屏幕录制权限生效。",
+    "Remote branch": "远程分支",
+    "Remove bookmark": "取消收藏",
+    "Request access": "申请访问权限",
+    "Route here": "路由到此处",
+    "Route to this thread": "路由到此讨论串",
+    "Screen is locked": "屏幕已锁定",
+    "Search settings...": "搜索设置…",
+    "Select ABFS Workspace (Alpha)": "选择 ABFS 工作区 (Alpha)",
+    "Select Cog Workspace": "选择 Cog 工作区",
+    "Select option": "选择选项",
+    "Select plan": "选择方案",
+    "Server URL": "服务器 URL",
+    "Setup script": "初始化脚本",
+    "Show fewer linked artifacts": "收起更多关联工件",
+    "Sign in to": "登录到",
+    "Sign in with OAuth": "使用 OAuth 登录",
+    "Snooze conversation": "推迟对话提醒",
+    "Stage and amend all changes into the current commit. This commit is already pushed; amending will require a force push.": "暂存并将所有更改修订到当前提交中。该提交已推送到远程，修订后需要强制推送。",
+    "Start a new thread": "发起新讨论串",
+    "Start a new thread…": "发起新讨论串…",
+    "Start thread": "发起讨论串",
+    "Starting computer view…": "正在启动电脑视图…",
+    "Starting computer…": "正在启动电脑操控…",
+    "Started during the main conversation": "在主对话期间启动",
+    "Started during the main conversation. Show in main conversation": "在主对话期间启动。在主对话中查看",
+    "Started during the subagent conversation": "在子智能体对话期间启动",
+    "Started during the subagent conversation. Show in subagent conversation": "在子智能体对话期间启动。在子智能体对话中查看",
+    "Started from the main conversation": "从主对话发起",
+    "Started from the main conversation. Show in main conversation": "从主对话发起。在主对话中查看",
+    "Started from the subagent conversation": "从子智能体对话发起",
+    "Started from the subagent conversation. Show in subagent conversation": "从子智能体对话发起。在子智能体对话中查看",
+    "Starting conversations is not supported for this conversation": "当前对话不支持直接发起新对话",
+    "Streamed browser viewport": "串流浏览器视口",
+    "Switch branch": "切换分支",
+    "Target preview in app": "应用内目标预览",
+    "The app needs both permissions to use your computer.": "应用需要同时授予这两项权限才能操控电脑。",
+    "The selected project can't be found. Pick another project from the project selector to send.": "找不到所选项目，请在项目选择器中另选一个项目发送。",
+    "The selected project can't be found. Switch locations to send.": "找不到所选项目，请切换位置后发送。",
+    "The selected workspace can't be found. Pick another workspace from the workspace selector to send.": "找不到所选工作区，请在工作区选择器中另选一个工作区发送。",
+    "The selected workspace can't be found. Switch locations to send.": "找不到所选工作区，请切换位置后发送。",
+    "The server could not find the requested page.": "服务器找不到请求的页面。",
+    "The server is currently unable to handle this request.": "服务器当前无法处理此请求。",
+    "This action can't be allowed.": "无法允许此操作。",
+    "This app is excluded from computer view": "此应用已从电脑视图中排除",
+    "This deletes the server from your plugins and signs you out of it.": "这会从你的插件中删除该服务器并退出登录。",
+    "This file type is not currently supported in remote mode": "远程模式暂不支持此文件类型",
+    "This page is excluded from computer view": "此页面已从电脑视图中排除",
+    "This plan could not be selected.": "无法选择此方案。",
+    "This project could not be used.": "无法使用此项目。",
+    "This project isn't available here right now.": "此项目当前在此处不可用。",
+    "This site refused to connect.": "此网站拒绝连接。",
+    "This site took too long to respond.": "此网站响应时间过长。",
+    "This will remove it from your MCP configuration.": "这会将其从你的 MCP 配置中移除。",
+    "This workspace isn't available here right now.": "此工作区当前在此处不可用。",
+    "Thread creation is currently unavailable.": "当前暂不可创建讨论串。",
+    "Type a message or attach a file to send": "输入消息或添加附件以发送",
+    "Type text": "输入文本",
+    "Type to search settings": "输入关键词搜索设置",
+    "Unmute Antigravity": "取消静音 Antigravity",
+    "Unread mention": "未读提及",
+    "Untitled thread": "无标题讨论串",
+    "Upload returned no attachment": "上传未返回附件",
+    "Use a Gemini Enterprise license purchased on your own Google Cloud project.": "使用在你自己的 Google Cloud 项目中购买的 Gemini Enterprise 许可证。",
+    "Use each model's recommended thinking level. Turn off to choose thinking levels manually.": "使用各模型推荐的思考强度；关闭后可手动选择。",
+    "Use enterprise SSO": "使用企业 SSO",
+    "Using computer": "正在使用电脑",
+    "Using default workspace name": "使用默认工作区名称",
+    "Using default worktree name": "使用默认工作树名称",
+    "Verifying action…": "正在验证操作…",
+    "Waiting for agent": "正在等待智能体",
+    "Wake now": "立即唤醒",
+    "Window hidden for privacy": "出于隐私保护已隐藏窗口",
+    "Window title matches a privacy rule": "窗口标题命中隐私保护规则",
+    "Workforce Identity Federation URL": "员工身份联合 URL (Workforce Identity Federation)",
+    "Workspace deleted": "工作区已删除",
+    "Workspace setting": "工作区设置",
+    "Worktree branch": "工作树分支",
+    "Your 5-hour usage limit has been reached.": "已达到你的 5 小时用量上限。",
+    "Your organization is out of prepaid credits. Add credits or ask your admin to continue.": "你的所属组织预付费积分已用尽。请充值积分或联系管理员以继续。",
+    "Your plans": "你的订阅方案",
+    "Agents created by this automation run in a dedicated project with its own permissions. You can change the permissions in the project settings page.": "由该自动化创建的智能体会在独立项目中运行并拥有专属权限。你可以在项目设置页面更改这些权限。",
+    "Agents created by this automation run in a dedicated workspace with its own permissions. You can change the permissions in the workspace settings page.": "由该自动化创建的智能体会在独立工作区中运行并拥有专属权限。你可以在工作区设置页面更改这些权限。",
+    "Honors standard VS Code shortcuts without collisions (e.g. Ctrl+L Focus Input, Ctrl+Shift+L New Conversation, Ctrl+Shift+A Picker, Ctrl+Shift+, Settings).": "沿用标准 VS Code 快捷键且避免冲突（例如 Ctrl+L 聚焦输入框、Ctrl+Shift+L 新建对话、Ctrl+Shift+A 打开选择器、Ctrl+Shift+, 打开设置）。",
+    "Failed to archive conversation": "归档对话失败",
+    "Waking in 1 hour.": "将在 1 小时后唤醒。",
+    "Waking in 3 hours.": "将在 3 小时后唤醒。"
   },
   "patterns": [
     {
@@ -37391,6 +37644,781 @@
       "source": "^(\\d+)% of the context window used$",
       "flags": "u",
       "target": "已使用上下文窗口的 $1%"
+    },
+    {
+      "source": "^(\\d+(?:\\.\\d+)?)% used$",
+      "flags": "u",
+      "target": "已用 $1%"
+    },
+    {
+      "source": "^(\\d+(?:\\.\\d+)?K?) of (\\d+(?:\\.\\d+)?K?) tokens$",
+      "flags": "u",
+      "target": "$1 / $2 个 Token"
+    },
+    {
+      "source": "^Add (.+) in System Settings and enable it\\.$",
+      "flags": "u",
+      "target": "请在系统设置中添加 $1 并启用。"
+    },
+    {
+      "source": "^Add (.+) in System Settings and enable it\\. Already enabled\\? Remove and re-add (.+)\\.$",
+      "flags": "u",
+      "target": "请在系统设置中添加 $1 并启用。如果已经启用，请移除 $2 后重新添加。"
+    },
+    {
+      "source": "^Agent default \\((.+)\\)$",
+      "flags": "u",
+      "target": "智能体默认 ($1)"
+    },
+    {
+      "source": "^Agent note: (.+)$",
+      "flags": "u",
+      "target": "智能体备注：$1"
+    },
+    {
+      "source": "^Agent: (.+)\\. Change it in the model menu\\.$",
+      "flags": "u",
+      "target": "智能体：$1。可在模型菜单中切换。"
+    },
+    {
+      "source": "^Agents created by (.+) run in a dedicated project with its own permissions, which you can change anytime in the project settings page\\.$",
+      "flags": "u",
+      "target": "由 $1 创建的智能体会在独立项目中运行并拥有专属权限，你随时可以在项目设置页面修改权限。"
+    },
+    {
+      "source": "^Agents created by (.+) run in a dedicated workspace with its own permissions, which you can change anytime in the workspace settings page\\.$",
+      "flags": "u",
+      "target": "由 $1 创建的智能体会在独立工作区中运行并拥有专属权限，你随时可以在工作区设置页面修改权限。"
+    },
+    {
+      "source": "^Allow (.+)\\.$",
+      "flags": "u",
+      "target": "允许 $1。"
+    },
+    {
+      "source": "^An automation with ID (.+) already exists\\.$",
+      "flags": "u",
+      "target": "ID 为 $1 的自动化任务已存在。"
+    },
+    {
+      "source": "^Automatically create a new (.+) workspace when the conversation starts, and reuse (.+)$",
+      "flags": "u",
+      "target": "对话开始时自动创建新的 $1 工作区，并复用 $2"
+    },
+    {
+      "source": "^Automatically create a new (.+) workspace when the conversation starts, Worktree from (.+)$",
+      "flags": "u",
+      "target": "对话开始时自动创建新的 $1 工作区，基于 $2 创建工作树"
+    },
+    {
+      "source": "^Automatically create a new (.+) workspace when the conversation starts, Worktree from (.+), and reuse (.+)$",
+      "flags": "u",
+      "target": "对话开始时自动创建新的 $1 工作区，基于 $2 创建工作树，并复用 $3"
+    },
+    {
+      "source": "^Automation backlog \\((.+)\\)$",
+      "flags": "u",
+      "target": "自动化待办 ($1)"
+    },
+    {
+      "source": "^Browser tools run on (.+)$",
+      "flags": "u",
+      "target": "浏览器工具运行在 $1"
+    },
+    {
+      "source": "^Changes take effect after relaunching (.+)\\.$",
+      "flags": "u",
+      "target": "重启 $1 后更改即可生效。"
+    },
+    {
+      "source": "^Checking (.+)\\.\\.\\.$",
+      "flags": "u",
+      "target": "正在检查 $1…"
+    },
+    {
+      "source": "^Checkpoint #(.+)$",
+      "flags": "u",
+      "target": "检查点 #$1"
+    },
+    {
+      "source": "^Checkpoint #(.+) \\(Intent Only\\)$",
+      "flags": "u",
+      "target": "检查点 #$1（仅记录意图）"
+    },
+    {
+      "source": "^Clearing cookies and site data for (.+) may sign you out of this site\\.$",
+      "flags": "u",
+      "target": "清除 $1 的 Cookie 和网站数据可能会导致你从该网站退出登录。"
+    },
+    {
+      "source": "^Clicked element \"(.+)\"$",
+      "flags": "u",
+      "target": "已点击元素“$1”"
+    },
+    {
+      "source": "^Clicking element \"(.+)\"$",
+      "flags": "u",
+      "target": "正在点击元素“$1”"
+    },
+    {
+      "source": "^Collapse (.+) status updates$",
+      "flags": "u",
+      "target": "收起 $1 条状态更新"
+    },
+    {
+      "source": "^Confirm action in (.+)$",
+      "flags": "u",
+      "target": "在 $1 中确认操作"
+    },
+    {
+      "source": "^Confirmation required: (.+)$",
+      "flags": "u",
+      "target": "需要确认：$1"
+    },
+    {
+      "source": "^Connect an account for (.+)$",
+      "flags": "u",
+      "target": "为 $1 关联账号"
+    },
+    {
+      "source": "^Connect your account to browse (.+)\\.$",
+      "flags": "u",
+      "target": "关联你的账号以浏览 $1。"
+    },
+    {
+      "source": "^Continue \\((.+)\\)$",
+      "flags": "u",
+      "target": "继续 ($1)"
+    },
+    {
+      "source": "^Could not check open threads: (.+)$",
+      "flags": "u",
+      "target": "无法检查进行中的讨论串：$1"
+    },
+    {
+      "source": "^Could not clear site data for (.+)\\.$",
+      "flags": "u",
+      "target": "无法清除 $1 的网站数据。"
+    },
+    {
+      "source": "^Could not create thread: (.+)$",
+      "flags": "u",
+      "target": "无法创建讨论串：$1"
+    },
+    {
+      "source": "^Could not load (.+): (.+)$",
+      "flags": "u",
+      "target": "无法加载 $1：$2"
+    },
+    {
+      "source": "^Could not load models: (.+)$",
+      "flags": "u",
+      "target": "无法加载模型：$1"
+    },
+    {
+      "source": "^Could not send to selected thread: (.+)$",
+      "flags": "u",
+      "target": "无法发送到所选讨论串：$1"
+    },
+    {
+      "source": "^Could not send to (.+): (.+)$",
+      "flags": "u",
+      "target": "无法发送到 $1：$2"
+    },
+    {
+      "source": "^Could not send to (.+)$",
+      "flags": "u",
+      "target": "无法发送到 $1"
+    },
+    {
+      "source": "^Couldn't delete cookies for (.+)\\. Try again\\.$",
+      "flags": "u",
+      "target": "无法删除 $1 的 Cookie，请重试。"
+    },
+    {
+      "source": "^Couldn't disconnect (.+)$",
+      "flags": "u",
+      "target": "无法断开与 $1 的连接"
+    },
+    {
+      "source": "^Couldn't load older messages, retry, showing (.+) of (.+)$",
+      "flags": "u",
+      "target": "无法加载较早消息，点击重试（已显示 $1 / $2）"
+    },
+    {
+      "source": "^Couldn't make (.+) the default: (.+)$",
+      "flags": "u",
+      "target": "无法将 $1 设为默认：$2"
+    },
+    {
+      "source": "^Enable (.+) in System Settings, or drag it in\\.$",
+      "flags": "u",
+      "target": "请在系统设置中启用 $1，或将其拖入。"
+    },
+    {
+      "source": "^Enable (.+) in System Settings, or drag it in\\. Already enabled\\? Remove and re-add (.+)\\.$",
+      "flags": "u",
+      "target": "请在系统设置中启用 $1，或将其拖入。如果已经启用，请移除 $2 后重新添加。"
+    },
+    {
+      "source": "^Enter a value for (.+)$",
+      "flags": "u",
+      "target": "请输入 $1 的值"
+    },
+    {
+      "source": "^Enter credentials directly in (.+), then reply in chat\\.$",
+      "flags": "u",
+      "target": "请直接在 $1 中输入凭据，然后在对话中回复。"
+    },
+    {
+      "source": "^Environment variable \"(.+)\" is already used by \"(.+)\" in this scope\\. Choose a different key or replace the existing credential\\.$",
+      "flags": "u",
+      "target": "环境变量“$1”在此作用域中已被“$2”占用。请更换键名或替换现有凭据。"
+    },
+    {
+      "source": "^Environment variable \"(.+)\" is already used by \"(.+)\" in this scope\\. Choose a different name or replace the existing credential\\.$",
+      "flags": "u",
+      "target": "环境变量“$1”在此作用域中已被“$2”占用。请更换名称或替换现有凭据。"
+    },
+    {
+      "source": "^Environment variable \"(.+)\" is already used by another credential in this scope\\. Choose a different key or replace the existing credential\\.$",
+      "flags": "u",
+      "target": "环境变量“$1”在此作用域中已被其他凭据占用。请更换键名或替换现有凭据。"
+    },
+    {
+      "source": "^Environment variable \"(.+)\" is already used by another credential in this scope\\. Choose a different name or replace the existing credential\\.$",
+      "flags": "u",
+      "target": "环境变量“$1”在此作用域中已被其他凭据占用。请更换名称或替换现有凭据。"
+    },
+    {
+      "source": "^Error: Artifacts from (.+) conversations are not available here\\.$",
+      "flags": "u",
+      "target": "错误：此处无法使用来自 $1 对话的工件。"
+    },
+    {
+      "source": "^Everyone in (.+) sees this$",
+      "flags": "u",
+      "target": "$1 中的所有成员均可查看"
+    },
+    {
+      "source": "^Expand (.+) earlier updates$",
+      "flags": "u",
+      "target": "展开 $1 条较早更新"
+    },
+    {
+      "source": "^Expand (.+) status updates$",
+      "flags": "u",
+      "target": "展开 $1 条状态更新"
+    },
+    {
+      "source": "^Failed to add server: (.+)$",
+      "flags": "u",
+      "target": "添加服务器失败：$1"
+    },
+    {
+      "source": "^Failed to create workspace: (.+)$",
+      "flags": "u",
+      "target": "创建工作区失败：$1"
+    },
+    {
+      "source": "^Failed to create worktree: (.+)$",
+      "flags": "u",
+      "target": "创建工作树失败：$1"
+    },
+    {
+      "source": "^Failed to load MCP servers: (.+)$",
+      "flags": "u",
+      "target": "加载 MCP 服务器失败：$1"
+    },
+    {
+      "source": "^Failed to relaunch (.+)\\. Please relaunch manually\\.$",
+      "flags": "u",
+      "target": "重新启动 $1 失败，请手动重启。"
+    },
+    {
+      "source": "^Failed to remove (.+): (.+)$",
+      "flags": "u",
+      "target": "移除 $1 失败：$2"
+    },
+    {
+      "source": "^Failed to start sign-in to (.+): (.+)$",
+      "flags": "u",
+      "target": "发起登录 $1 失败：$2"
+    },
+    {
+      "source": "^Failed to turn off (.+): (.+)$",
+      "flags": "u",
+      "target": "关闭 $1 失败：$2"
+    },
+    {
+      "source": "^Failed to turn on (.+): (.+)$",
+      "flags": "u",
+      "target": "开启 $1 失败：$2"
+    },
+    {
+      "source": "^Finish signing in to (.+) in your browser\\.$",
+      "flags": "u",
+      "target": "请在浏览器中完成对 $1 的登录。"
+    },
+    {
+      "source": "^From workflow \\((.+)\\)$",
+      "flags": "u",
+      "target": "来自工作流 ($1)"
+    },
+    {
+      "source": "^From workflow: (.+) \\((.+)\\)$",
+      "flags": "u",
+      "target": "来自工作流：$1 ($2)"
+    },
+    {
+      "source": "^From workflow: (.+)$",
+      "flags": "u",
+      "target": "来自工作流：$1"
+    },
+    {
+      "source": "^Generation Steps \\((.+)\\)$",
+      "flags": "u",
+      "target": "生成步骤 ($1)"
+    },
+    {
+      "source": "^Go to turn (.+) of (.+)$",
+      "flags": "u",
+      "target": "跳转至第 $1 / $2 轮"
+    },
+    {
+      "source": "^Hidden (.+) from sidebar$",
+      "flags": "u",
+      "target": "已从侧边栏隐藏 $1"
+    },
+    {
+      "source": "^Hidden (.+) team agents from sidebar$",
+      "flags": "u",
+      "target": "已从侧边栏隐藏 $1 个团队智能体"
+    },
+    {
+      "source": "^Hide details for (.+)$",
+      "flags": "u",
+      "target": "隐藏 $1 的详情"
+    },
+    {
+      "source": "^Import cookies for (.+)$",
+      "flags": "u",
+      "target": "为 $1 导入 Cookie"
+    },
+    {
+      "source": "^Import cookies from Chrome \\((.+)\\)$",
+      "flags": "u",
+      "target": "从 Chrome 导入 Cookie ($1)"
+    },
+    {
+      "source": "^Live chat, (.+)$",
+      "flags": "u",
+      "target": "实时语音对话，$1"
+    },
+    {
+      "source": "^Loading (.+) and recent activity\\.\\.\\.$",
+      "flags": "u",
+      "target": "正在加载 $1 与近期动态…"
+    },
+    {
+      "source": "^Make default: (.+)$",
+      "flags": "u",
+      "target": "设为默认：$1"
+    },
+    {
+      "source": "^Message (.+) to start a new thread$",
+      "flags": "u",
+      "target": "向 $1 发送消息以发起新讨论串"
+    },
+    {
+      "source": "^Message (.+) to start a new thread…$",
+      "flags": "u",
+      "target": "向 $1 发送消息以发起新讨论串…"
+    },
+    {
+      "source": "^Message queued\\. (.+) messages in queue\\. (.+) Actions available: Send Now, Edit, Delete\\.$",
+      "flags": "u",
+      "target": "消息已排队，队列中共有 $1 条消息。$2 可用操作：立即发送、编辑、删除。"
+    },
+    {
+      "source": "^Move (.+) earlier$",
+      "flags": "u",
+      "target": "将 $1 前移"
+    },
+    {
+      "source": "^Move (.+) later$",
+      "flags": "u",
+      "target": "将 $1 后移"
+    },
+    {
+      "source": "^Moved (.+) down$",
+      "flags": "u",
+      "target": "已下移 $1"
+    },
+    {
+      "source": "^Moved (.+) up$",
+      "flags": "u",
+      "target": "已上移 $1"
+    },
+    {
+      "source": "^Mute Antigravity \\((.+)\\)$",
+      "flags": "u",
+      "target": "静音 Antigravity ($1)"
+    },
+    {
+      "source": "^Mute mic \\((.+)\\)$",
+      "flags": "u",
+      "target": "静音麦克风 ($1)"
+    },
+    {
+      "source": "^No (.+) workspaces$",
+      "flags": "u",
+      "target": "暂无 $1 工作区"
+    },
+    {
+      "source": "^No messages in last (.+) steps, load older, showing (.+) of (.+)$",
+      "flags": "u",
+      "target": "最近 $1 步内无消息，点击加载更早消息（已显示 $2 / $3）"
+    },
+    {
+      "source": "^Open (.+) to review and allow this action\\.$",
+      "flags": "u",
+      "target": "打开 $1 查看并允许此操作。"
+    },
+    {
+      "source": "^Open Google Chrome on (.+)$",
+      "flags": "u",
+      "target": "在 $1 上打开 Google Chrome"
+    },
+    {
+      "source": "^Open Live transcript, (.+)\\. Summarizing call$",
+      "flags": "u",
+      "target": "打开实时语音文字记录，$1。正在生成通话摘要"
+    },
+    {
+      "source": "^Open Live transcript, (.+)\\. (.+)$",
+      "flags": "u",
+      "target": "打开实时语音文字记录，$1。$2"
+    },
+    {
+      "source": "^Open Live transcript, (.+)$",
+      "flags": "u",
+      "target": "打开实时语音文字记录，$1"
+    },
+    {
+      "source": "^Open Settings again for (.+)$",
+      "flags": "u",
+      "target": "再次为 $1 打开设置"
+    },
+    {
+      "source": "^Open Settings for (.+)$",
+      "flags": "u",
+      "target": "为 $1 打开设置"
+    },
+    {
+      "source": "^Open thread: (.+)$",
+      "flags": "u",
+      "target": "打开讨论串：$1"
+    },
+    {
+      "source": "^Open Voice transcript, (.+)\\. Summarizing call$",
+      "flags": "u",
+      "target": "打开语音文字记录，$1。正在生成通话摘要"
+    },
+    {
+      "source": "^Open Voice transcript, (.+)\\. (.+)$",
+      "flags": "u",
+      "target": "打开语音文字记录，$1。$2"
+    },
+    {
+      "source": "^Open Voice transcript, (.+)$",
+      "flags": "u",
+      "target": "打开语音文字记录，$1"
+    },
+    {
+      "source": "^Proceed to (.+) \\(unsafe\\)$",
+      "flags": "u",
+      "target": "继续前往 $1（不安全）"
+    },
+    {
+      "source": "^Reads (.+), read-only$",
+      "flags": "u",
+      "target": "读取 $1（只读）"
+    },
+    {
+      "source": "^Receive product updates, tips, and promotions from Google (.+) via email\\.$",
+      "flags": "u",
+      "target": "通过电子邮件接收来自 Google $1 的产品更新、使用技巧与推广资讯。"
+    },
+    {
+      "source": "^Relaunch (.+) to apply Screen Recording\\.$",
+      "flags": "u",
+      "target": "请重启 $1 以使屏幕录制权限生效。"
+    },
+    {
+      "source": "^Requesting permission to download from (.+)$",
+      "flags": "u",
+      "target": "正在请求从 $1 下载的权限"
+    },
+    {
+      "source": "^Required to continue: (.+)$",
+      "flags": "u",
+      "target": "继续所需：$1"
+    },
+    {
+      "source": "^Required to create: (.+)$",
+      "flags": "u",
+      "target": "创建所需：$1"
+    },
+    {
+      "source": "^Required to save: (.+)$",
+      "flags": "u",
+      "target": "保存所需：$1"
+    },
+    {
+      "source": "^Retry downloading (.+)$",
+      "flags": "u",
+      "target": "重试下载 $1"
+    },
+    {
+      "source": "^Retry loading (.+)$",
+      "flags": "u",
+      "target": "重试加载 $1"
+    },
+    {
+      "source": "^Route here: (.+)$",
+      "flags": "u",
+      "target": "路由到此处：$1"
+    },
+    {
+      "source": "^Searched images for \"(.+)\"$",
+      "flags": "u",
+      "target": "已搜索图片：“$1”"
+    },
+    {
+      "source": "^Searched web for \"(.+)\"$",
+      "flags": "u",
+      "target": "已搜索网页：“$1”"
+    },
+    {
+      "source": "^Searching images for \"(.+)\"$",
+      "flags": "u",
+      "target": "正在搜索图片：“$1”"
+    },
+    {
+      "source": "^Searching older messages…, showing (.+) of (.+)$",
+      "flags": "u",
+      "target": "正在搜索较早消息…（已显示 $1 / $2）"
+    },
+    {
+      "source": "^Searching web for \"(.+)\"$",
+      "flags": "u",
+      "target": "正在搜索网页：“$1”"
+    },
+    {
+      "source": "^Session model: (.+)$",
+      "flags": "u",
+      "target": "会话模型：$1"
+    },
+    {
+      "source": "^Show (.+) more linked artifacts$",
+      "flags": "u",
+      "target": "再显示 $1 个关联工件"
+    },
+    {
+      "source": "^Show more \\((.+)\\)$",
+      "flags": "u",
+      "target": "显示更多 ($1)"
+    },
+    {
+      "source": "^Show submitted \\((.+)\\)$",
+      "flags": "u",
+      "target": "查看已提交项 ($1)"
+    },
+    {
+      "source": "^Showing (.+) of (.+) instances$",
+      "flags": "u",
+      "target": "正在显示 $1 / $2 个实例"
+    },
+    {
+      "source": "^Showing all (.+) instances$",
+      "flags": "u",
+      "target": "正在显示全部 $1 个实例"
+    },
+    {
+      "source": "^Showing latest (.+) computer steps$",
+      "flags": "u",
+      "target": "正在显示最近 $1 个电脑操作步骤"
+    },
+    {
+      "source": "^Sign-ins to (.+)$",
+      "flags": "u",
+      "target": "$1 的登录会话"
+    },
+    {
+      "source": "^Site data cleared for (.+)\\.$",
+      "flags": "u",
+      "target": "已清除 $1 的网站数据。"
+    },
+    {
+      "source": "^Skill installed: (.+)$",
+      "flags": "u",
+      "target": "已安装技能：$1"
+    },
+    {
+      "source": "^Snoozed \"(.+)\"$",
+      "flags": "u",
+      "target": "已推迟“$1”"
+    },
+    {
+      "source": "^Start a thread, or ask @(.+)…$",
+      "flags": "u",
+      "target": "发起讨论串，或向 @$1 提问…"
+    },
+    {
+      "source": "^Stream and control (.+) directly in the side pane\\.$",
+      "flags": "u",
+      "target": "直接在侧边栏中串流并控制 $1。"
+    },
+    {
+      "source": "^Submit \\((.+)\\)$",
+      "flags": "u",
+      "target": "提交 ($1)"
+    },
+    {
+      "source": "^Target preview in (.+)$",
+      "flags": "u",
+      "target": "$1 中的目标预览"
+    },
+    {
+      "source": "^Target preview: (.+) in app$",
+      "flags": "u",
+      "target": "目标预览：$1（应用内）"
+    },
+    {
+      "source": "^Target preview: (.+) in (.+)$",
+      "flags": "u",
+      "target": "目标预览：$1（位于 $2）"
+    },
+    {
+      "source": "^Task \"(.+)\" not found\\.$",
+      "flags": "u",
+      "target": "未找到任务“$1”。"
+    },
+    {
+      "source": "^The app needs (.+) to use your computer\\.$",
+      "flags": "u",
+      "target": "应用需要授予 $1 权限才能操控你的电脑。"
+    },
+    {
+      "source": "^These plugins in (.+) may have looser code review\\. Review their contents before adding the bundle\\.$",
+      "flags": "u",
+      "target": "位于 $1 中的这些插件可能代码审查较为宽松，添加扩展包前请先检查其内容。"
+    },
+    {
+      "source": "^This plugin in (.+) may have looser code review\\. Review its contents before adding the bundle\\.$",
+      "flags": "u",
+      "target": "位于 $1 中的此插件可能代码审查较为宽松，添加扩展包前请先检查其内容。"
+    },
+    {
+      "source": "^This plugin's source is in (.+), which can have looser review standards than standard Google code\\. Review its contents before installing\\.$",
+      "flags": "u",
+      "target": "此插件的源码位于 $1，其审查标准可能比 Google 标准代码库更宽松。安装前请先检查其内容。"
+    },
+    {
+      "source": "^This skill's source is in (.+), which can have looser review standards than standard Google code\\. Review its contents before installing\\.$",
+      "flags": "u",
+      "target": "此技能的源码位于 $1，其审查标准可能比 Google 标准代码库更宽松。安装前请先检查其内容。"
+    },
+    {
+      "source": "^Unmute Antigravity \\((.+)\\)$",
+      "flags": "u",
+      "target": "取消静音 Antigravity ($1)"
+    },
+    {
+      "source": "^Unmute mic \\((.+)\\)$",
+      "flags": "u",
+      "target": "取消静音麦克风 ($1)"
+    },
+    {
+      "source": "^Until Tomorrow, (.+)\\.$",
+      "flags": "u",
+      "target": "直到明天 $1。"
+    },
+    {
+      "source": "^Until (.+)\\.$",
+      "flags": "u",
+      "target": "直到 $1。"
+    },
+    {
+      "source": "^Update Antigravity on (.+) to continue here\\.$",
+      "flags": "u",
+      "target": "请先在 $1 上更新 Antigravity 以在此处继续。"
+    },
+    {
+      "source": "^Update cookies for (.+)$",
+      "flags": "u",
+      "target": "更新 $1 的 Cookie"
+    },
+    {
+      "source": "^Using (.+)\\.$",
+      "flags": "u",
+      "target": "正在使用 $1。"
+    },
+    {
+      "source": "^View image attachment (.+)$",
+      "flags": "u",
+      "target": "查看图片附件 $1"
+    },
+    {
+      "source": "^View video attachment (.+)$",
+      "flags": "u",
+      "target": "查看视频附件 $1"
+    },
+    {
+      "source": "^Voice mode, (.+)$",
+      "flags": "u",
+      "target": "语音模式，$1"
+    },
+    {
+      "source": "^Waiting for your input: (.+)$",
+      "flags": "u",
+      "target": "正在等待你的输入：$1"
+    },
+    {
+      "source": "^Welcome to (.+)$",
+      "flags": "u",
+      "target": "欢迎使用 $1"
+    },
+    {
+      "source": "^When toggled on, (.+) collects usage data to help Google enhance performance and features\\.$",
+      "flags": "u",
+      "target": "开启后，$1 会收集使用数据，以帮助 Google 改进性能与功能。"
+    },
+    {
+      "source": "^Workflow app access \\((.+)\\)$",
+      "flags": "u",
+      "target": "工作流应用访问 ($1)"
+    },
+    {
+      "source": "^Workflow confirmation \\((.+)\\)$",
+      "flags": "u",
+      "target": "工作流确认 ($1)"
+    },
+    {
+      "source": "^Workflow permission \\((.+)\\):$",
+      "flags": "u",
+      "target": "工作流权限 ($1)："
+    },
+    {
+      "source": "^Your 5-hour usage limit has been reached\\. It will refresh on (.+)\\.$",
+      "flags": "u",
+      "target": "已达到你的 5 小时用量上限，将于 $1 刷新。"
+    },
+    {
+      "source": "^Zipping (.+)…$",
+      "flags": "u",
+      "target": "正在压缩 $1…"
     }
   ],
   "dynamic": {

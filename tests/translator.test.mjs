@@ -5099,6 +5099,7 @@ test("2.37.0 新词条、Neon 品牌保护及 Harvey 与插件市场全量翻译
     MutationObserver: class { observe() {} },
     setTimeout,
     clearTimeout,
+    queueMicrotask,
   };
   sb.globalThis = sb;
   vm.runInNewContext(overlay, sb);
@@ -5204,4 +5205,196 @@ test("2.37.0 新词条、Neon 品牌保护及 Harvey 与插件市场全量翻译
   assert.match(ctxPanelLocalized, /" \/ ",Gyd\(a\.maxTokens\)," Token"/);
   assert.match(ctxPanelLocalized, /label:"指令与工具",tokens:/);
   assert.match(ctxPanelLocalized, /label:"剩余",tokens:/);
+
+  // 2.39.0 编译期 "+" 字符串拼接、预计算变量、Runtime DOM 兜底与新增词库回归测试
+  const panelContainer = {
+    nodeType: 1,
+    tagName: "DIV",
+    parentElement: null,
+    hasAttribute: () => false,
+    getAttribute: (k) => (k === "data-testid" ? "context-usage-panel" : null),
+    closest(sel) {
+      return sel.includes("context-usage-panel") ? this : null;
+    },
+  };
+  const makePanelTextNode = (val) => ({
+    nodeType: 3,
+    nodeValue: val,
+    parentElement: panelContainer,
+  });
+  const ctxRuntimeNodes = [
+    makePanelTextNode("Context Window"),
+    makePanelTextNode("65% used"),
+    makePanelTextNode("of"),
+    makePanelTextNode("tokens"),
+    makePanelTextNode("Instructions and tools"),
+    makePanelTextNode("免费"),
+    makePanelTextNode("Free"),
+  ];
+  let treeIdx = 0;
+  const ctxRuntimeRoot = {
+    nodeType: 1,
+    tagName: "HTML",
+    lang: "en",
+    parentElement: null,
+    hasAttribute: () => false,
+    closest: () => null,
+    getAttribute: () => null,
+  };
+  const ctxSb = {
+    document: {
+      readyState: "complete",
+      documentElement: ctxRuntimeRoot,
+      body: ctxRuntimeRoot,
+      head: { appendChild() {} },
+      addEventListener() {},
+      createElement: () => ({ style: {} }),
+      createTreeWalker: () => ({ nextNode: () => ctxRuntimeNodes[treeIdx++] || null }),
+      querySelectorAll: () => [],
+      getElementById: () => null,
+    },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, FILTER_ACCEPT: 1, FILTER_SKIP: 3, FILTER_REJECT: 2 },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout,
+    clearTimeout,
+    requestAnimationFrame: (fn) => { fn(); return 1; },
+  };
+  ctxSb.globalThis = ctxSb;
+  vm.runInNewContext(overlay, ctxSb);
+  assert.equal(ctxRuntimeNodes[0].nodeValue, "上下文窗口");
+  assert.equal(ctxRuntimeNodes[1].nodeValue, "已用 65%");
+  assert.equal(ctxRuntimeNodes[2].nodeValue, "/");
+  assert.equal(ctxRuntimeNodes[3].nodeValue, "Token");
+  assert.equal(ctxRuntimeNodes[4].nodeValue, "指令与工具");
+  assert.equal(ctxRuntimeNodes[5].nodeValue, "剩余", "context-usage-panel 中原本被误翻为“免费”的空闲量文本应在运行时自动矫正为“剩余”");
+  assert.equal(ctxRuntimeNodes[6].nodeValue, "剩余", "context-usage-panel 中原文 Free 应在运行时翻译为“剩余”");
+
+  // 2.39.0 编译期 "+" 拼接规则（context-usage-panel 预计算 / 版本菜单 / 删除数据 / 权限 / 报错 / 对话监听）
+  const bundle239Src = Buffer.from(
+    [
+      'function cwp(a,b){var f=String(b);b=f+"% used";f+="% of the context window used";return F.createElement("div",{className:"flex flex-col gap-2 p-3 text-sm","data-testid":"context-usage-panel"},F.createElement("div",{className:"font-medium text-muted-foreground"},"Context Window"),F.createElement("div",{className:"flex items-center justify-between text-foreground tabular-nums"},F.createElement("span",null,b)," ",F.createElement("span",{className:"text-muted-foreground"},Gyd(a.usedTokens)," of"," ",Gyd(a.maxTokens)," tokens")),F.createElement(Oyd,{label:"Instructions and tools",tokens:a.instructionTokens}),F.createElement(Oyd,{label:"Free",tokens:a.freeTokens}))}',
+      'function topMenu(c,a){c?.appVersion&&a.push({label:"Version "+c.appVersion,onClick:()=>{},nonSelectable:!0});c?.checkForUpdates&&a.push({label:"Check for Updates",onClick:()=>{c.checkForUpdates?.()}});return a}',
+      'function delAgents(b){var q="Delete All "+b.agents+" Data?",r="This permanently deletes all of your "+b.agents+" conversations, projects, scheduled tasks, connected plugins and settings, and stops any running "+b.agentsLower+". It can\'t be undone. Data in the desktop app and your Google account are not affected, and you can keep using "+b.agents+" afterwards.";return F.createElement(ET,{title:b.agents+" Data"},F.createElement(CT,null,F.createElement("div",{id:"account-delete-data",className:"w-full"},F.createElement(DT,{label:"Delete all "+b.agents+" data",description:"Permanently delete your "+b.surfaceLower+" conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.",rightElement:F.createElement($G,{variant:"destructive",size:"sm","data-testid":"delete-all-user-data-button",onClick:()=>{f(!0)}},"Delete All Data")}))),F.createElement(cH,{isOpen:d},q,r,F.createElement($G,{"data-testid":"confirm-delete-all-user-data",onClick:()=>{p()}},"Delete All Data")))}',
+      'function hooks(n,a){var l="Revoke all: "+a;return F.createElement("div",null,l)}',
+      'function fileLimit(k,g){if(g.size>k)return{type:"error",error:"File exceeds the "+String(k/1048576)+"MB display limit ("+String(Math.ceil(g.size/1048576))+"MB), so it can\'t be opened or downloaded here."};}',
+      'function backlogLabel(h){return h?"Automation backlog ("+(h??"")+")":"Automation backlog";}',
+      'function showAll(b){b="Show all ("+String(b)+")";return b}',
+      'function convHook(){var{updateConversationAnnotations:b}=x1(),c=x2(),d=x3();(0,F.useEffect)(()=>y1({subscribeToRoute:f=>g.subscribe("onResolved",f),getCascadeIdParam:p1,getBattleIdParam:p2,dispatch:st.dispatch,deps:{updateConversationAnnotations:b,recordError:c,getStartingConversationIds:()=>h1(st.getState()),isConversationOffline:k}}),[d]);return d?null:1;}',
+      'function appLogoMenu239(a){var p=a.appVersion,q=a.checkForUpdates,r="Version "+(p??"");return F.createElement(MK,null,F.createElement(OK,{"data-testid":"app-logo-menu"},(p||q)&&F.createElement(F.Fragment,null,F.createElement(TK,null),F.createElement(UK,null,p&&F.createElement(VK,null,r),q&&F.createElement(PK,{onClick:()=>{q()}},"Check for Updates")))))}',
+    ].join("\n"),
+    "utf8",
+  );
+  const bundle239Res = createLocalizedBundle(bundle239Src, current, { skipCoverage: true });
+  const bundle239Text = (Buffer.isBuffer(bundle239Res) ? bundle239Res : bundle239Res.buffer).toString("utf8");
+  const bundle239OverlayIdx = bundle239Text.indexOf("/* __AGY_ZHCN_SIDECAR_OVERLAY_BEGIN__ */");
+  const bundle239Main = bundle239OverlayIdx > 0 ? bundle239Text.slice(0, bundle239OverlayIdx) : bundle239Text;
+  assert.doesNotThrow(() => new vm.Script(bundle239Main));
+  assert.match(bundle239Main, /b="已用 "\+f\+"%"/, "2.39.0 预计算 % used 应替换为已用前缀");
+  assert.match(bundle239Main, /f="已使用上下文窗口的 "\+f\+"%"/);
+  assert.match(bundle239Main, /label:`版本 \$\{c\.appVersion\}`.*label:"检查更新".*label:"汉化中心"/);
+  assert.match(bundle239Main, /"删除全部远程智能体数据？":"删除全部云智能体数据？"/);
+  assert.match(bundle239Main, /"这将永久删除你的全部 "\+/);
+  assert.doesNotMatch(bundle239Main, /"Delete All Data"/, "两处 Delete All Data 按钮应均已汉化");
+  assert.match(bundle239Main, /"全部撤销："\+a/);
+  assert.match(bundle239Main, /"文件超出 "\+String\(k\/1048576\)\+" MB 的显示限制（当前为 "\+String\(Math\.ceil\(g\.size\/1048576\)\)\+" MB），无法在此处打开或下载。"/);
+  assert.match(bundle239Main, /"自动化待办（"\+\(h\?\?""\)\+"）"/);
+  assert.match(bundle239Main, /"显示全部 \("\+String\(b\)\+"\)"/);
+  assert.match(bundle239Main, /__AGY_ZHCN_BIND_TITLE_WATCHER__\?\.\(st,b\)/);
+  assert.match(bundle239Main, /r="版本 "\+\(p\?\?""\)/, "2.39.0 app-logo-menu 版本前缀应直接汉化");
+  assert.match(bundle239Main, /F\.createElement\(PK,\{onClick:\(\)=>\{q\(\)\}\},"检查更新"\),F\.createElement\(PK,\{onClick:\(\)=>\{globalThis\.__AGY_ZHCN_OPEN_PACK_PANEL__\?\.\(\)\}\},"汉化中心"\)/, "2.39.0 app-logo-menu 应原生直插汉化中心项");
+
+  // 2.39.0 role="group" 菜单分组容器中运行时补挂“汉化中心”不得克隆整个分组把“版本 2.39.0”带成两行
+  const groupAppended = [];
+  const popupAppended = [];
+  const clonedMenuItemSpan = { textContent: "检查更新", remove() {} };
+  const clonedMenuItem = {
+    nodeType: 1,
+    className: "",
+    attrs: { role: "menuitem", tabindex: "-1" },
+    matches: (s) => s.includes("menuitem"),
+    querySelectorAll: (s) => (s === "span" ? [clonedMenuItemSpan] : []),
+    removeAttribute(k) { delete this.attrs[k]; },
+    setAttribute(k, v) { this.attrs[k] = v; },
+    getAttribute(k) { return this.attrs[k] ?? null; },
+    addEventListener() {},
+  };
+  const groupPopupEl = {
+    nodeType: 1,
+    querySelector: (s) => (s === "[data-agy-zhcn-pack-menu]" ? (groupAppended.length ? clonedMenuItem : null) : null),
+    querySelectorAll(s) {
+      if (s.includes("menuitem")) return groupAppended.length ? [updateMenuBtn, clonedMenuItem] : [updateMenuBtn];
+      return [];
+    },
+    closest: () => null,
+    hasAttribute: () => false,
+    getAttribute: () => null,
+    appendChild(n) { popupAppended.push(n); },
+  };
+  const versionLabelNode = { nodeType: 1, textContent: "版本 2.39.0" };
+  const groupContainer = {
+    nodeType: 1,
+    parentElement: groupPopupEl,
+    children: [versionLabelNode, null],
+    getAttribute: (k) => (k === "role" ? "group" : null),
+    appendChild(n) { groupAppended.push(n); },
+    cloneNode() { throw new Error("不得整组克隆包含版本号的 role=group 容器"); },
+  };
+  const updateMenuBtn = {
+    nodeType: 1,
+    textContent: "检查更新",
+    parentElement: groupContainer,
+    matches: (s) => s.includes("menuitem"),
+    closest: (s) => (s.includes("[role='menu']") ? groupPopupEl : null),
+    cloneNode: () => clonedMenuItem,
+  };
+  groupContainer.children[1] = updateMenuBtn;
+  const menuGroupRoot = {
+    nodeType: 1,
+    tagName: "HTML",
+    lang: "en",
+    parentElement: null,
+    hasAttribute: () => false,
+    closest: () => null,
+    getAttribute: () => null,
+  };
+  const menuGroupSb = {
+    document: {
+      readyState: "complete",
+      documentElement: menuGroupRoot,
+      body: menuGroupRoot,
+      head: { appendChild() {} },
+      addEventListener() {},
+      createElement: () => ({ style: {} }),
+      createTreeWalker: () => ({ nextNode: () => null }),
+      querySelectorAll: () => [],
+      getElementById: () => null,
+    },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, FILTER_ACCEPT: 1, FILTER_SKIP: 3, FILTER_REJECT: 2 },
+    MutationObserver: class {
+      constructor(cb) { menuGroupSb.__cb = cb; }
+      observe() {}
+      disconnect() {}
+    },
+    setTimeout,
+    clearTimeout,
+    queueMicrotask,
+  };
+  menuGroupSb.globalThis = menuGroupSb;
+  vm.runInNewContext(overlay, menuGroupSb);
+  menuGroupSb.__cb([{ type: "childList", target: groupPopupEl, addedNodes: [groupPopupEl] }]);
+  await new Promise((r) => setTimeout(r, 25));
+  assert.equal(popupAppended.length, 0, "不得将分组外包后再挂到 popup 末尾");
+  assert.equal(groupAppended.length, 1, "应只克隆检查更新按钮自身并插入同一分组内");
+  assert.equal(clonedMenuItemSpan.textContent, "汉化中心");
+
+  // 2.39.0 新增精确与动态变量词条覆盖断言
+  assert.equal(translateDictionaryValue("Action dismissed.", current), "已忽略操作。");
+  assert.equal(translateDictionaryValue("Computer Use", current), "电脑操控");
+  assert.equal(translateDictionaryValue("No workspaces", current), "暂无工作区");
+  assert.equal(translateDictionaryValue("Searched web for \"codex-for-oss\"", current), "已搜索网页：“codex-for-oss”");
+  assert.equal(translateDictionaryValue("Waiting for your input: confirm deploy", current), "正在等待你的输入：confirm deploy");
+  assert.equal(translateDictionaryValue("Target preview: Submit in Chrome", current), "目标预览：Submit（位于 Chrome）");
+  assert.equal(translateDictionaryValue("Your 5-hour usage limit has been reached. It will refresh on 14:30.", current), "已达到你的 5 小时用量上限，将于 14:30 刷新。");
 });

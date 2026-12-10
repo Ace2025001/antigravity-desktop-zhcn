@@ -3101,6 +3101,37 @@ export function createRuntimeOverlay(dictionary) {
           return;
         }
       }
+      const ctxPanel = parent.closest("[data-testid='context-usage-panel']");
+      if (ctxPanel && rawVal) {
+        const ctxTrimmed = rawVal.trim();
+        if (ctxTrimmed === "Free" || ctxTrimmed === "免费") {
+          if (parent.tagName === "DT" || rawVal !== "剩余") {
+            node.nodeValue = rawVal.replace(ctxTrimmed, "剩余");
+            stats.translatedTextNodes += 1;
+            return;
+          }
+        } else if (ctxTrimmed === "Instructions and tools") {
+          node.nodeValue = rawVal.replace(ctxTrimmed, "指令与工具");
+          stats.translatedTextNodes += 1;
+          return;
+        } else if (ctxTrimmed === "Context Window") {
+          node.nodeValue = rawVal.replace(ctxTrimmed, "上下文窗口");
+          stats.translatedTextNodes += 1;
+          return;
+        } else if (ctxTrimmed === "of") {
+          node.nodeValue = rawVal.replace("of", "/");
+          stats.translatedTextNodes += 1;
+          return;
+        } else if (ctxTrimmed === "tokens") {
+          node.nodeValue = rawVal.replace("tokens", "Token");
+          stats.translatedTextNodes += 1;
+          return;
+        } else if (/^\\d+(?:\\.\\d+)?%\\s*used$/i.test(ctxTrimmed)) {
+          node.nodeValue = rawVal.replace(ctxTrimmed, "已用 " + ctxTrimmed.replace(/\\s*used$/i, ""));
+          stats.translatedTextNodes += 1;
+          return;
+        }
+      }
       const stepPlanChip = parent.closest("[data-testid='step-plan-chip']");
       if (stepPlanChip && rawVal) {
         const chipTranslated = translateValue(rawVal);
@@ -3335,9 +3366,16 @@ export function createRuntimeOverlay(dictionary) {
         if (!isAppDropdown) continue;
         const lastBtn = buttons[buttons.length - 1];
         const label = "汉化中心";
-        const row = (lastBtn.parentElement && lastBtn.parentElement !== popup)
-          ? lastBtn.parentElement.cloneNode(true)
+        const parent = lastBtn.parentElement;
+        const isGroupContainer = Boolean(
+          parent &&
+          parent !== popup &&
+          (parent.getAttribute?.("role") === "group" || (parent.children && parent.children.length > 1))
+        );
+        const row = (parent && parent !== popup && !isGroupContainer)
+          ? parent.cloneNode(true)
           : lastBtn.cloneNode(true);
+        const mountTarget = isGroupContainer ? parent : popup;
         const newBtn = (row.matches && row.matches("button, [role='menuitem']"))
           ? row
           : row.querySelector("button, [role='menuitem']");
@@ -3364,7 +3402,7 @@ export function createRuntimeOverlay(dictionary) {
             globalThis.__AGY_ZHCN_OPEN_PACK_PANEL__?.();
           } catch (_) {}
         });
-        popup.appendChild(row);
+        mountTarget.appendChild(row);
       } catch (_) {}
     }
   }
@@ -3662,10 +3700,32 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '"This permanently deletes all of your "',
-    /"This permanently deletes all of your ",([a-zA-Z0-9_$]+)\.agents," conversations, projects, scheduled tasks, connected plugins and settings, and stops any running ",\s*\1\.agentsLower,"\. It can't be undone\. Data in the desktop app and your Google account are not affected, and you can keep using ",\1\.agents," afterwards\."/g,
-    (_, v) => `"这将永久删除你的全部 ",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体")," 对话、项目、定时任务、已连接插件与设置，并停止所有运行中的",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体"),"。此操作无法撤销。桌面端应用及你的 Google 账号中的数据不受影响，之后你仍可继续使用",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体"),"。"`
+    /(?:"This permanently deletes all of your ",([a-zA-Z0-9_$]+)\.agents," conversations, projects, scheduled tasks, connected plugins and settings, and stops any running ",\s*\1\.agentsLower,"\. It can't be undone\. Data in the desktop app and your Google account are not affected, and you can keep using ",\1\.agents," afterwards\."|"This permanently deletes all of your "\+([a-zA-Z0-9_$]+)\.agents\+" conversations, projects, scheduled tasks, connected plugins and settings, and stops any running "\+\s*\2\.agentsLower\+"\. It can't be undone\. Data in the desktop app and your Google account are not affected, and you can keep using "\+\2\.agents\+" afterwards\.")/g,
+    (_, v1, v2) => {
+      const v = v1 || v2;
+      return v1
+        ? `"这将永久删除你的全部 ",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体")," 对话、项目、定时任务、已连接插件与设置，并停止所有运行中的",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体"),"。此操作无法撤销。桌面端应用及你的 Google 账号中的数据不受影响，之后你仍可继续使用",(${v}.agents==="Remote Agents"?"远程智能体":"云智能体"),"。"`
+        : `"这将永久删除你的全部 "+(${v}.agents==="Remote Agents"?"远程智能体":"云智能体")+" 对话、项目、定时任务、已连接插件与设置，并停止所有运行中的"+(${v}.agents==="Remote Agents"?"远程智能体":"云智能体")+"。此操作无法撤销。桌面端应用及你的 Google 账号中的数据不受影响，之后你仍可继续使用"+(${v}.agents==="Remote Agents"?"远程智能体":"云智能体")+"。"`;
+    }
   );
-  // 2.38.0 上下文窗口（context-usage-panel）拆段与 Free（剩余，防全局词典误翻为“免费”）
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"account-delete-data"',
+    /"Delete All "\+([a-zA-Z0-9_$]+)\.agents\+" Data\?"[\s\S]{0,1800}?"confirm-delete-all-user-data"[\s\S]{0,140}?"Delete All Data"/g,
+    (m, bVar) => m
+      .replace(`"Delete All "+${bVar}.agents+" Data?"`, `(${bVar}.agents==="Remote Agents"?"删除全部远程智能体数据？":"删除全部云智能体数据？")`)
+      .replace(`title:${bVar}.agents+" Data"`, `title:(${bVar}.agents==="Remote Agents"?"远程智能体数据":"云智能体数据")`)
+      .replace(`label:"Delete all "+${bVar}.agents+" data"`, `label:"删除全部"+(${bVar}.agents==="Remote Agents"?"远程智能体":"云智能体")+"数据"`)
+      .replace(`description:"Permanently delete your "+${bVar}.surfaceLower+" conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected."`, `description:"永久删除你的 "+(${bVar}.agents==="Remote Agents"?"远程":"云端")+" 对话、项目、定时任务、已连接插件与设置。桌面端应用及你的 Google 账号中的数据不受影响。"`)
+      .replaceAll('"Delete All Data"', '"删除所有数据"')
+  );
+  // 2.38.0 / 2.39.0 上下文窗口（context-usage-panel）拆段与 Free（剩余，防全局词典误翻为“免费”）
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"context-usage-panel"',
+    /([a-zA-Z0-9_$]+)=String\(([a-zA-Z0-9_$]+)\);\2=\1\+"% used";\1\+="% of the context window used";return ([a-zA-Z0-9_$]+)\.createElement\("div",\{className:"flex flex-col gap-2 p-3 text-sm","data-testid":"context-usage-panel"\},\3\.createElement\("div",\{className:"font-medium text-muted-foreground"\},"Context Window"\),\3\.createElement\("div",\{className:"flex items-center justify-between text-foreground tabular-nums"\},\3\.createElement\("span",null,[\s\r\n]*\2\)," ",\3\.createElement\("span",\{className:"text-muted-foreground"\},([a-zA-Z0-9_$]+\([a-zA-Z0-9_$]+\.usedTokens\))," of"," ",([a-zA-Z0-9_$]+\([a-zA-Z0-9_$]+\.maxTokens\))," tokens"\)/g,
+    '$1=String($2);$2="已用 "+$1+"%";$1="已使用上下文窗口的 "+$1+"%";return $3.createElement("div",{className:"flex flex-col gap-2 p-3 text-sm","data-testid":"context-usage-panel"},$3.createElement("div",{className:"font-medium text-muted-foreground"},"上下文窗口"),$3.createElement("div",{className:"flex items-center justify-between text-foreground tabular-nums"},$3.createElement("span",null,$2)," ",$3.createElement("span",{className:"text-muted-foreground"},$4," / ",$5," Token")'
+  );
   sourceText = fastAnchorReplace(
     sourceText,
     '"context-usage-panel"',
@@ -3685,16 +3745,28 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     'label:"剩余",tokens:'
   );
 
-  // 左上角 Antigravity 下拉菜单：版本、检查更新、汉化中心（不带版本号，避免热更新或自动更新后与右下角面板版本显示不一致）
+  // 左上角 Antigravity 下拉菜单：版本、检查更新、汉化中心（兼容 2.38 模板字符串、2.39 + 拼接，以及 2.39 新版 app-logo-menu 组件）
   sourceText = fastAnchorReplace(
     sourceText,
     '"Check for Updates"',
-    /([a-zA-Z0-9_$]+)\?\.appVersion&&([a-zA-Z0-9_$]+)\.push\(\{label:`Version \$\{\1\.appVersion\}`[\s\r\n]*,[\s\r\n]*onClick:\(\)=>[\s\r\n]*\{\},[\s\r\n]*nonSelectable:!0\}\);[\s\r\n]*\1\?\.checkForUpdates&&\2\.push\(\{label:"Check for Updates"[\s\r\n]*,[\s\r\n]*onClick:\(\)=>\{[\s\r\n]*\1\.checkForUpdates\?\.\(\)[\s\r\n]*\}\}\);[\s\r\n]*return \2/g,
+    /([a-zA-Z0-9_$]+)\?\.appVersion&&([a-zA-Z0-9_$]+)\.push\(\{label:(?:`Version \$\{\1\.appVersion\}`|"Version "\+\1\.appVersion)[\s\r\n]*,[\s\r\n]*onClick:\(\)=>[\s\r\n]*\{\},[\s\r\n]*nonSelectable:!0\}\);[\s\r\n]*\1\?\.checkForUpdates&&\2\.push\(\{label:"Check for Updates"[\s\r\n]*,[\s\r\n]*onClick:\(\)=>\{[\s\r\n]*\1\.checkForUpdates\?\.\(\)[\s\r\n]*\}\}\);[\s\r\n]*return \2/g,
     (_, objVar, arrVar) =>
       `${objVar}?.appVersion&&${arrVar}.push({label:\`版本 \${${objVar}.appVersion}\`,onClick:()=>{},nonSelectable:!0});` +
       `${objVar}?.checkForUpdates&&${arrVar}.push({label:"检查更新",onClick:()=>{${objVar}.checkForUpdates?.()}});` +
       `${arrVar}.push({label:"汉化中心",onClick:()=>{globalThis.__AGY_ZHCN_OPEN_PACK_PANEL__?.()}});` +
       `return ${arrVar}`
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '="Version "+(',
+    /([a-zA-Z0-9_$]+)="Version "\+\(([a-zA-Z0-9_$]+)\?\?""\)/g,
+    '$1="版本 "+($2??"")'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"data-testid":"app-logo-menu"',
+    /\(([a-zA-Z0-9_$]+)\|\|([a-zA-Z0-9_$]+)\)&&([A-Za-z_$][\w$]*)\.createElement\(\3\.Fragment,null,\3\.createElement\(([a-zA-Z0-9_$]+),null\),\3\.createElement\(([a-zA-Z0-9_$]+),null,\1&&\3\.createElement\(([a-zA-Z0-9_$]+),null,([a-zA-Z0-9_$]+)\),\2&&\3\.createElement\(([a-zA-Z0-9_$]+),\{onClick:\(\)=>\{\2\(\)\}\},"Check for Updates"\)\)\)/g,
+    '$3.createElement($3.Fragment,null,$3.createElement($4,null),$3.createElement($5,null,$1&&$3.createElement($6,null,$7),$2&&$3.createElement($8,{onClick:()=>{$2()}},"检查更新"),$3.createElement($8,{onClick:()=>{globalThis.__AGY_ZHCN_OPEN_PACK_PANEL__?.()}},"汉化中心")))'
   );
 
   // =========================================================================
@@ -4075,21 +4147,23 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '"data-testid":"step-plan-chip"',
-    /("data-testid":"step-plan-chip"[\s\S]{0,60}?"aria-label":`\$\{([A-Za-z0-9_$]+)\}\. )\$\{([A-Za-z0-9_$]+)\?"Hide":"Show"\} plan`/g,
-    '$1${$3?"收起":"展开"}计划`'
+    /("data-testid":"step-plan-chip"[\s\S]{0,60}?"aria-label":)(?:`\$\{([A-Za-z0-9_$]+)\}\. \$\{([A-Za-z0-9_$]+)\?"Hide":"Show"\} plan`|([A-Za-z0-9_$]+)\?([A-Za-z0-9_$]+)\+"\. Hide plan":\5\+"\. Show plan")/g,
+    (_, p1, a1, b1, b2, a2) => b1
+      ? `${p1}\`\${${a1}}。\${${b1}?"收起":"展开"}计划\``
+      : `${p1}(${b2}?${a2}+"。收起计划":${a2}+"。展开计划")`
   );
   // 代码块头部与文件预览视图切换器（Preview / Raw -> 预览 / 源码）
   sourceText = sourceText.replaceAll('"aria-label":"Markdown view mode"', '"aria-label":"Markdown 视图模式"');
   sourceText = fastAnchorReplace(
     sourceText,
     '"code-block-preview-button"',
-    /(value:"preview","data-testid":"code-block-preview-button"\s*\},\s*)"Preview"/g,
+    /(value:"preview","data-testid":"code-block-preview-button"\s*\}\s*,\s*)"Preview"/g,
     '$1"预览"'
   );
   sourceText = fastAnchorReplace(
     sourceText,
     '"code-block-raw-button"',
-    /(value:"raw","data-testid":"code-block-raw-button"\s*\},\s*)"Raw"/g,
+    /(value:"raw","data-testid":"code-block-raw-button"\s*\}\s*,\s*)"Raw"/g,
     '$1"源码"'
   );
   sourceText = fastAnchorReplace(
@@ -5232,8 +5306,20 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   // [核心修复 4] 权限与安全预设下拉框选项、继承全局说明、工具权限列表行跨版本正则替换
   sourceText = fastAnchorReplace(
     sourceText,
+    'Inherits your Global Permissions when working in these conversations.',
+    /([a-zA-Z0-9_$]+)==="outside-of-project"\?"Inherits your Global Permissions when working in these conversations\.":"Inherits your Global Permissions when working in this project\."/g,
+    '$1==="outside-of-project"?"在这些对话中工作时继承你的全局权限。":"在此项目中工作时继承你的全局权限。"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Learn more about"," ",',
+    /"Learn more about"," ",([A-Za-z_$][\w$]*)\.createElement\("span",\{className:"font-semibold"\},([a-zA-Z0-9_$]+)\)/g,
+    '"了解有关 ",$1.createElement("span",{className:"font-semibold"},$2)," 的更多信息"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
     '==="use_global"?',
-    /([a-zA-Z0-9_$]+)==="use_global"\?\s*"Inherit Global":\1==="custom"\?"Custom":([a-zA-Z0-9_$]+)\[([a-zA-Z0-9_$]+)\]\[\1\]\?\.displayName\?\?\s*"Custom"/g,
+    /([a-zA-Z0-9_$]+)==="use_global"\?\s*"Inherit Global":\1==="custom"\?"Custom":[\s\r\n]*([a-zA-Z0-9_$]+)\[([a-zA-Z0-9_$]+)\]\[\1\]\?\.displayName\?\?\s*"Custom"/g,
     '$1==="use_global"?"继承全局":$1==="custom"?"自定义":$2[$3][$1]?.displayName??"自定义"'
   );
   sourceText = fastAnchorReplace(
@@ -5245,8 +5331,8 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '!=="use_global"&&',
-    /([a-zA-Z0-9_$]+)!=="use_global"&&\1\?([a-zA-Z0-9_$]+)\[([a-zA-Z0-9_$]+)\(\1\)\]\?\.label\?\?\1:"Inherit Global"/g,
-    '$1!=="use_global"&&$1?$2[$3($1)]?.label??$1:"继承全局"'
+    /([a-zA-Z0-9_$]+)!=="use_global"&&\1\?(?:([a-zA-Z0-9_$]+)\[([a-zA-Z0-9_$]+)\(\1\)\]\?\.label\?\?\1|([a-zA-Z0-9_$]+\([a-zA-Z0-9_$]+\(\1\)(?:,\{[^}]+\})?\))):"Inherit Global"/g,
+    (_, v, m, f, directExpr) => directExpr ? `${v}!=="use_global"&&${v}?${directExpr}:"继承全局"` : `${v}!=="use_global"&&${v}?${m}[${f}(${v})]?.label??${v}:"继承全局"`
   );
   sourceText = fastAnchorReplace(
     sourceText,
@@ -5572,6 +5658,12 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   );
   sourceText = fastAnchorReplace(
     sourceText,
+    '"Revoke all: "',
+    /"Revoke all: "\+([a-zA-Z0-9_$]+)/g,
+    '"全部撤销："+$1'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
     'Hook will trigger if any tool is executed.',
     /\{value:"\*",label:"All tools \(\*\)",description:"Hook will trigger if any tool is executed\."\},\{value:"run_command",label:"run_command",description:"Hook will only trigger if the tool name matches run_command\."\},\{value:"run_command\|view_file",label:"run_command or view_file",description:"Hook will only trigger if the tool name matches run_command or view_file\."\},\s*\{value:"browser_\.\*",label:"Browser tools \(browser_\.\*\)",description:"Hook will only trigger if the tool name starts with browser_\."\}/g,
     '{value:"*",label:"所有工具 (*)",description:"只要执行任何工具，钩子就会触发。"},{value:"run_command",label:"run_command",description:"仅当工具名称匹配 run_command 时，钩子才会触发。"},{value:"run_command|view_file",label:"run_command 或 view_file",description:"仅当工具名称匹配 run_command 或 view_file 时，钩子才会触发。"},{value:"browser_.*",label:"浏览器工具 (browser_.*)",description:"仅当工具名称以 browser_ 开头时，钩子才会触发。"}'
@@ -5654,9 +5746,17 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   );
   sourceText = fastAnchorReplace(
     sourceText,
+    '"Your plan: "',
+    /([a-zA-Z0-9_$]+)=>(\1\.currentPlan&&\1\.isAdc\?"Your plan: "\+\1\.currentPlan\+" \(ADC\)":\1\.currentPlan\?"Your plan: "\+\1\.currentPlan:\1\.isAdc\?"Your plan \(ADC\)":"Your plan")/g,
+    '$1=>$1.currentPlan&&$1.isAdc?"你的方案："+(globalThis.__AGY_ZHCN_TRANSLATE_PLAN__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN__($1.currentPlan):$1.currentPlan)+"（ADC）":$1.currentPlan?"你的方案："+(globalThis.__AGY_ZHCN_TRANSLATE_PLAN__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN__($1.currentPlan):$1.currentPlan):$1.isAdc?"你的方案（ADC）":"你的方案"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
     '"Authenticated via Enterprise Gateway"',
-    /description:([a-zA-Z0-9_$]+)\?"Authenticated via Enterprise Gateway":([a-zA-Z0-9_$]+)&&([a-zA-Z0-9_$]+)\?([A-Za-z_$][\w$]*)\.createElement\(\4\.Fragment,null,\4\.createElement\("span",\{className:"text-foreground"\},"Project ID: ",\3\),([a-zA-Z0-9_$]+)&&\4\.createElement\(\4\.Fragment,null,\4\.createElement\("br",null\),\5\)\):\5/g,
-    'description:$1?"已通过企业网关验证":$2&&$3?$4.createElement($4.Fragment,null,$4.createElement("span",{className:"text-foreground"},"项目 ID：",$3),$5&&$4.createElement($4.Fragment,null,$4.createElement("br",null),(globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__($5):$5))):($5&&(globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__($5):$5))'
+    /description:(?:([a-zA-Z0-9_$]+)\?"Authenticated via Enterprise Gateway":([a-zA-Z0-9_$]+)&&([a-zA-Z0-9_$]+)\?([A-Za-z_$][\w$]*)\.createElement\(\4\.Fragment,null,\4\.createElement\("span",\{className:"text-foreground"\},"Project ID: ",\3\),([a-zA-Z0-9_$]+)&&\4\.createElement\(\4\.Fragment,null,\4\.createElement\("br",null\),\5\)\):\5|([a-zA-Z0-9_$]+)=>\6\.isGateway\?"Authenticated via Enterprise Gateway":\6\.planSource\?\6\.planDescription\?`\$\{\6\.planSource\} \$\{\6\.planDescription\}`:\6\.planSource:\6\.planDescription\|\|void 0)/g,
+    (_, a1, a2, a3, r4, a5, fnVar) => fnVar
+      ? `description:${fnVar}=>${fnVar}.isGateway?"已通过企业网关验证":${fnVar}.planSource?${fnVar}.planDescription?\`\${globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__(${fnVar}.planSource):${fnVar}.planSource} \${globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__(${fnVar}.planDescription):${fnVar}.planDescription}\`:(globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__(${fnVar}.planSource):${fnVar}.planSource):${fnVar}.planDescription?(globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__(${fnVar}.planDescription):${fnVar}.planDescription):void 0`
+      : `description:${a1}?"已通过企业网关验证":${a2}&&${a3}?${r4}.createElement(${r4}.Fragment,null,${r4}.createElement("span",{className:"text-foreground"},"项目 ID：",${a3}),${a5}&&${r4}.createElement(${r4}.Fragment,null,${r4}.createElement("br",null),(globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__(${a5}):${a5}))):(${a5}&&(globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__(${a5}):${a5}))`
   );
   sourceText = sourceText.replace(
     /onClick:\(\)\s*=>\s*\{([a-zA-Z0-9_$]+)\(!0\)\}\},"Manage"\)/g,
@@ -5728,8 +5828,19 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '"argon_model_selector"',
-    /([a-zA-Z0-9_$]+)=([a-zA-Z0-9_$]+)\?\.description\|\|\2\?\.name\|\|"",([a-zA-Z0-9_$]+)=\2\?\.upgradeButtonText;return\(0,([A-Za-z_$][\w$]*)\.useMemo\)\(\(\)=>([a-zA-Z0-9_$]+)\?\{planName:\1,buttonText:\3\|\|"Upgrade",[\s\r\n]*accessText:\3\|\|"Upgrade for access",openUpgrade:([a-zA-Z0-9_$]+)\}:void 0,\[\5,\1,\3,\6\]\)/g,
-    '$1=$2?.description||$2?.name||"",$3=$2?.upgradeButtonText;return(0,$4.useMemo)(()=>$5?{planName:(globalThis.__AGY_ZHCN_TRANSLATE_PLAN__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN__($1):$1),buttonText:(globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__?globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__($3||"Upgrade"):($3||"升级")),accessText:(globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__?globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__($3||"Upgrade for access"):($3||"升级以获取访问权限")),openUpgrade:$6}:void 0,[$5,$1,$3,$6])'
+    /([a-zA-Z0-9_$]+)=([a-zA-Z0-9_$]+)\?\.description\|\|\2\?\.name\|\|"",([a-zA-Z0-9_$]+)=\2\?\.upgradeButtonText;return\(0,([A-Za-z_$][\w$]*)\.useMemo\)\(\(\)=>(?:([a-zA-Z0-9_$]+)\?\{planName:\1,buttonText:\3\|\|"Upgrade",[\s\r\n]*accessText:\3\|\|"Upgrade for access",openUpgrade:([a-zA-Z0-9_$]+)\}:void 0,\[\5,\1,\3,\6\]|if\(([a-zA-Z0-9_$]+)\)return\{\.\.\.([a-zA-Z0-9_$]+)\(([a-zA-Z0-9_$]+),\1,\3\),[\s\r\n]*openUpgrade:([a-zA-Z0-9_$]+)\}\},\[([^\]]+)\])\)/g,
+    (_, p1, p2, p3, reactVar, c1, o1, g2, fn2, k2, o2, deps2) => {
+      if (fn2) {
+        return `${p1}=${p2}?.description||${p2}?.name||"",${p3}=${p2}?.upgradeButtonText;return(0,${reactVar}.useMemo)(()=>{if(${g2}){var _r=${fn2}(${k2},${p1},${p3});if(_r.planName&&globalThis.__AGY_ZHCN_TRANSLATE_PLAN__)_r.planName=globalThis.__AGY_ZHCN_TRANSLATE_PLAN__(_r.planName);if(_r.planSubtitle&&globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__)_r.planSubtitle=globalThis.__AGY_ZHCN_TRANSLATE_PLAN_DESC__(_r.planSubtitle);if(_r.buttonText&&globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__)_r.buttonText=globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__(_r.buttonText);if(_r.accessText&&globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__)_r.accessText=globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__(_r.accessText);return{..._r,openUpgrade:${o2}}}},[${deps2}])`;
+      }
+      return `${p1}=${p2}?.description||${p2}?.name||"",${p3}=${p2}?.upgradeButtonText;return(0,${reactVar}.useMemo)(()=>${c1}?{planName:(globalThis.__AGY_ZHCN_TRANSLATE_PLAN__?globalThis.__AGY_ZHCN_TRANSLATE_PLAN__(${p1}):${p1}),buttonText:(globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__?globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__(${p3}||"Upgrade"):(${p3}||"升级")),accessText:(globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__?globalThis.__AGY_ZHCN_TRANSLATE_UPGRADE_BTN__(${p3}||"Upgrade for access"):(${p3}||"升级以获取访问权限")),openUpgrade:${o1}}:void 0,[${c1},${p1},${p3},${o1}])`;
+    }
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Upgrade for access"',
+    /planName:([a-zA-Z0-9_$]+)==="Antigravity Starter Quota"\?"Starter Quota":\1,planSubtitle:"Higher limits on AI Pro",buttonText:"Upgrade",accessText:"Upgrade for access"([\s\S]{0,400}?)planSubtitle:"Start paid Pro for Argon & Neon",buttonText:([a-zA-Z0-9_$]+)\|\|"Upgrade",accessText:"Upgrade for access"([\s\S]{0,160}?)planSubtitle:"Higher limits on AI Ultra",buttonText:\3\|\|"Upgrade to AI Ultra",accessText:"Upgrade for access"([\s\S]{0,160}?)planSubtitle:"Upgrade for highest rate limits",buttonText:\3\|\|"Upgrade",accessText:"Upgrade for access"/g,
+    'planName:$1==="Antigravity Starter Quota"?"入门配额":$1,planSubtitle:"AI Pro 享有更高限额",buttonText:"升级",accessText:"升级以获取访问权限"$2planSubtitle:"开通付费 Pro 畅享 Argon 与 Neon",buttonText:$3||"升级",accessText:"升级以获取访问权限"$4planSubtitle:"AI Ultra 享有更高限额",buttonText:$3||"升级至 AI Ultra",accessText:"升级以获取访问权限"$5planSubtitle:"升级以享最高速率限额",buttonText:$3||"升级",accessText:"升级以获取访问权限"'
   );
   sourceText = fastAnchorReplace(
     sourceText,
@@ -5742,7 +5853,7 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '"model-selector-view-usage"',
-    /title:"Usage",onOpenChange:\(\)=>\{\}\},([A-Za-z_$][\w$]*)\.createElement\(([a-zA-Z0-9_$]+),\{"data-testid":"model-selector-view-usage"\},([\s\S]{0,160}?)"View Usage"/g,
+    /title:"Usage",onOpenChange:\(\)=>\{\}\},([A-Za-z_$][\w$]*)\.createElement\(([a-zA-Z0-9_$]+),\{"data-testid":"model-selector-view-usage"\},([\s\S]{0,180}?)"View Usage"/g,
     'title:"用量",onOpenChange:()=>{}},$1.createElement($2,{"data-testid":"model-selector-view-usage"},$3"查看用量"'
   );
   sourceText = fastAnchorReplace(
@@ -5778,14 +5889,17 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '"Available for "',
-    /"Available for ",([a-zA-Z0-9_$]+)," project"/g,
-    '"适用于 ",$1," 项目"'
+    /"Available for "(,|\+)([a-zA-Z0-9_$]+)(,|\+)" project"/g,
+    '"适用于 "$1$2$3" 项目"'
   );
   sourceText = fastAnchorReplace(
     sourceText,
     '"Location: "',
-    /"Location: ",([a-zA-Z0-9_$]+)\.location\|\|"Global"/g,
-    '"位置：",($1.location==="Global"||!$1.location?"全局":$1.location)'
+    /"Location: "(?:,|\+)(?:\(([a-zA-Z0-9_$]+)\.location\|\|"Global"\)|([a-zA-Z0-9_$]+)\.location\|\|"Global")/g,
+    (_, v1, v2) => {
+      const v = v1 || v2;
+      return `"位置："+(${v}.location==="Global"||!${v}.location?"全局":${v}.location)`;
+    }
   );
   sourceText = fastAnchorReplace(
     sourceText,
@@ -5834,8 +5948,14 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     'does not collect any of your prompts, content, or model responses',
-    /((?:"For ",[a-zA-Z0-9_$]+,", "|"Telemetry is turned off for your account\. ")),\s*([a-zA-Z0-9_$]+),\s*" does not collect any of your prompts, content, or model responses but will still collect general usage patterns \(e\.g\., feature adoption, active user counts\)\."/g,
-    (_, head, prodVar) => `${head.startsWith('"For') ? '"对于 ",k,"，"' : '"你的账号已关闭遥测数据收集。"'},${prodVar}," 不会收集你的提示词、代码内容或模型回复，但仍会收集常规使用模式（例如功能启用情况与活跃用户数）。"`
+    /((?:"For ",[a-zA-Z0-9_$]+,", "|"Telemetry is turned off for your account\. ")),\s*([a-zA-Z0-9_$]+),\s*" does not collect any of your prompts, content, or model responses/g,
+    (_, head, prodVar) => `${head.startsWith('"For') ? '"对于 ",k,"，"' : '"你的账号已关闭遥测数据收集。"'},${prodVar}," 不会收集你的提示词、代码内容或模型回复`
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'does not collect any of your prompts, content, or model responses',
+    /"Telemetry is turned off for your account\.(?: This means)? "\+([a-zA-Z0-9_$.]+)\+" does not collect any of your prompts, content, or model responses,? but will still collect general usage patterns \(e\.g\., feature adoption, active user counts\)\."/g,
+    '"你的账号已关闭遥测数据收集。"+$1+" 不会收集你的提示词、内容或模型回复，但仍会收集常规使用模式（例如功能启用情况、活跃用户数）。"'
   );
   sourceText = fastAnchorReplace(
     sourceText,
@@ -5860,12 +5980,12 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     'Plugins are packaged collections of skills and MCPs',
-    /([A-Za-z_$][\w$]*)\.createElement\("p",\{className:"text-muted-foreground mb-4"\},"Plugins are packaged collections of skills and MCPs to help the Agent in ",\s*([a-zA-Z0-9_$]+)," work with Google developer products\. You can always change your choices in Settings\."\)/g,
-    '$1.createElement("p",{className:"text-muted-foreground mb-4"},"插件是技能与 MCP 的封装合集，可帮助智能体在 ",$2," 中与 Google 开发者产品协同工作。你随时可以在“设置”中更改选择。")'
+    /(?:"Plugins are packaged collections of skills and MCPs to help the Agent in ",\s*([a-zA-Z0-9_$]+),\s*" work with Google developer products\. You can always change your choices in Settings\."|"Plugins are packaged collections of skills and MCPs to help the Agent in "\+([a-zA-Z0-9_$]+)\+" work with Google developer products\. You can always change your choices in Settings\.")/g,
+    (_, v1, v2) => `"插件是技能与 MCP 的封装合集，可帮助智能体在 "+${v1 || v2}+" 中与 Google 开发者产品协同工作。你随时可以在“设置”中更改选择。"`
   );
   sourceText = sourceText.replace(
-    /"There are currently no Build with ",([a-zA-Z0-9_$]+)," plugins available\."/g,
-    '"当前暂无与 ",$1," 共建的可用插件。"'
+    /"There are currently no Build with "(?:,|\+)([a-zA-Z0-9_$]+)(?:,|\+)" plugins available\."/g,
+    '"当前暂无与 "+$1+" 共建的可用插件。"'
   );
 
   // [核心修复 8] 进度耗时、思考计时、步骤汇总、章节标题、时间格式化跨版本正则替换
@@ -5942,6 +6062,12 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     '{context_summary:"Compacting"}',
     /const ([a-zA-Z0-9_$]+)=\{context_summary:"Compacting"\};function ([a-zA-Z0-9_$]+)\(([a-zA-Z0-9_$]+)\)\{\3=Math\.floor\(\3\/1E3\);return \3<60\?`\$\{\3\}s`:`\$\{Math\.floor\(\3\/60\)\}m \$\{\3%60\}s`\}/g,
     'const $1={context_summary:"正在压缩上下文"};function $2($3){$3=Math.floor($3/1E3);return $3<60?`${$3} 秒`:`${Math.floor($3/60)} 分 ${$3%60} 秒`}'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'Model unavailable, retrying',
+    /return ([a-zA-Z0-9_$]+)>0&&([a-zA-Z0-9_$]+)\?"Model unavailable, retrying in "\+String\(\1\)\+"s \(attempt "\+String\(([a-zA-Z0-9_$]+)\)\+"\/"\+String\(([a-zA-Z0-9_$]+)\)\+"\)":\1>0\?"Model unavailable, retrying in "\+String\(\1\)\+"s":\2\?"Model unavailable, retrying \(attempt "\+String\(\3\)\+"\/"\+String\(\4\)\+"\)":"Model unavailable, retrying"/g,
+    'return $1>0&&$2?"模型暂不可用，"+String($1)+" 秒后重试（第 "+String($3)+"/"+String($4)+" 次重试）":$1>0?"模型暂不可用，"+String($1)+" 秒后重试":$2?"模型暂不可用，正在重试（第 "+String($3)+"/"+String($4)+" 次重试）":"模型暂不可用，正在重试"'
   );
   sourceText = fastAnchorReplace(
     sourceText,
@@ -6124,6 +6250,21 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     /const ([a-zA-Z0-9_$]+)=\[\{value:"hourly",label:"Every hour"\},\{value:"daily",label:"Every day"\},\{value:"weekdays",label:"Every weekday"\},\{value:"weekly",label:"Every week"\},\{value:"custom",label:"Custom\\u2026"\}\],([a-zA-Z0-9_$]+)=\["hourly","daily","weekly"\],([a-zA-Z0-9_$]+)=\[\{value:"hours",label:"hours"\},\{value:"week",label:"week"\},\{value:"month",label:"month"\}\],([a-zA-Z0-9_$]+)="Sun Mon Tue Wed Thu Fri Sat"\.split\(" "\),([a-zA-Z0-9_$]+)="Sunday Monday Tuesday Wednesday Thursday Friday Saturday"\.split\(" "\)/g,
     'const $1=[{value:"hourly",label:"每小时"},{value:"daily",label:"每天"},{value:"weekdays",label:"每个工作日"},{value:"weekly",label:"每周"},{value:"custom",label:"自定义\\u2026"}],$2=["hourly","daily","weekly"],$3=[{value:"hours",label:"小时"},{value:"week",label:"周"},{value:"month",label:"个月"}],$4="日 一 二 三 四 五 六".split(" "),$5="周日 周一 周二 周三 周四 周五 周六".split(" ")'
   );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'value:"hours",label:"hours"',
+    /\{value:"hourly",label:"Every hour"\},\{value:"daily",[\s\S]{0,160}?label:"Custom\\u2026"\}\];[\s\S]{0,40}?\[\{value:"hours",label:"hours"\},\{value:"week",label:"week"\},\{value:"month",label:"month"\}\];(?:var|let|const)\s+([a-zA-Z0-9_$]+)="Sunday Monday Tuesday Wednesday Thursday Friday Saturday"\.split\(" "\),([a-zA-Z0-9_$]+)="SMTWTFS"\.split\(""\);[\s\S]{0,160}?label:"Keep: "\+/g,
+    (m) => m
+      .replace('label:"Every hour"', 'label:"每小时"')
+      .replace('label:"Every day"', 'label:"每天"')
+      .replace('label:"Every weekday"', 'label:"每个工作日"')
+      .replace('label:"Every week"', 'label:"每周"')
+      .replace('label:"Custom\\u2026"', 'label:"自定义\\u2026"')
+      .replace('[{value:"hours",label:"hours"},{value:"week",label:"week"},{value:"month",label:"month"}]', '[{value:"hours",label:"小时"},{value:"week",label:"周"},{value:"month",label:"个月"}]')
+      .replace('"Sunday Monday Tuesday Wednesday Thursday Friday Saturday"', '"周日 周一 周二 周三 周四 周五 周六"')
+      .replace('"SMTWTFS"', '"日一二三四五六"')
+      .replace('label:"Keep: "+', 'label:"保持原样："+')
+  );
   sourceText = sourceText.replace(
     /function ([a-zA-Z0-9_$]+)\(a\)\{return a>=11&&a<=13\?`\$\{a\}th`:`\$\{a\}\$\{\["th","st","nd","rd"\]\[a%10\]\?\?"th"\}`\}/g,
     'function $1(a){return`${a} 日`}'
@@ -6155,8 +6296,8 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '"schedule-custom-unit"',
-    /([A-Za-z_$][\w$]*)\.createElement\(([a-zA-Z0-9_$]+),\{value:v,label:v,options:([a-zA-Z0-9_$]+),onChange:d,testId:"schedule-custom-unit",ariaLabel:"Repeat unit"\}\)/g,
-    '$1.createElement($2,{value:v,label:({"hours":"小时","week":"周","month":"个月"}[v]||v),options:$3,onChange:d,testId:"schedule-custom-unit",ariaLabel:"重复单位"})'
+    /([A-Za-z_$][\w$]*)\.createElement\(([a-zA-Z0-9_$]+),\{value:([a-zA-Z0-9_$]+),label:[^,]+,options:([a-zA-Z0-9_$]+),onChange:([a-zA-Z0-9_$]+),testId:"schedule-custom-unit",ariaLabel:"Repeat unit"\}\)/g,
+    '$1.createElement($2,{value:$3,label:({"hours":"小时","week":"周","month":"个月"}[$3]||$3),options:$4,onChange:$5,testId:"schedule-custom-unit",ariaLabel:"重复单位"})'
   );
 
   // 4. 自动化列表、下次/上次运行时间、分组标题与创建向导字段
@@ -6239,13 +6380,13 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     'getStartingConversationIds:',
-    /(\{updateConversationAnnotations:([a-zA-Z0-9_$]+)\}=[a-zA-Z0-9_$]+\(\),([a-zA-Z0-9_$]+)=[a-zA-Z0-9_$]+\(\),([a-zA-Z0-9_$]+)=[a-zA-Z0-9_$]+\(\);\s*\(0,[a-zA-Z0-9_$]+\.useEffect\)\(\(\)=>[a-zA-Z0-9_$]+\(\{subscribeToRoute:[a-zA-Z0-9_$]+=>[a-zA-Z0-9_$]+\.subscribe\("onResolved",[a-zA-Z0-9_$]+\),getCascadeIdParam:[a-zA-Z0-9_$]+,getBattleIdParam:[a-zA-Z0-9_$]+,dispatch:([a-zA-Z0-9_$]+)\.dispatch,deps:\{updateConversationAnnotations:\2,recordError:\3,getStartingConversationIds:\(\)=>[a-zA-Z0-9_$]+\(\5\.getState\(\)\)\}\}\),\[[^\]]+\]\);)(return \4\?)/g,
+    /(\{updateConversationAnnotations:([a-zA-Z0-9_$]+)\}=[a-zA-Z0-9_$]+\(\),([a-zA-Z0-9_$]+)=[a-zA-Z0-9_$]+\(\),([a-zA-Z0-9_$]+)=[a-zA-Z0-9_$]+\(\)[\s\S]{0,120}?\(0,[a-zA-Z0-9_$]+\.useEffect\)\(\(\)=>[a-zA-Z0-9_$]+\(\{subscribeToRoute:[a-zA-Z0-9_$]+=>[a-zA-Z0-9_$]+\.subscribe\("onResolved",[a-zA-Z0-9_$]+\),[\s\S]{0,120}?getCascadeIdParam:[a-zA-Z0-9_$]+,getBattleIdParam:[a-zA-Z0-9_$]+,dispatch:([a-zA-Z0-9_$]+)\.dispatch,deps:\{updateConversationAnnotations:\2,recordError:\3,getStartingConversationIds:\(\)=>[a-zA-Z0-9_$]+\(\5\.getState\(\)\)[\s\S]{0,80}?\}\}\),\[[^\]]+\]\);)(return \4\?)/g,
     '$1globalThis.__AGY_ZHCN_BIND_TITLE_WATCHER__?.($5,$2);$6'
   );
   sourceText = fastAnchorReplace(
     sourceText,
     'reportedByCaller:!0',
-    /([a-zA-Z0-9_$]+=\(0,[a-zA-Z0-9_$]+\.useCallback\)\(async ([a-zA-Z0-9_$]+)=>\{)(var ([a-zA-Z0-9_$]+)=[a-zA-Z0-9_$]+,[a-zA-Z0-9_$]+=[a-zA-Z0-9_$]+;try\{let [a-zA-Z0-9_$]+=[a-zA-Z0-9_$]+\(await \4\([a-zA-Z0-9_$]+\(\{cascadeId:([a-zA-Z0-9_$]+),annotations:\{title:\2\},onError:\{reportedByCaller:!0\}\}\)\)\);)/g,
+    /([a-zA-Z0-9_$]+=\(0,[a-zA-Z0-9_$]+\.useCallback\)\(async ([a-zA-Z0-9_$]+)=>\{)(var ([a-zA-Z0-9_$]+)=[a-zA-Z0-9_$]+,[a-zA-Z0-9_$]+=[a-zA-Z0-9_$]+;try\{(?:if\([^)]+\)throw Error\("The conversation is read-only"\);\s*)?let [a-zA-Z0-9_$]+=[a-zA-Z0-9_$]+\(await \4\([a-zA-Z0-9_$]+\(\{cascadeId:([a-zA-Z0-9_$]+),annotations:\{title:\2\},onError:\{reportedByCaller:!0\}\}\)\)\);)/g,
     '$1globalThis.__AGY_ZHCN_RECORD_MANUAL_TITLE__?.($5,$2);$3'
   );
 
@@ -6279,8 +6420,8 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '"Couldn\'t connect to "',
-    /"Couldn't connect to ",([a-zA-Z0-9_$]+\.host)/g,
-    '"无法连接到 ",$1'
+    /"Couldn't connect to "(,|\+)([a-zA-Z0-9_$.]+)/g,
+    '"无法连接到 "$1$2'
   );
   sourceText = fastAnchorReplace(
     sourceText,
@@ -6315,8 +6456,10 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '"No hosts in "',
-    /"No hosts in ",([a-zA-Z0-9_$]+)\?\?"~\/\.ssh\/config"," yet\. Type one above\."/g,
-    '$1??"~/.ssh/config"," 中还没有主机，请在上方输入一个。"'
+    /(?:"No hosts in ",([a-zA-Z0-9_$]+)\?\?"~\/\.ssh\/config"," yet\. Type one above\."|"No hosts in "\+\(([a-zA-Z0-9_$]+)\?\?"~\/\.ssh\/config"\)\+" yet\. Type one above\.")/g,
+    (_, v1, v2) => v1
+      ? `${v1}??"~/.ssh/config"," 中还没有主机，请在上方输入一个。"`
+      : `(${v2}??"~/.ssh/config")+" 中还没有主机，请在上方输入一个。"`
   );
   sourceText = fastAnchorReplace(
     sourceText,
@@ -6345,14 +6488,18 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '"Remove from Recent"',
-    /tooltip:"Remove from Recent",[\s\r\n]*label:`Remove \$\{([a-zA-Z0-9_$]+)\.host\} from Recent`/g,
-    'tooltip:"从最近列表中移除",label:`从最近列表中移除 ${$1.host}`'
+    /tooltip:"Remove from Recent",[\s\r\n]*label:(?:`Remove \$\{([a-zA-Z0-9_$]+)\.host\} from Recent`|"Remove "\+([a-zA-Z0-9_$]+)\.host\+" from Recent")/g,
+    (_, h1, h2) => h1
+      ? `tooltip:"从最近列表中移除",label:\`从最近列表中移除 \${${h1}.host}\``
+      : `tooltip:"从最近列表中移除",label:"从最近列表中移除 "+${h2}.host`
   );
   sourceText = fastAnchorReplace(
     sourceText,
     '"Hide from this list"',
-    /tooltip:([a-zA-Z0-9_$]+)\?"Hide from this list":"Show in the list again",[\s\r\n]*label:\1\?`Hide \$\{([a-zA-Z0-9_$]+)\.host\} from this list`:`Show \$\{\2\.host\} in the list again`/g,
-    'tooltip:$1?"从列表中隐藏":"在列表中重新显示",label:$1?`从列表中隐藏 ${$2.host}`:`在列表中重新显示 ${$2.host}`'
+    /tooltip:([a-zA-Z0-9_$]+)\?"Hide from this list":"Show in the list again",[\s\r\n]*label:\1\?(?:`Hide \$\{([a-zA-Z0-9_$]+)\.host\} from this list`:`Show \$\{\2\.host\} in the list again`|([a-zA-Z0-9_$]+):([a-zA-Z0-9_$]+))/g,
+    (_, cond, h1, vTrue, vFalse) => h1
+      ? `tooltip:${cond}?"从列表中隐藏":"在列表中重新显示",label:${cond}?\`从列表中隐藏 \${${h1}.host}\`:\`在列表中重新显示 \${${h1}.host}\``
+      : `tooltip:${cond}?"从列表中隐藏":"在列表中重新显示",label:${cond}?${vTrue}:${vFalse}`
   );
 
   // =========================================================================
@@ -6536,13 +6683,18 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '"Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ")',
-    /const ([a-zA-Z0-9_$]+)="Sunday Monday Tuesday Wednesday Thursday Friday Saturday"\.split\(" "\),([a-zA-Z0-9_$]+)="Sun Mon Tue Wed Thu Fri Sat"\.split\(" "\);[\s\S]{0,1800}?`Daily at \$\{g\}`/g,
-    (m) => m
+    /(?:const|var|let)\s+([a-zA-Z0-9_$]+)="Sunday Monday Tuesday Wednesday Thursday Friday Saturday"\.split\(" "\),([a-zA-Z0-9_$]+)="Sun Mon Tue Wed Thu Fri Sat"\.split\(" "\);[\s\S]{0,1800}?`Daily at \$\{g\}`/g,
+    (m, fullDaysVar) => m
       .replace('"Sunday Monday Tuesday Wednesday Thursday Friday Saturday"', '"周日 周一 周二 周三 周四 周五 周六"')
       .replace('"Sun Mon Tue Wed Thu Fri Sat"', '"日 一 二 三 四 五 六"')
       .replace('return`${a}th`;switch(a%10){case 1:return`${a}st`;case 2:return`${a}nd`;case 3:return`${a}rd`;default:return`${a}th`}', 'return`${a}日`;switch(a%10){case 1:return`${a}日`;case 2:return`${a}日`;case 3:return`${a}日`;default:return`${a}日`}')
+      .replaceAll('return`${a}th`', 'return`${a}日`')
+      .replaceAll('return`${a}st`', 'return`${a}日`')
+      .replaceAll('return`${a}nd`', 'return`${a}日`')
+      .replaceAll('return`${a}rd`', 'return`${a}日`')
       .replace('"weekdays"', '"工作日"')
       .replace('"weekends"', '"周末"')
+      .replace(`\`\${${fullDaysVar}[a[0]]}s\``, `\`\${${fullDaysVar}[a[0]]}\``)
       .replace('`${a[0]} and ${a[1]}`', '`${a[0]} 和 ${a[1]}`')
       .replace('`${a.slice(0,-1).join(", ")} and ${a[a.length-1]}`', '`${a.slice(0,-1).join("、")} 和 ${a[a.length-1]}`')
       .replaceAll('"Custom schedule"', '"自定义计划"')
@@ -6558,6 +6710,18 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
       .replace('} at ${g}`', '} ${g}`')
       .replace('`${f.charAt(0).toUpperCase()+f.slice(1)} at ${g}`', '`${f} ${g}`')
       .replace('`Daily at ${g}`', '`每天 ${g}`')
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Show all ("',
+    /"Show all \("\+String\(([a-zA-Z0-9_$]+)\)\+"\)"/g,
+    '"显示全部 ("+String($1)+")"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Show all (",',
+    /"Show all \(",([a-zA-Z0-9_$]+),"\)"/g,
+    '"显示全部 (",$1,")"'
   );
 
   // 6. 浏览数据行、立即发送提示条、全部撤销确认弹窗、插件动作映射、Orchestrator 模型器、终端命令发送状态、旁问条、插件包提示与 Git 推送
@@ -6638,12 +6802,19 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   );
   sourceText = fastAnchorReplace(
     sourceText,
+    'may have looser code review. Review',
+    /"(This plugin|These plugins) in "\+([a-zA-Z0-9_$]+)\+" may have looser code review\. Review (its|their) contents before adding the bundle\."/g,
+    (_, kind, dirVar) => `"来自 "+${dirVar}+" 的${kind === "This plugin" ? "此插件" : "这些插件"}可能代码审查较为宽松。添加插件包前请先检查其内容。"`
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
     'key:"git-push",label:"Push"',
-    /key:"git-push",label:"Push",tooltip:([a-zA-Z0-9_$]+)\?`Push \$\{([a-zA-Z0-9_$]+)\} commit\$\{\2===1\?"":"s"\} to \$\{\1\}`:([a-zA-Z0-9_$]+)\?\.currentRef\?`Publish \$\{\3\.currentRef\} to origin`:"Push",([\s\S]{0,420}?)disabledReason:\3\?\.hasPushRemote===!1\?"No remote configured":\3\?\.currentRef\?\1!==void 0&&\2===0\?"No commits to push":void 0:"Not on a branch",([\s\S]{0,220}?)("Pushing\.\.\.")/g,
+    /key:"git-push",label:"Push",tooltip:([a-zA-Z0-9_$]+)\?[\s\r\n]*`Push \$\{([a-zA-Z0-9_$]+)\} commit\$\{\2===1\?"":"s"\} to \$\{\1\}`:([a-zA-Z0-9_$]+)\?\.currentRef\?(?:`Publish \$\{\3\.currentRef\} to origin`|"Publish "\+\3\.currentRef\+" to origin"):"Push",([\s\S]{0,420}?)disabledReason:([a-zA-Z0-9_$]+),([\s\S]{0,220}?)("Pushing\.\.\.")/g,
     (m) => m
       .replace('key:"git-push",label:"Push"', 'key:"git-push",label:"推送"')
       .replace(/`Push \$\{([^}]+)\} commit\$\{\1===1\?"":"s"\} to \$\{([^}]+)\}`/, '`推送 ${$1} 个提交到 ${$2}`')
       .replace(/`Publish \$\{([^}]+)\.currentRef\} to origin`/, '`将 ${$1.currentRef} 发布到 origin`')
+      .replace(/"Publish "\+([a-zA-Z0-9_$]+)\.currentRef\+" to origin"/, '"将 "+$1.currentRef+" 发布到 origin"')
       .replace(':"Push",', ':"推送",')
       .replace('"No remote configured"', '"未配置远程仓库"')
       .replace('"No commits to push"', '"没有待推送的提交"')
@@ -6653,14 +6824,20 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '"Hide non-admin ("',
-    /"Hide non-admin \(",[\s\r\n]*([a-zA-Z0-9_$]+\.length),[\s\r\n]*"\)"/g,
-    '"隐藏非管理员 (",$1,")"'
+    /"Hide non-admin \(",?[\s\r\n]*\+?((?:String\([a-zA-Z0-9_$]+\.length\)|[a-zA-Z0-9_$]+\.length))[\s\r\n]*[,+]"?\)"/g,
+    (_, expr) => `"隐藏非管理员 ("+${expr}+")"`
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Show in Sidebar ("',
+    /"Show in Sidebar \("[\s\r\n]*\+String\(([a-zA-Z0-9_$]+)\)\+"\/"\+String\(([a-zA-Z0-9_$]+)\)\+"\)"/g,
+    '"在侧边栏中显示 ("+String($1)+"/"+String($2)+")"'
   );
   sourceText = fastAnchorReplace(
     sourceText,
     '"Show all ("',
-    /"Show all \(",[\s\r\n]*([a-zA-Z0-9_$]+\.length),[\s\r\n]*"\)"/g,
-    '"显示全部 (",$1,")"'
+    /"Show all \(",?[\s\r\n]*\+?((?:String\([a-zA-Z0-9_$]+\.length\)|[a-zA-Z0-9_$]+\.length))[\s\r\n]*[,+]"?\)"/g,
+    (_, expr) => `"显示全部 ("+${expr}+")"`
   );
   sourceText = fastAnchorReplace(
     sourceText,
@@ -6685,8 +6862,8 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = fastAnchorReplace(
     sourceText,
     '(disabled by admin)',
-    /`\$\{([a-zA-Z0-9_$]+)\} \(disabled by admin\)`/g,
-    '`${$1}（已被管理员禁用）`'
+    /(?:`\$\{([a-zA-Z0-9_$]+)\} \(disabled by admin\)`|([a-zA-Z0-9_$]+)\+" \(disabled by admin\)")/g,
+    (_, v1, v2) => `${v1 || v2}+"（已被管理员禁用）"`
   );
   sourceText = fastAnchorReplace(
     sourceText,
@@ -6702,9 +6879,84 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   );
   sourceText = fastAnchorReplace(
     sourceText,
-    '104857600-byte',
+    'total upload size',
     /`upload file size \(\$\{String\(([a-zA-Z0-9_$]+)\)\} bytes\) exceeds 52428800-byte \(50 MiB\) limit`([\s\S]{0,120}?)`total upload size \(\$\{([a-zA-Z0-9_$]+)\} bytes\) exceeds 104857600-byte \(100 MiB\) limit`([\s\S]{0,160}?)`total upload size \(\$\{([a-zA-Z0-9_$.]+)\} bytes\) exceeds 104857600-byte \(100 MiB\) limit`/g,
     '`上传文件大小（${String($1)} 字节）超过 52428800 字节（50 MiB）上限`$2`总上传大小（${$3} 字节）超过 104857600 字节（100 MiB）上限`$4`总上传大小（${$5} 字节）超过 104857600 字节（100 MiB）上限`'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Keep track of your current AI Credits in the"',
+    /" Keep track of your current AI Credits in the"," ",([A-Za-z_$][\w$]*\.createElement\("button",\{type:"button",className:"[^"]+",onClick:[a-zA-Z0-9_$]+\},"Models Tab"\)),"\."/g,
+    '" 可在 "," ",$1," 中查看当前的 AI 积分。"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"File exceeds the "',
+    /"File exceeds the "\+String\(([^)]+)\)\+"MB display limit \("\+String\((?:Math\.ceil\([^)]+\)|[^)]+)\)\+"MB\), so it can't be opened or downloaded here\."/g,
+    (m) => m
+      .replace('"File exceeds the "+', '"文件超出 "+')
+      .replace('+"MB display limit ("+', '+" MB 的显示限制（当前为 "+')
+      .replace('+"MB), so it can\'t be opened or downloaded here."', '+" MB），无法在此处打开或下载。"')
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Automation backlog ("',
+    /"Automation backlog \("\+\(([a-zA-Z0-9_$]+)\?\?""\)\+"\)"/g,
+    '"自动化待办（"+($1??"")+"）"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'Conflicts with "',
+    /'Conflicts with "'\+([a-zA-Z0-9_$]+)\+'" \(press Enter to replace\)'/g,
+    '"与“"+$1+"”冲突（按 Enter 替换）"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'Conflicts with "',
+    /'Conflicts with "'\+([a-zA-Z0-9_$]+)\+'"'/g,
+    '"与“"+$1+"”冲突"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'Conflicts with "',
+    /'Conflicts with "'\+([a-zA-Z0-9_$]+\.join\(", "\))\+'" \('\+([a-zA-Z0-9_$]+)\+"\)"/g,
+    '"与“"+$1+"”冲突（"+$2+"）"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'No plugins found for "',
+    /'No plugins found for "'\+\(([a-zA-Z0-9_$]+)\?\?""\)\+'"\.'/g,
+    '"未找到与“"+($1??"")+"”相关的插件。"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'Search for "',
+    /'Search for "'\+\(([a-zA-Z0-9_$]+)\?\?""\)\+'" in the Marketplace'/g,
+    '"在插件市场中搜索“"+($1??"")+"”"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"No audio from "',
+    /"No audio from "\+([a-zA-Z0-9_$]+);var ([a-zA-Z0-9_$]+)="No audio from "\+\1\+"\. Switch mic";\1="No audio from "\+\1\+"\. Switch microphone\."\}else ([a-zA-Z0-9_$]+)="No mic audio detected",\2="No mic audio detected\. Switch mic",\1="No mic audio detected\. Switch microphone\."/g,
+    '"未检测到来自 "+$1+" 的音频";var $2="未检测到来自 "+$1+" 的音频。切换麦克风";$1="未检测到来自 "+$1+" 的音频。请切换麦克风。"}else $3="未检测到麦克风音频",$2="未检测到麦克风音频。切换麦克风",$1="未检测到麦克风音频。请切换麦克风。"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"From workflow: "',
+    /"From workflow: "\+([a-zA-Z0-9_$]+)\+" \("\+([a-zA-Z0-9_$]+)\+"\)"\):([a-zA-Z0-9_$]+)\?"From workflow: "\+\3:\1\?"From workflow \("\+\1\+"\)"/g,
+    '"来自工作流："+$1+"（"+$2+"）"):$3?"来自工作流："+$3:$1?"来自工作流（"+$1+"）"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Message queued. Sends after agent finishes working.',
+    /"Message queued\. Sends after background work finishes\. Actions available: Send Now, Edit, Delete\."([\s\S]{0,120}?)"Message queued\. Sends after agent finishes working\. Actions available: Send Now, Edit, Delete\."([\s\S]{0,120}?)`Message queued\. \$\{([a-zA-Z0-9_$]+)\} messages in queue\. \$\{([a-zA-Z0-9_$]+)\?"Sends after background work finishes\.":"Sends after agent finishes working\."\} Actions available: Send Now, Edit, Delete\.`/g,
+    '"消息已排队，将在后台任务完成后发送。可用操作：立即发送、编辑、删除。"$1"消息已排队，将在智能体完成当前工作后发送。可用操作：立即发送、编辑、删除。"$2`消息已排队，队列中共 ${$3} 条消息，将在${$4?"后台任务完成后":"智能体完成当前工作后"}发送。可用操作：立即发送、编辑、删除。`'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Reconnect":"Sign in to"',
+    /`\$\{([a-zA-Z0-9_$]+)\?"Reconnect":"Sign in to"\} \$\{([a-zA-Z0-9_$.]+)\}`/g,
+    '`${$1?"重新连接":"登录到"} ${$2}`'
   );
 
   const overlay = createRuntimeOverlay(dictionary);

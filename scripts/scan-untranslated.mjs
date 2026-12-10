@@ -84,8 +84,35 @@ const remember = (text, index) => {
   found.set(text, code.slice(Math.max(0, index - 80), index).replace(/\s+/g, " "));
 };
 
-// 双引号、单引号字面量
+// 双引号、单引号字面量 + 字符串 `+` 拼接表达式（兼容 2.39.0 将模板字符串编译为 `"a"+x+"b"` 的写法）
+const consumedLiteralRanges = [];
+const isConsumed = (start, end) => consumedLiteralRanges.some(([s, e]) => start >= s && end <= e);
+
+const concatPattern = /(?:"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)')(?:\s*\+\s*(?:[A-Za-z0-9_$.?()[\]]+|\((?:[^()\n]|\([^()\n]*\))*\))\s*(?:\+\s*(?:"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'))?)+/g;
+for (const m of code.matchAll(concatPattern)) {
+  const full = m[0];
+  if (!/[A-Za-z]/.test(full)) continue;
+  // 提取该拼接串中的所有字面量段，中间表达式统一替换为 PLACEHOLDER
+  let reconstructed = "";
+  let lastEnd = 0;
+  const litRe = /"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'/g;
+  let lm;
+  let litCount = 0;
+  while ((lm = litRe.exec(full)) !== null) {
+    if (lm.index > lastEnd) reconstructed += PLACEHOLDER;
+    reconstructed += (lm[1] ?? lm[2]).replace(/\\u2026/g, "…").replace(/\\(["'])/g, "$1");
+    lastEnd = lm.index + lm[0].length;
+    litCount++;
+  }
+  if (lastEnd < full.length) reconstructed += PLACEHOLDER;
+  if (litCount >= 1 && reconstructed.includes(PLACEHOLDER)) {
+    consumedLiteralRanges.push([m.index, m.index + full.length]);
+    remember(reconstructed, m.index);
+  }
+}
+
 for (const m of code.matchAll(/"((?:[^"\\\n]|\\.){3,220})"|'((?:[^'\\\n]|\\.){3,220})'/g)) {
+  if (isConsumed(m.index, m.index + m[0].length)) continue;
   remember((m[1] ?? m[2]).replace(/\\u2026/g, "…").replace(/\\(["'])/g, "$1"), m.index);
 }
 // 模板字面量：${...} 换成占位符（支持一层嵌套花括号）
