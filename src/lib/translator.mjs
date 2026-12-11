@@ -351,6 +351,7 @@ export function createRuntimeOverlay(dictionary) {
   return `
 ;(() => {
   "use strict";
+  const sshOverlay = globalThis.__AGY_ZHCN_SSH_OVERLAY__ === true;
   const exactTranslations = new Map(Object.entries(${serialized}));
   const lowerMultiWordTranslations = new Map();
   for (const [k, v] of exactTranslations.entries()) {
@@ -2208,8 +2209,10 @@ export function createRuntimeOverlay(dictionary) {
     if (recentlyChecked || __packPanelState.statusKind === "updated") return;
     await __runPanelCheck();
   };
-  globalThis.__AGY_ZHCN_OPEN_PACK_PANEL__ = __openPackControlPanel;
-  globalThis.__AGY_ZHCN_CHECK_PACK_UPDATE__ = () => __openPackControlPanel();
+  if (!sshOverlay) {
+    globalThis.__AGY_ZHCN_OPEN_PACK_PANEL__ = __openPackControlPanel;
+    globalThis.__AGY_ZHCN_CHECK_PACK_UPDATE__ = () => __openPackControlPanel();
+  }
 
   const collectorRecords = [];
   const collector = {
@@ -2678,7 +2681,7 @@ export function createRuntimeOverlay(dictionary) {
   }
   async function __loadZhcnSettings({ rescan = true } = {}) {
     try {
-      if (typeof fetch === "function") {
+      if (!sshOverlay && typeof fetch === "function") {
         const [resp, manualResp] = await Promise.all([
           fetch("agy-zhcn://settings").catch(() => null),
           fetch("agy-zhcn://manual-titles").catch(() => null)
@@ -2705,7 +2708,7 @@ export function createRuntimeOverlay(dictionary) {
   }
   // kind: "title" (conversation titles, titleAutoTranslate) or "ui" (UI fill-in, onlineTranslate).
   function __canAutoTranslateRuntime(kind = "title") {
-    if (globalThis.__AGY_ZHCN_DISABLE_AUTO_TRANSLATE__ === true) return false;
+    if (sshOverlay || globalThis.__AGY_ZHCN_DISABLE_AUTO_TRANSLATE__ === true) return false;
     const enabled = kind === "ui" ? __isUiOnlineTranslateEnabled : __isTitleAutoTranslateEnabled;
     if (typeof globalThis.__AGY_ZHCN_CUSTOM_TRANSLATE_FETCH__ === "function") {
       if (__zhcnSettings && !enabled(__zhcnSettings)) return false;
@@ -3106,7 +3109,7 @@ export function createRuntimeOverlay(dictionary) {
       __observedNonTranslatedTitles.add(txt);
       if (__learnedTitleTranslations.has(txt)) __learnedTitleTranslations.delete(txt);
     }
-    if (cid || txt) {
+    if (!sshOverlay && (cid || txt)) {
       try {
         if (typeof fetch === "function" && typeof window !== "undefined") {
           fetch("agy-zhcn://manual-titles", {
@@ -3195,6 +3198,7 @@ export function createRuntimeOverlay(dictionary) {
   function translateTextNode(node) {
     const parent = node.parentElement;
     if (!parent || isBlocked(parent)) return;
+    if (sshOverlay && (__isInsideUserContent(parent, false) || __isConversationTitleElement(parent))) return;
     const rawVal = node.nodeValue;
 
     // 自动化与定时任务页面空状态及新建按钮靶向拦截
@@ -3543,6 +3547,7 @@ export function createRuntimeOverlay(dictionary) {
 
   function translateElementAttributes(element) {
     if (isAttributeBlocked(element)) return;
+    if (sshOverlay && (__isInsideUserContent(element, true) || __isConversationTitleElement(element, true))) return;
     const elTestId = element.getAttribute?.("data-testid") || "";
     if (element.tagName === "IMG" && elTestId === "swarm-gif-modal-img" && element.getAttribute?.("alt") === "Exported swarm graph replay") {
       element.setAttribute("alt", "导出的蜂群关系图回放");
@@ -3638,7 +3643,7 @@ export function createRuntimeOverlay(dictionary) {
   }
 
   function __ensurePackMenuEntry(root) {
-    if (typeof document === "undefined" || !__isMenuCandidateRoot(root)) return;
+    if (sshOverlay || typeof document === "undefined" || !__isMenuCandidateRoot(root)) return;
     const scope = (root && root.nodeType === 1 && typeof root.querySelectorAll === "function") ? root : document;
     const popups = [];
     const seenPopups = new Set();
@@ -3928,7 +3933,7 @@ export function createRuntimeOverlay(dictionary) {
       return;
     }
     document.documentElement.lang = "zh-CN";
-    hookNativeContextMenu();
+    if (!sshOverlay) hookNativeContextMenu();
     translateTree(document.documentElement);
     // Persisted title translations are only applied while title auto-translation is on.
     // Wait for persisted dictionary before rescanning DOM and summaries so cached titles
