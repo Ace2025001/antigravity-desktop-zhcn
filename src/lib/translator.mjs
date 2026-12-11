@@ -385,8 +385,191 @@ export function createRuntimeOverlay(dictionary) {
   }
   const patternTranslations = ${serializedPatterns}.map(({ source, target, flags }) => ({
     regex: new RegExp(source, flags),
-    target
+    target,
+    source,
+    flags: flags || ""
   }));
+  const __DIGIT_CHARS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+  const __ESCAPED_LITERAL_PREFIX_SET = new Set([".", "/", "@", "#", "+", "-", "[", "(", ":", ";", "!", "%"]);
+  function __hasTopLevelAlternation(src) {
+    let escaped = false;
+    let inClass = false;
+    let depth = 0;
+    for (let i = 0; i < src.length; i++) {
+      const code = src.charCodeAt(i);
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (code === 92) {
+        escaped = true;
+        continue;
+      }
+      if (inClass) {
+        if (code === 93) inClass = false;
+        continue;
+      }
+      if (code === 91) {
+        inClass = true;
+      } else if (code === 40) {
+        depth++;
+      } else if (code === 41) {
+        if (depth > 0) depth--;
+      } else if (code === 124 && depth === 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function __isOptionalQuantifierAt(src, pos) {
+    if (pos >= src.length) return false;
+    const c = src.charCodeAt(pos);
+    return c === 63 || c === 42 || (c === 123 && src.charCodeAt(pos + 1) === 48);
+  }
+  function __findMatchingGroupCloseNoAlt(src, openIdx) {
+    let escaped = false;
+    let inClass = false;
+    let depth = 0;
+    for (let i = openIdx; i < src.length; i++) {
+      const code = src.charCodeAt(i);
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (code === 92) {
+        escaped = true;
+        continue;
+      }
+      if (inClass) {
+        if (code === 93) inClass = false;
+        continue;
+      }
+      if (code === 91) {
+        inClass = true;
+      } else if (code === 40) {
+        depth++;
+      } else if (code === 41) {
+        depth--;
+        if (depth === 0) return i;
+      } else if (code === 124 && depth === 1) {
+        return -1;
+      }
+    }
+    return -1;
+  }
+  function __extractPatternFirstChars(src, flags) {
+    if (!src || src.length < 2 || src.charCodeAt(0) !== 94) return null;
+    if (flags && flags.includes("m")) return null;
+    if (__hasTopLevelAlternation(src)) return null;
+    const ignoreCase = Boolean(flags && flags.includes("i"));
+    const c1 = src.charCodeAt(1);
+    // Case 1: ^\\d or escaped literal punctuation (e.g. ^\\/, ^\\.)
+    if (c1 === 92) {
+      if (src.length < 3 || __isOptionalQuantifierAt(src, 3)) return null;
+      const next = src[2];
+      if (next === "d") return __DIGIT_CHARS;
+      if (__ESCAPED_LITERAL_PREFIX_SET.has(next)) return [next];
+      return null;
+    }
+    // Case 2: ^[0-9] or small plain letter class ^[Rr]
+    if (c1 === 91) {
+      if (src.startsWith("^[0-9]") && !__isOptionalQuantifierAt(src, 6)) return __DIGIT_CHARS;
+      const closeIdx = src.indexOf("]", 2);
+      if (closeIdx <= 2 || closeIdx - 2 > 8 || __isOptionalQuantifierAt(src, closeIdx + 1)) return null;
+      const chars = [];
+      for (let i = 2; i < closeIdx; i++) {
+        const cc = src.charCodeAt(i);
+        if (!((cc >= 65 && cc <= 90) || (cc >= 97 && cc <= 122))) return null;
+        const ch = src[i];
+        if (!chars.includes(ch)) chars.push(ch);
+        if (ignoreCase) {
+          const lo = ch.toLowerCase();
+          const hi = ch.toUpperCase();
+          if (!chars.includes(lo)) chars.push(lo);
+          if (!chars.includes(hi)) chars.push(hi);
+        }
+      }
+      return chars.length > 0 ? chars : null;
+    }
+    // Case 3: ^(\\d...) with no alternation inside outer group and non-optional group
+    if (c1 === 40 && src.charCodeAt(2) === 92 && src.charCodeAt(3) === 100 && !__isOptionalQuantifierAt(src, 4)) {
+      const closeIdx = __findMatchingGroupCloseNoAlt(src, 1);
+      if (closeIdx > 3 && !__isOptionalQuantifierAt(src, closeIdx + 1)) {
+        return __DIGIT_CHARS;
+      }
+      return null;
+    }
+    // Case 4: direct ASCII letter/digit or safe unescaped symbol (@ # / : -)
+    if ((c1 >= 65 && c1 <= 90) || (c1 >= 97 && c1 <= 122) || (c1 >= 48 && c1 <= 57) || c1 === 64 || c1 === 35 || c1 === 47 || c1 === 58 || c1 === 45) {
+      if (__isOptionalQuantifierAt(src, 2)) return null;
+      const ch = src[1];
+      if (ignoreCase && ((c1 >= 65 && c1 <= 90) || (c1 >= 97 && c1 <= 122))) {
+        const lo = ch.toLowerCase();
+        const hi = ch.toUpperCase();
+        return lo === hi ? [lo] : [lo, hi];
+      }
+      return [ch];
+    }
+    return null;
+  }
+  const __patternCharIndexMap = new Map();
+  const __wildPatternIndices = [];
+  for (let __pi = 0; __pi < patternTranslations.length; __pi++) {
+    const __p = patternTranslations[__pi];
+    const __firstChars = __extractPatternFirstChars(__p.source, __p.flags);
+    if (!__firstChars) {
+      __wildPatternIndices.push(__pi);
+      continue;
+    }
+    for (let __fi = 0; __fi < __firstChars.length; __fi++) {
+      const __ch = __firstChars[__fi];
+      let __list = __patternCharIndexMap.get(__ch);
+      if (!__list) {
+        __list = [];
+        __patternCharIndexMap.set(__ch, __list);
+      }
+      __list.push(__pi);
+    }
+  }
+  let __wildPatternBucket = null;
+  const __mergedPatternBucketCache = new Map();
+  function __getPatternBucket(firstChar) {
+    if (!firstChar || !__patternCharIndexMap.has(firstChar)) {
+      if (__wildPatternBucket === null) {
+        __wildPatternBucket = __wildPatternIndices.map((idx) => patternTranslations[idx]);
+      }
+      return __wildPatternBucket;
+    }
+    let bucket = __mergedPatternBucketCache.get(firstChar);
+    if (bucket !== undefined) return bucket;
+    const charIndices = __patternCharIndexMap.get(firstChar);
+    const wildIndices = __wildPatternIndices;
+    bucket = new Array(charIndices.length + wildIndices.length);
+    let ci = 0;
+    let wi = 0;
+    let bi = 0;
+    while (ci < charIndices.length && wi < wildIndices.length) {
+      if (charIndices[ci] < wildIndices[wi]) {
+        bucket[bi++] = patternTranslations[charIndices[ci++]];
+      } else {
+        bucket[bi++] = patternTranslations[wildIndices[wi++]];
+      }
+    }
+    while (ci < charIndices.length) bucket[bi++] = patternTranslations[charIndices[ci++]];
+    while (wi < wildIndices.length) bucket[bi++] = patternTranslations[wildIndices[wi++]];
+    __mergedPatternBucketCache.set(firstChar, bucket);
+    return bucket;
+  }
+  const __TRANSLATE_CORE_CACHE_LIMIT = 4096;
+  const __translateCoreCache = new Map();
+  function __setTranslateCoreCache(key, translatedCore) {
+    if (key.length > 240) return;
+    if (__translateCoreCache.size >= __TRANSLATE_CORE_CACHE_LIMIT) {
+      const oldestKey = __translateCoreCache.keys().next().value;
+      if (oldestKey !== undefined) __translateCoreCache.delete(oldestKey);
+    }
+    __translateCoreCache.set(key, translatedCore);
+  }
   const blockedSelector = [
     "script",
     "style",
@@ -1127,8 +1310,9 @@ export function createRuntimeOverlay(dictionary) {
     m = trimmed.match(/^Use\s+when\s+(.+?)(?:\.\.\.|\u2026|\.)?$/i);
     if (m) return "当 " + __translatePluginSubject(m[1]) + " 时使用。";
 
-    for (var pi = 0; pi < patternTranslations.length; pi++) {
-      var patEntry = patternTranslations[pi];
+    const __pluginPatBucket = __getPatternBucket(trimmed[0]);
+    for (var pi = 0; pi < __pluginPatBucket.length; pi++) {
+      var patEntry = __pluginPatBucket[pi];
       patEntry.regex.lastIndex = 0;
       if (patEntry.regex.test(trimmed)) {
         patEntry.regex.lastIndex = 0;
@@ -2065,6 +2249,12 @@ export function createRuntimeOverlay(dictionary) {
       if (exact !== undefined) return leading + exact + trailing;
     }
 
+    if (!core || !/[A-Za-z]/.test(core)) return null;
+    if (core.length <= 240 && __translateCoreCache.has(core)) {
+      const cached = __translateCoreCache.get(core);
+      return cached === null ? null : (leading + cached + trailing);
+    }
+
     let m = normalizedCore.match(/^Your Plan:\\s*(.+)$/i);
     if (m) return leading + "你的方案：" + __translatePlanName(m[1]) + trailing;
     m = normalizedCore.match(/^Available AI Credits:\\s*(.+)$/i);
@@ -2141,21 +2331,31 @@ export function createRuntimeOverlay(dictionary) {
       if (title !== null) return leading + title + "，" + m[2] + " 轮对话" + trailing;
     }
 
-    for (const { regex, target } of patternTranslations) {
+    const __patBucket = __getPatternBucket(core[0]);
+    for (let __bi = 0; __bi < __patBucket.length; __bi++) {
+      const { regex, target } = __patBucket[__bi];
       regex.lastIndex = 0;
       if (regex.test(core)) {
         regex.lastIndex = 0;
-        return leading + __fmtEnDate(core.replace(regex, target)) + trailing;
+        const __out = __fmtEnDate(core.replace(regex, target));
+        __setTranslateCoreCache(core, __out);
+        return leading + __out + trailing;
       }
       if (normalizedCore !== core && regex.test(normalizedCore)) {
         regex.lastIndex = 0;
-        return leading + __fmtEnDate(normalizedCore.replace(regex, target)) + trailing;
+        const __out = __fmtEnDate(normalizedCore.replace(regex, target));
+        __setTranslateCoreCache(core, __out);
+        return leading + __out + trailing;
       }
     }
 
     const caseFoldHit = __lookupCaseFoldMultiWord(normalizedCore);
-    if (caseFoldHit !== null) return leading + caseFoldHit + trailing;
+    if (caseFoldHit !== null) {
+      __setTranslateCoreCache(core, caseFoldHit);
+      return leading + caseFoldHit + trailing;
+    }
 
+    __setTranslateCoreCache(core, null);
     return null;
   }
 
@@ -2407,6 +2607,14 @@ export function createRuntimeOverlay(dictionary) {
       if (__manualTitleTexts.has(textSample) || (!__isTitleAutoTranslateEnabled(__zhcnSettings) && __observedNonTranslatedTitles.has(textSample))) {
         return true;
       }
+    }
+    if (
+      !isAttribute &&
+      el.closest(
+        "[data-testid='swarm-title'], [data-testid='swarm-raw'], #raw-meta .path, .msg-body, .hv-nm, .o2-mauth, .mention, .o2-wchip > span:last-child, .o2-rwhen, .o2-tvwhen"
+      )
+    ) {
+      return true;
     }
     return false;
   }
@@ -2740,7 +2948,7 @@ export function createRuntimeOverlay(dictionary) {
   function __isObsoleteLearnedKey(k) {
     if (typeof k !== "string" || __PROTECTED_BRAND_SET.has(k) || __OBSOLETE_LEARNED_KEY_PATTERNS.some((re) => re.test(k))) return true;
     // A curated pattern rule wins over an earlier machine translation.
-    return patternTranslations.some(({ regex }) => { regex.lastIndex = 0; return regex.test(k); });
+    return __getPatternBucket(k[0]).some(({ regex }) => { regex.lastIndex = 0; return regex.test(k); });
   }
 
   async function __loadPersistedAutoDict() {
@@ -3076,6 +3284,55 @@ export function createRuntimeOverlay(dictionary) {
           }
         }
       }
+      if (parent.closest("#board, #tab-overview, #tab-feed, #tab-members, #tab-graph, #tab-raw, #empty, #gif-modal, [data-testid^='swarm-']") && rawVal) {
+        const sTrim = rawVal.trim();
+        let sHit = null;
+        if (parent.closest("#f-agent")) {
+          const fm = sTrim.match(/^From\\s+(.+)$/);
+          if (fm && fm[1] !== "anyone") sHit = "来自 " + fm[1];
+        } else if (parent.closest("#f-mention")) {
+          const tm = sTrim.match(/^To\\s+(.+)$/);
+          if (tm && tm[1] !== "anyone" && tm[1] !== "no one") sHit = "发送给 " + tm[1];
+        } else if (parent.closest("#ov-status")) {
+          if (sTrim === "stale") sHit = "已过时";
+          else if (sTrim === "stopped") sHit = "已停止";
+          else if (sTrim === "working") sHit = "运行中";
+          else if (sTrim === "idle" || sTrim === "waiting") sHit = "空闲";
+          else {
+            const rm = sTrim.match(/^read\\s+(#\\d+)(?:\\s*·\\s*updated\\s+(#\\d+))?(?:\\s*·\\s*(\\d+)\\s+behind)?$/);
+            if (rm) {
+              sHit = "已读 " + rm[1] + (rm[2] ? " · 更新至 " + rm[2] : "") + (rm[3] ? " · 滞后 " + rm[3] + " 条" : "");
+            }
+          }
+        } else if (parent.closest("#ov-system")) {
+          const sm = sTrim.match(/^(.+?)\\s+for\\s+(\\d+[hms].*)$/);
+          if (sm) {
+            const baseZh = translateValue(sm[1]) || sm[1];
+            const durZh = sm[2].replace(/(\\d+)h/g, "$1 小时").replace(/(\\d+)m/g, "$1 分").replace(/(\\d+)s/g, "$1 秒");
+            sHit = baseZh + "（已持续 " + durZh + "）";
+          }
+        } else if (parent.closest(".ov-label-text")) {
+          const om = sTrim.match(/^overview\\s*·\\s*from the narrator[’']s notes(?:\\s*·\\s*(.+))?$/);
+          if (om) sHit = "概览 · 来自旁白员笔记" + (om[1] ? " · " + (translateValue(om[1]) || om[1]) : "");
+        } else if (parent.closest(".o2, .hv-bar, .hv-list, #gif-modal-meta, #raw-meta, #tabbtn-members, .graph-legend")) {
+          let m2;
+          if ((m2 = sTrim.match(/^\\+(\\d+)\\s+more$/))) sHit = "另 " + m2[1] + " 项";
+          else if ((m2 = sTrim.match(/^(\\d+)\\s+of\\s+(\\d+)\\s+tasks\\s+done$/))) sHit = "已完成 " + m2[1] + " / " + m2[2] + " 项任务";
+          else if ((m2 = sTrim.match(/^(\\d+)\\s+threads?$/))) sHit = m2[1] + " 个主题";
+          else if ((m2 = sTrim.match(/^(\\d+)\\s+working$/))) sHit = m2[1] + " 运行中";
+          else if ((m2 = sTrim.match(/^(\\d+)\\s+waiting$/))) sHit = m2[1] + " 等待中";
+          else if ((m2 = sTrim.match(/^(\\d+)\\s+stuck$/))) sHit = m2[1] + " 卡住";
+          else if ((m2 = sTrim.match(/^(\\d+)\\s+done$/))) sHit = m2[1] + " 已完成";
+          else if ((m2 = sTrim.match(/^Open\\s+(@?.+)$/))) sHit = "打开 " + m2[1];
+          else if ((m2 = sTrim.match(/^·\\s*(.+?)\\s*·\\s*(\\d+)\\s+lines?$/))) sHit = "· " + m2[1] + " · " + m2[2] + " 行";
+          else if (sTrim === "posts, drawn by Expand @all") sHit = "全员广播帖（开启“展开 @all”时绘制）";
+        }
+        if (sHit && sHit !== sTrim) {
+          node.nodeValue = rawVal.replace(sTrim, sHit);
+          stats.translatedTextNodes += 1;
+          return;
+        }
+      }
       if ((rawVal || "").trim() === "Now" && ((parent.tagName === "SPAN" && parent.parentElement?.classList?.contains?.("o2-thn")) || parent.classList?.contains?.("o2-rtag"))) {
         node.nodeValue = rawVal.replace("Now", "当前");
         stats.translatedTextNodes += 1;
@@ -3229,7 +3486,7 @@ export function createRuntimeOverlay(dictionary) {
   };
 
   function translateSwarmTooltipLines(value) {
-    if (typeof value !== "string" || !value.includes("\\n")) return null;
+    if (typeof value !== "string") return null;
     const lines = value.split("\\n");
     let changed = false;
     const next = lines.map((line) => {
@@ -3237,6 +3494,47 @@ export function createRuntimeOverlay(dictionary) {
       if (hit !== null && hit !== line) {
         changed = true;
         return hit;
+      }
+      let m = line.match(/^Open\\s+(@?.+)$/);
+      if (m) {
+        changed = true;
+        return "打开 " + m[1];
+      }
+      m = line.match(/^Runs on\\s+(.+)$/);
+      if (m) {
+        changed = true;
+        return "运行在 " + m[1];
+      }
+      m = line.match(/^Narrator read up to #(\\d+) of (\\d+)$/);
+      if (m) {
+        changed = true;
+        return "旁白员已读至第 " + m[1] + " 条（共 " + m[2] + " 条）";
+      }
+      m = line.match(/^Coordinator\\s*·\\s*(\\d+) of (\\d+) done(.*)$/);
+      if (m) {
+        changed = true;
+        return "协调者 · 已完成 " + m[1] + " / " + m[2] + (m[3] ? m[3].replace(/Needs you/g, "需要你处理") : "");
+      }
+      m = line.match(/^([^·]+?)\\s*·\\s*(.+)$/);
+      if (m && /\\b(?:posts?|steps?|unread|unaddressed|tasks? done|no tasks|Active|Waiting|Killed|Working)\\b/.test(line)) {
+        const segs = line.split(/\\s*·\\s*/).map((seg) => {
+          const segHit = translateValue(seg.trim());
+          if (segHit) return segHit;
+          return seg
+            .replace(/^(\\d+)\\s+steps?$/, "$1 步")
+            .replace(/^(\\d+)\\s+posts?$/, "$1 条帖子")
+            .replace(/^(\\d+)\\s+unread$/, "$1 未读")
+            .replace(/^(\\d+)\\s+unaddressed$/, "$1 未处理")
+            .replace(/^(\\d+)\\/(\\d+)\\s+done$/, "已完成 $1/$2")
+            .replace(/^no tasks$/, "暂无任务")
+            .replace(/^coordinator$/, "协调者")
+            .replace(/^worker$/, "执行者");
+        });
+        const joined = segs.join(" · ");
+        if (joined !== line) {
+          changed = true;
+          return joined;
+        }
       }
       return line;
     });
@@ -3252,7 +3550,17 @@ export function createRuntimeOverlay(dictionary) {
     }
     const isSwarmScopedEl =
       elTestId.startsWith("swarm-") ||
-      Boolean(element.classList?.contains?.("hv-bee") || element.classList?.contains?.("hv-cell"));
+      Boolean(
+        element.classList?.contains?.("hv-bee") ||
+        element.classList?.contains?.("hv-cell") ||
+        element.classList?.contains?.("hv-row") ||
+        element.classList?.contains?.("o2-m") ||
+        element.classList?.contains?.("o2-src") ||
+        element.classList?.contains?.("o2-sttag") ||
+        element.classList?.contains?.("o2-mtag") ||
+        element.id === "live" ||
+        element.closest?.("#board, #tab-overview, #tab-feed, #tab-members, #tab-graph, #tab-raw")
+      );
     for (const attribute of translatedAttributes) {
       if (!element.hasAttribute(attribute)) continue;
       const current = element.getAttribute(attribute);

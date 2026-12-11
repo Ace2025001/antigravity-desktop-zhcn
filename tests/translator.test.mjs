@@ -5397,4 +5397,198 @@ test("2.37.0 新词条、Neon 品牌保护及 Harvey 与插件市场全量翻译
   assert.equal(translateDictionaryValue("Waiting for your input: confirm deploy", current), "正在等待你的输入：confirm deploy");
   assert.equal(translateDictionaryValue("Target preview: Submit in Chrome", current), "目标预览：Submit（位于 Chrome）");
   assert.equal(translateDictionaryValue("Your 5-hour usage limit has been reached. It will refresh on 14:30.", current), "已达到你的 5 小时用量上限，将于 14:30 刷新。");
+
+  // 2.39.0 新增内置贡献技能 document_deliverables（含截断卡片）及 Swarm Sidecar(plugin://) 上下文与保护测试
+  assert.equal(translateDictionaryValue("document_deliverables", current), "文档交付物");
+  assert.equal(
+    translateDictionaryValue(
+      "Produces and verifies spreadsheets (.xlsx), documents (.docx), slide decks (.pptx), and PDFs (.pdf). Use when creating, editing, or filling .xlsx, .docx, .pptx, or .pdf files. Don't use for plain Markdown, source code, JSON/CSV/YAML data files, or interactive HTML widgets.",
+      current,
+    ),
+    "生成并校验电子表格 (.xlsx)、文档 (.docx)、演示文稿 (.pptx) 与 PDF (.pdf)。在创建、编辑或填写 .xlsx、.docx、.pptx 或 .pdf 文件时使用；请勿用于纯 Markdown、源代码、JSON/CSV/YAML 数据文件或交互式 HTML 微件。",
+  );
+  assert.equal(translateDictionaryValue("Produces and verifies spreadsheets (.xlsx), docu...", current), "生成并校验电子表格 (.xlsx)、文档 (.docx)...");
+  assert.equal(translateDictionaryValue("Coordinator · Working", current), "协调者 · 工作中");
+  assert.equal(translateDictionaryValue("Open coordinator chat", current), "打开协调者对话");
+  assert.equal(translateDictionaryValue("Working for @coordinator", current), "正在为 @coordinator 工作");
+
+  const makeMockNode = (text, chainClasses, chainIds, isMsgBody = false) => {
+    let parentEl = null;
+    const matchSel = (sel) => {
+      for (const id of chainIds) {
+        if (sel.includes("#" + id) || (id === "board" && sel.includes("[data-testid^='swarm-']"))) return true;
+      }
+      for (const cls of chainClasses) {
+        if (sel.includes("." + cls)) return true;
+      }
+      if (isMsgBody && sel.includes(".msg-body")) return true;
+      return false;
+    };
+    const wrapEl = {
+      nodeType: 1,
+      tagName: "SPAN",
+      parentElement: null,
+      hasAttribute: () => false,
+      getAttribute: (k) => (k === "data-testid" && chainIds.includes("swarm-board") ? "swarm-board" : null),
+      closest(sel) {
+        return matchSel(sel) ? this : null;
+      },
+    };
+    parentEl = wrapEl;
+    return { nodeType: 3, nodeValue: text, parentElement: parentEl };
+  };
+
+  const swarmNodes = [
+    makeMockNode("stale", [], ["ov-status", "board"]),
+    makeMockNode("read #12 · updated #10 · 2 behind", [], ["ov-status", "board"]),
+    makeMockNode("From worker-1", [], ["f-agent", "board"]),
+    makeMockNode("To worker-2", [], ["f-mention", "board"]),
+    makeMockNode("3 of 5 tasks done", ["o2"], ["tab-overview", "board"]),
+    makeMockNode("+2 more", ["o2"], ["tab-overview", "board"]),
+    makeMockNode("4 threads", ["hv-bar"], ["tab-graph", "board"]),
+    makeMockNode("Working", [], [], true), // inside .msg-body: must remain untranslated!
+    makeMockNode("worker-1", ["hv-nm"], ["tab-graph", "board"]), // member name: must remain untranslated!
+  ];
+  const swarmTipAttrs = { title: "worker-1 · worker · Active · 3 steps · 5 posts · 1 unread\nClick to open conversation" };
+  const swarmTipEl = {
+    nodeType: 1,
+    tagName: "BUTTON",
+    parentElement: null,
+    classList: { contains: (c) => c === "hv-bee" },
+    hasAttribute: (k) => Object.hasOwn(swarmTipAttrs, k),
+    getAttribute: (k) => (k === "data-testid" ? "swarm-member" : (swarmTipAttrs[k] ?? null)),
+    setAttribute: (k, v) => { swarmTipAttrs[k] = v; },
+    closest: () => null,
+  };
+  let swarmWalkIdx = 0;
+  const swarmDocRoot = {
+    nodeType: 1,
+    tagName: "HTML",
+    lang: "en",
+    parentElement: null,
+    hasAttribute: () => false,
+    closest: () => null,
+    getAttribute: () => null,
+  };
+  const swarmSb = {
+    document: {
+      readyState: "complete",
+      documentElement: swarmDocRoot,
+      body: swarmDocRoot,
+      head: { appendChild() {} },
+      addEventListener() {},
+      createElement: () => ({ style: {} }),
+      createTreeWalker: () => ({
+        nextNode: () => (swarmWalkIdx === 0 ? (swarmWalkIdx++, swarmTipEl) : swarmNodes[swarmWalkIdx++ - 1] || null),
+      }),
+      querySelectorAll: () => [],
+      getElementById: () => null,
+    },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, FILTER_ACCEPT: 1, FILTER_SKIP: 3, FILTER_REJECT: 2 },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout,
+    clearTimeout,
+    queueMicrotask,
+  };
+  swarmSb.globalThis = swarmSb;
+  vm.runInNewContext(overlay, swarmSb);
+  assert.equal(swarmNodes[0].nodeValue, "已过时");
+  assert.equal(swarmNodes[1].nodeValue, "已读 #12 · 更新至 #10 · 滞后 2 条");
+  assert.equal(swarmNodes[2].nodeValue, "来自 worker-1");
+  assert.equal(swarmNodes[3].nodeValue, "发送给 worker-2");
+  assert.equal(swarmNodes[4].nodeValue, "已完成 3 / 5 项任务");
+  assert.equal(swarmNodes[5].nodeValue, "另 2 项");
+  assert.equal(swarmNodes[6].nodeValue, "4 个主题");
+  assert.equal(swarmNodes[7].nodeValue, "Working", "聊天留言正文 .msg-body 必须受保护保持原样");
+  assert.equal(swarmNodes[8].nodeValue, "worker-1", "成员名 .hv-nm 必须保持原样");
+  assert.equal(swarmTipAttrs.title, "worker-1 · 执行者 · 运行中 · 3 步 · 5 条帖子 · 1 未读\n点击打开对话");
+});
+
+test("createRuntimeOverlay preserves pattern precedence order, handles CJK tail variables, and caches repeated misses", () => {
+  const customDict = {
+    exact: {
+      Open: "打开"
+    },
+    patterns: [
+      { source: "^(.+?)\\s+Weekly\\s+[Ll]imit$", target: "$1 每周限额", flags: "" },
+      { source: "^Open\\s+(.+?)\\s+Weekly\\s+Limit$", target: "先命中固定前缀 $1", flags: "" },
+      { source: "^Open\\s+(.+)$", target: "打开 $1", flags: "" },
+      { source: "^waiting\\s+on\\s+(.+)$", target: "正在等待 $1", flags: "i" },
+      { source: "^(\\d+)\\s+Files?\\s+With\\s+Changes$", target: "$1 个已更改文件", flags: "" },
+      { source: "^[Rr]esets\\s+in\\s+(\\d+)h$", target: "将在 $1 小时后重置", flags: "" },
+      { source: "^Reading\\s+(.+?)\\.md$", target: "正在读取 $1.md", flags: "" },
+      { source: "^\\/slash-probe$", target: "斜杠探针", flags: "" }
+    ]
+  };
+  const docEl = {
+    lang: "",
+    nodeType: 1,
+    tagName: "DIV",
+    querySelectorAll: () => [],
+    hasAttribute: () => false,
+    getAttribute: () => null,
+    matches: () => false,
+    closest: () => null,
+    childNodes: [],
+    dataset: {}
+  };
+  const sb = {
+    globalThis: null,
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    window: { addEventListener() {}, removeEventListener() {} },
+    document: {
+      readyState: "complete",
+      addEventListener() {},
+      body: docEl,
+      documentElement: docEl,
+      head: docEl,
+      querySelectorAll: () => [],
+      getElementById: () => null,
+      createTreeWalker: () => ({ nextNode: () => null }),
+      createElement: () => ({ style: {}, setAttribute() {}, appendChild() {}, addEventListener() {} })
+    },
+    navigator: { userAgent: "" },
+    location: { href: "file:///" },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+    Map,
+    Set,
+    RegExp,
+    URL,
+    console
+  };
+  sb.globalThis = sb;
+  sb.window.location = sb.location;
+  sb.window.document = sb.document;
+
+  const overlay = createRuntimeOverlay(customDict, {});
+  vm.runInNewContext(overlay, sb);
+  const tr = sb.__AGY_ZHCN_TRANSLATE__;
+  assert.equal(typeof tr, "function");
+
+  // wild pattern defined BEFORE fixedAlpha pattern must keep original precedence
+  assert.equal(tr("Open something Weekly Limit"), "Open something 每周限额");
+  assert.equal(tr("Open Settings"), "打开 Settings");
+  // case-insensitive /i bucket
+  assert.equal(tr("Waiting on Worker-1"), "正在等待 Worker-1");
+  assert.equal(tr("waiting on Worker-1"), "正在等待 Worker-1");
+  // ^(\d+) and ^[Rr] buckets and escaped slash
+  assert.equal(tr("3 Files With Changes"), "3 个已更改文件");
+  assert.equal(tr("resets in 5h"), "将在 5 小时后重置");
+  assert.equal(tr("Resets in 5h"), "将在 5 小时后重置");
+  assert.equal(tr("/slash-probe"), "斜杠探针");
+  // Mixed CJK inside tail capture must NOT be skipped
+  assert.equal(tr("Reading 中文笔记.md"), "正在读取 中文笔记.md");
+  // Pure CJK fast-exit & repeated miss caching stay consistent
+  assert.equal(tr("番茄钟网页"), null);
+  assert.equal(tr("工作耗时 22 秒"), null);
+  assert.equal(tr("/swarm"), null);
+  assert.equal(tr("/swarm"), null);
+  assert.equal(tr("antigravity汉化"), null);
+  assert.equal(tr("antigravity汉化"), null);
 });

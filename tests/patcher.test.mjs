@@ -184,5 +184,19 @@ function registerCustomSchemeHandlers() {
   assert.match(patched, /if \(_zhUiModeCached === 'original' \|\| typeof text !== 'string'\) return text;/);
   assert.match(patched, /_zhEnsureMacPackMenuOnAppMenu/);
   assert.match(patched, /_zhEnsureMacPackMenuOnAppMenu\(menu\)/);
+  assert.match(patched, /plugin:\\\/\\\//, "Sidecar 子框架注入应放行 plugin:// 协议");
+});
+
+test("patchCustomSchemeSource 的 Sidecar 子框架放行列表同时兼容 plugin:// 与本机回环地址，拦截外部网站", () => {
+  const patched = patchCustomSchemeSource(fixture);
+  const m = patched.match(/if \(!(\/\^[^\n]+\/i)\.test\(frameUrl\)\) return;/);
+  assert.ok(m, "应能定位到 frameUrl 协议门禁正则");
+  const allowRe = new RegExp(m[1].slice(1, m[1].lastIndexOf("/")), "i");
+  assert.equal(allowRe.test("plugin://swarm-auth/index.html"), true);
+  assert.equal(allowRe.test("plugin://swarm_board/"), true);
+  assert.equal(allowRe.test("http://127.0.0.1:42100/"), true);
+  assert.equal(allowRe.test("https://localhost:8443/"), true);
+  assert.equal(allowRe.test("https://example.com/"), false);
+  assert.equal(allowRe.test("file:///C:/test.html"), false);
 });
 

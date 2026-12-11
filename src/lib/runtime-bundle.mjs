@@ -182,12 +182,14 @@ export function getCachedBundlePath(target) {
 }
 
 export async function loadCompatibleUiBundle(target, { allowLiveFetch = true } = {}) {
+  const hasExpectedSize =
+    Number.isSafeInteger(target.uiBundleSize) && target.uiBundleSize > 0;
   const cachedPath = getCachedBundlePath(target);
   try {
     const cachedHash = await sha256File(cachedPath);
     if (cachedHash === target.uiBundleSha256) {
       const buffer = await readFile(cachedPath);
-      if (buffer.length === target.uiBundleSize) {
+      if (!hasExpectedSize || buffer.length === target.uiBundleSize) {
         return { buffer, source: "cache", path: cachedPath };
       }
     }
@@ -208,7 +210,7 @@ export async function loadCompatibleUiBundle(target, { allowLiveFetch = true } =
   const inspected = inspectUiBundle(buffer);
   if (
     inspected.sha256 !== target.uiBundleSha256 ||
-    inspected.size !== target.uiBundleSize
+    (hasExpectedSize && inspected.size !== target.uiBundleSize)
   ) {
     throw new Error(
       `运行时 UI 指纹不匹配：${inspected.sha256} (${inspected.size} bytes)。`,

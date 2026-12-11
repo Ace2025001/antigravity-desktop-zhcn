@@ -17677,7 +17677,25 @@
     "Honors standard VS Code shortcuts without collisions (e.g. Ctrl+L Focus Input, Ctrl+Shift+L New Conversation, Ctrl+Shift+A Picker, Ctrl+Shift+, Settings).": "沿用标准 VS Code 快捷键且避免冲突（例如 Ctrl+L 聚焦输入框、Ctrl+Shift+L 新建对话、Ctrl+Shift+A 打开选择器、Ctrl+Shift+, 打开设置）。",
     "Failed to archive conversation": "归档对话失败",
     "Waking in 1 hour.": "将在 1 小时后唤醒。",
-    "Waking in 3 hours.": "将在 3 小时后唤醒。"
+    "Waking in 3 hours.": "将在 3 小时后唤醒。",
+    "document_deliverables": "文档交付物",
+    "Produces and verifies spreadsheets (.xlsx), documents (.docx), slide decks (.pptx), and PDFs (.pdf). Use when creating, editing, or filling .xlsx, .docx, .pptx, or .pdf files. Don't use for plain Markdown, source code, JSON/CSV/YAML data files, or interactive HTML widgets.": "生成并校验电子表格 (.xlsx)、文档 (.docx)、演示文稿 (.pptx) 与 PDF (.pdf)。在创建、编辑或填写 .xlsx、.docx、.pptx 或 .pdf 文件时使用；请勿用于纯 Markdown、源代码、JSON/CSV/YAML 数据文件或交互式 HTML 微件。",
+    "Produces and verifies spreadsheets (.xlsx), docu...": "生成并校验电子表格 (.xlsx)、文档 (.docx)...",
+    "Build, package, and debug MCP Apps for Antigrav...": "为 Antigravity 构建、打包与调试 MCP 应用...",
+    "Migrates the user's MCP servers, skills, slash ...": "将其他编程智能体的 MCP 服务器、技能、斜杠命令迁移为新插件...",
+    "(Preview & Quota Heavy) Run a swarm: several ag...": "（预览版 · 较高配额消耗）启动蜂群：多个智能体并行协作...",
+    "ONLY for the native-swarm worker whose brief sa...": "仅限职责说明中指定了该角色的原生蜂群成员使用...",
+    "ONLY for the coordinator of an active /swarm se...": "仅限当前活跃的 /swarm 会话协调者使用...",
+    "Narrator view (AI-generated)": "旁白视图（AI 生成）",
+    "Show or hide each member's posts": "显示或隐藏各成员的帖子",
+    "@mention, width = count": "@提及（线宽代表次数）",
+    "One goal": "一个目标",
+    "The coordinator splits it into tasks.": "协调者会将其拆分为多个任务。",
+    "Search members": "搜索成员",
+    "Zoom out": "缩小",
+    "Zoom in": "放大",
+    "Frames": "帧序列",
+    "view.json is over 64 KB": "view.json 超过 64 KB"
   },
   "patterns": [
     {
@@ -38419,6 +38437,66 @@
       "source": "^Zipping (.+)…$",
       "flags": "u",
       "target": "正在压缩 $1…"
+    },
+    {
+      "source": "^@(.+) ran out of quota$",
+      "flags": "u",
+      "target": "@$1 配额已耗尽"
+    },
+    {
+      "source": "^@(.+) looks stuck$",
+      "flags": "u",
+      "target": "@$1 似乎已卡住"
+    },
+    {
+      "source": "^@(.+) hit an error$",
+      "flags": "u",
+      "target": "@$1 发生错误"
+    },
+    {
+      "source": "^(\\d+) earlier posts? could not be loaded\\.$",
+      "flags": "u",
+      "target": "有 $1 条较早帖子无法加载。"
+    },
+    {
+      "source": "^Exported (.+) \\((.+)\\)$",
+      "flags": "u",
+      "target": "已导出 $1（$2）"
+    },
+    {
+      "source": "^Download (.+)$",
+      "flags": "u",
+      "target": "下载 $1"
+    },
+    {
+      "source": "^Go to #(\\d+) \\((.+)\\)$",
+      "flags": "u",
+      "target": "跳转至 #$1 ($2)"
+    },
+    {
+      "source": "^Posted in #(.+); click to show only #(.+)$",
+      "flags": "u",
+      "target": "发布于 #$1；点击仅看 #$2"
+    },
+    {
+      "source": "^Everyone in #(.+)$",
+      "flags": "u",
+      "target": "#$1 中的所有成员"
+    },
+    {
+      "source": "^#(.+) is archived: this addresses nobody$",
+      "flags": "u",
+      "target": "#$1 已归档：此提及不会通知任何人"
+    },
+    {
+      "source": "^the narrator's view failed \\((.+)\\)$",
+      "flags": "u",
+      "target": "旁白视图加载失败（$1）"
+    },
+    {
+      "source": "^(\\d+) frames?(?:,| ·) (.+)$",
+      "flags": "u",
+      "target": "$1 帧 · $2"
     }
   ],
   "dynamic": {

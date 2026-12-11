@@ -882,7 +882,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                                         return;
                                     }
                                     if (_zhUiModeCached === 'original' || !frame.parent) return;
-                                    if (!/^https?:\\/\\/(?:127\\.0\\.0\\.1|localhost)(?::\\d+)?\\//i.test(frameUrl)) return;
+                                    if (!/^(?:https?:\\/\\/(?:127\\.0\\.0\\.1|localhost)(?::\\d+)?\\/|plugin:\\/\\/)/i.test(frameUrl)) return;
                                     Promise.resolve(loadOverlayBodyFromBundle()).then((overlay) => {
                                         if (!overlay || (typeof contents.isDestroyed === 'function' && contents.isDestroyed()) || (typeof frame.isDestroyed === 'function' && frame.isDestroyed())) return;
                                         const body = '(function(){try{if(globalThis.__AGY_ZHCN_SIDECAR_APPLIED__)return;if(!globalThis.sidecar&&!document.getElementById("swarm-title")&&!document.getElementById("empty-body"))return;globalThis.__AGY_ZHCN_SIDECAR_APPLIED__=true;globalThis.__AGY_ZHCN_DISABLE_AUTO_TRANSLATE__=true;\\n' + overlay + '\\n}catch(_scErr){}})();';

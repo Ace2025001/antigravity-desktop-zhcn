@@ -83,3 +83,13 @@ test("红线：标题默认只显示不写回", () => {
   const overlay = createRuntimeOverlay({ exact: {}, patterns: [] });
   assert.match(overlay, /titleWriteBack !== true/);
 });
+
+test("更新已汉化客户端时必须同时核对主进程 customScheme 补丁指纹", async () => {
+  const [cli, autoFollow] = await Promise.all([
+    readFile(new URL("../src/cli.mjs", import.meta.url), "utf8"),
+    readFile(new URL("../scripts/auto-follow-update.mjs", import.meta.url), "utf8"),
+  ]);
+  assert.match(cli, /asarNeedsUpdate/);
+  assert.match(cli, /sourceAsarPath:\s*existingState\.backupPath/);
+  assert.match(autoFollow, /if\s*\(\s*!mainPatchUpToDate\s*\|\|/);
+});

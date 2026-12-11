@@ -128,7 +128,7 @@ if (
       mainPatchUpToDate = false;
     }
   }
-  if (previousState.toolFingerprint !== toolFingerprint || currentBundleHash !== previousState.localizedBundleSha256) {
+  if (!mainPatchUpToDate || previousState.toolFingerprint !== toolFingerprint || currentBundleHash !== previousState.localizedBundleSha256) {
     if (process.env.AGY_SILENT_LAUNCH === "1" && mainPatchUpToDate) {
       const embedded = await readEmbeddedWindowsUi(inspection);
       if (embedded) {
@@ -251,6 +251,7 @@ await runTimedTask({
         originalCustomSchemeSha256: sha256Buffer(originalScheme),
         patchedCustomSchemeSha256: built.patchedCustomSchemeSha256,
         sourceBundleSha256: sha256Buffer(runtime.buffer),
+        sourceBundleSize: runtime.buffer.length,
         localizedBundleSha256: bundleResult.sha256,
         backupPath,
         installedBundlePath,

@@ -23,12 +23,10 @@ import {
   findLatestUiPort,
   inspectUiBundle,
   loadCompatibleUiBundle,
+  readEmbeddedWindowsUi,
   waitForCompatibleUiBundle,
 } from "./lib/runtime-bundle.mjs";
-import {
-  loadDomTranslations,
-  writeLocalizedBundle,
-} from "./lib/translator.mjs";
+import { loadDomTranslations, writeLocalizedBundle } from "./lib/translator.mjs";
 import { createLocalizedBundleWithProgress } from "./lib/localize-progress.mjs";
 import { removeAutoFollowDaemon } from "./lib/auto-follow-task.mjs";
 import { removePackHookMetadata, writePackHookMetadata } from "./lib/self-update.mjs";
@@ -36,7 +34,9 @@ import { ok as uiOk, step as uiStep } from "./lib/console-ui.mjs";
 import {
   atomicReplaceFile,
   buildPatchedAsar,
+  patchCustomSchemeSource,
 } from "./lib/patcher.mjs";
+import { readFileFromAsar } from "./lib/asar-reader.mjs";
 import {
   areSamePaths,
   getAntigravityUserDataRoot,
@@ -44,7 +44,7 @@ import {
   getStateRoot,
   projectRoot,
 } from "./lib/paths.mjs";
-import { sha256File } from "./lib/hash.mjs";
+import { sha256Buffer, sha256File } from "./lib/hash.mjs";
 import {
   isAntigravityRunning,
   launchAntigravity,
@@ -139,9 +139,12 @@ async function check() {
   const runtime = inspectUiBundle(buffer);
   console.log(`运行时 UI SHA256: ${runtime.sha256}`);
   console.log(`运行时 UI 大小: ${runtime.size} bytes`);
+  const hasExpectedSize =
+    Number.isSafeInteger(inspection.target.uiBundleSize) &&
+    inspection.target.uiBundleSize > 0;
   const compatible =
     runtime.sha256 === inspection.target.uiBundleSha256 &&
-    runtime.size === inspection.target.uiBundleSize;
+    (!hasExpectedSize || runtime.size === inspection.target.uiBundleSize);
   console.log(`完整兼容性: ${compatible ? "通过" : "失败"}`);
   return compatible ? 0 : 2;
 }
@@ -181,6 +184,7 @@ async function generateLocalizedPreview(
   return {
     ...localized,
     sourceBundleSha256: inspection.target.uiBundleSha256,
+    sourceBundleSize: resolved.buffer.length,
     sourceBundlePath: resolved.path,
   };
 }
@@ -233,7 +237,25 @@ async function prepareRuntimeUi(inspection) {
       allowLiveFetch: false,
     });
   } catch {
-    // 没有有效缓存时，下面启动或等待真实客户端提供 UI。
+    // 没有有效缓存时，优先从本地安装包内嵌资源读取（无需额外启动客户端）。
+  }
+
+  if (process.platform === "win32" && inspection.target?.uiBundleSha256) {
+    const embedded = await readEmbeddedWindowsUi(inspection, {
+      log: () => {},
+    }).catch(() => null);
+    if (embedded?.buffer) {
+      const inspected = inspectUiBundle(embedded.buffer);
+      const hasExpectedSize =
+        Number.isSafeInteger(inspection.target.uiBundleSize) &&
+        inspection.target.uiBundleSize > 0;
+      if (
+        inspected.sha256 === inspection.target.uiBundleSha256 &&
+        (!hasExpectedSize || inspected.size === inspection.target.uiBundleSize)
+      ) {
+        return { buffer: embedded.buffer, source: "embedded", path: null };
+      }
+    }
   }
 
   if (!(await isAntigravityRunning())) {
@@ -365,7 +387,10 @@ async function findInstalledTarget(state) {
       customSchemePath: "dist/customScheme.js",
       customSchemeSha256: state.originalCustomSchemeSha256,
       uiBundleSha256: state.sourceBundleSha256 ?? "",
-      uiBundleSize: 0,
+      uiBundleSize:
+        Number.isSafeInteger(state.sourceBundleSize) && state.sourceBundleSize > 0
+          ? state.sourceBundleSize
+          : 0,
       notes: "动态自适应目标（源自本地已验证安装状态）",
     };
   }
@@ -398,15 +423,46 @@ async function updateInstalledLocalization({
     { resolvedUi },
   );
 
-  if (localized.sha256 === installedBundleHash) {
-    console.log("当前汉化规则已经是最新版本，无需更新。");
+  const uiNeedsUpdate = localized.sha256 !== installedBundleHash;
+  let asarNeedsUpdate = false;
+  if (
+    existingState.backupPath &&
+    existingState.originalAsarSha256 &&
+    existingState.patchedCustomSchemeSha256
+  ) {
+    const backupHash = await sha256File(existingState.backupPath).catch(() => null);
+    if (backupHash === existingState.originalAsarSha256) {
+      try {
+        const origScheme = await readFileFromAsar(
+          existingState.backupPath,
+          target.customSchemePath,
+        );
+        const expectedPatchedSchemeSha = sha256Buffer(
+          Buffer.from(patchCustomSchemeSource(origScheme.toString("utf8")), "utf8"),
+        );
+        asarNeedsUpdate =
+          expectedPatchedSchemeSha !== existingState.patchedCustomSchemeSha256;
+      } catch {
+        asarNeedsUpdate = false;
+      }
+    }
+  }
+
+  if (!uiNeedsUpdate && !asarNeedsUpdate) {
+    console.log("当前汉化规则与主进程补丁均已是最新版本，无需更新。");
     return 0;
   }
 
   printStep(3, 5, "等待汉化更新确认");
-  console.log("只会更新中文界面文件，不会重复修改原版客户端或备份。");
+  if (asarNeedsUpdate && uiNeedsUpdate) {
+    console.log("检测到新的汉化规则和主进程补丁，将基于已验证的原版备份同步更新。");
+  } else if (asarNeedsUpdate) {
+    console.log("检测到新的主进程补丁，将基于已验证的原版备份更新 app.asar。");
+  } else {
+    console.log("只会更新中文界面文件，不会重复修改原版客户端或备份。");
+  }
   if (
-    !(await askForConfirmation("检测到新的汉化规则，确认更新吗？", {
+    !(await askForConfirmation("检测到汉化更新，确认更新吗？", {
       assumeYes,
     }))
   ) {
@@ -431,43 +487,102 @@ async function updateInstalledLocalization({
     throw new Error("等待期间中文 UI 文件发生变化，拒绝更新。");
   }
 
-  let replacement;
+  let buildDirectory = null;
+  let asarReplacement = null;
+  let bundleReplacement = null;
   try {
-    replacement = await atomicReplaceFile({
-      currentPath: existingState.installedBundlePath,
-      replacementPath: preparedBundlePath,
-      currentExpectedHash: installedBundleHash,
-      replacementExpectedHash: localized.sha256,
-    });
+    let nextAsarSha = existingState.patchedAsarSha256;
+    let nextCustomSchemeSha = existingState.patchedCustomSchemeSha256;
+
+    if (asarNeedsUpdate) {
+      const backupHash = await sha256File(existingState.backupPath);
+      if (backupHash !== existingState.originalAsarSha256) {
+        throw new Error("原版 ASAR 备份校验失败，拒绝更新主进程补丁。");
+      }
+      buildDirectory = await import("node:fs/promises").then(({ mkdtemp }) =>
+        mkdtemp(path.join(os.tmpdir(), "antigravity-zhcn-repatch-")),
+      );
+      const builtAsarPath = path.join(buildDirectory, "app.asar");
+      const built = await buildPatchedAsar({
+        sourceAsarPath: existingState.backupPath,
+        sourceUnpackedPath: `${inspection.appAsarPath}.unpacked`,
+        outputAsarPath: builtAsarPath,
+        customSchemePath: target.customSchemePath,
+        expectedCustomSchemeSha256: target.customSchemeSha256,
+      });
+      if (built.packageVersion !== inspection.packageVersion) {
+        throw new Error("重建后的客户端版本信息异常。");
+      }
+      asarReplacement = await atomicReplaceFile({
+        currentPath: inspection.appAsarPath,
+        replacementPath: builtAsarPath,
+        currentExpectedHash: inspection.appAsarSha256,
+        replacementExpectedHash: built.patchedAsarSha256,
+      });
+      nextAsarSha = built.patchedAsarSha256;
+      nextCustomSchemeSha = built.patchedCustomSchemeSha256;
+    }
+
+    if (uiNeedsUpdate) {
+      bundleReplacement = await atomicReplaceFile({
+        currentPath: existingState.installedBundlePath,
+        replacementPath: preparedBundlePath,
+        currentExpectedHash: installedBundleHash,
+        replacementExpectedHash: localized.sha256,
+      });
+    }
 
     printStep(5, 5, "复检更新结果并保存恢复状态");
-    const updatedHash = await sha256File(existingState.installedBundlePath);
-    if (updatedHash !== localized.sha256) {
+    const [updatedAsarHash, updatedBundleHash] = await Promise.all([
+      sha256File(inspection.appAsarPath),
+      sha256File(existingState.installedBundlePath),
+    ]);
+    if (
+      (asarNeedsUpdate && updatedAsarHash !== nextAsarSha) ||
+      (uiNeedsUpdate && updatedBundleHash !== localized.sha256)
+    ) {
       throw new Error("汉化更新后复检失败，正在自动回滚。");
     }
     await writeInstallState({
       ...existingState,
       updatedAt: new Date().toISOString(),
+      patchedAsarSha256: nextAsarSha,
+      patchedCustomSchemeSha256: nextCustomSchemeSha,
       sourceBundleSha256: localized.sourceBundleSha256,
+      sourceBundleSize: localized.sourceBundleSize,
       localizedBundleSha256: localized.sha256,
     });
-    await replacement.finalize().catch((error) => {
-      console.warn(`警告：旧中文文件临时副本未能清理：${error.message}`);
-    });
+    if (asarReplacement) {
+      await asarReplacement.finalize().catch((error) => {
+        console.warn(`警告：旧 ASAR 临时副本未能清理：${error.message}`);
+      });
+    }
+    if (bundleReplacement) {
+      await bundleReplacement.finalize().catch((error) => {
+        console.warn(`警告：旧中文文件临时副本未能清理：${error.message}`);
+      });
+    }
     await syncDialogRulesToUserData();
     await writePackHookMetadata().catch(() => {});
   } catch (error) {
-    if (replacement) {
-      try {
-        await replacement.rollback();
-      } catch (rollbackError) {
-        throw new AggregateError(
-          [error, rollbackError],
-          "汉化更新失败，并且自动回滚也失败。请不要启动 Antigravity。",
-        );
-      }
+    const rollbackErrors = [];
+    if (bundleReplacement) {
+      await bundleReplacement.rollback().catch((rbErr) => rollbackErrors.push(rbErr));
+    }
+    if (asarReplacement) {
+      await asarReplacement.rollback().catch((rbErr) => rollbackErrors.push(rbErr));
+    }
+    if (rollbackErrors.length > 0) {
+      throw new AggregateError(
+        [error, ...rollbackErrors],
+        "汉化更新失败，并且自动回滚也失败。请不要启动 Antigravity。",
+      );
     }
     throw error;
+  } finally {
+    if (buildDirectory) {
+      await rm(buildDirectory, { recursive: true, force: true }).catch(() => {});
+    }
   }
 
   console.log("汉化规则更新完成。现在可以重新打开 Antigravity。");
@@ -649,6 +764,7 @@ async function install({ assumeYes = false } = {}) {
       originalCustomSchemeSha256: inspection.target.customSchemeSha256,
       patchedCustomSchemeSha256: built.patchedCustomSchemeSha256,
       sourceBundleSha256: localized.sourceBundleSha256,
+      sourceBundleSize: localized.sourceBundleSize,
       localizedBundleSha256: localized.sha256,
       backupPath,
       installedBundlePath,
