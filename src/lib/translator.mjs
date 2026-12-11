@@ -3472,6 +3472,14 @@ export function createRuntimeOverlay(dictionary) {
           }
         }
       }
+      if ((rawVal || "").trim() === "No") {
+        const sibText = (parent.nextElementSibling?.textContent || parent.parentElement?.textContent || "").trim();
+        if (sibText.includes("改为告诉智能体应该怎么做") || sibText.includes("tell the agent what to do instead")) {
+          node.nodeValue = rawVal.replace("No", "否");
+          stats.translatedTextNodes += 1;
+          return;
+        }
+      }
     }
 
     if (__isProtectedNativeIdentifier(parent, false, rawVal)) return;

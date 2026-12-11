@@ -33860,6 +33860,31 @@
       "flags": "u"
     },
     {
+      "source": "^Allow upload \"(.+?)\" to \"?([^\"]+)\"?\\?$",
+      "target": "是否允许将文件“$1”上传到“$2”？",
+      "flags": "u"
+    },
+    {
+      "source": "^Allow upload (.+?) to (.+?)\\?$",
+      "target": "是否允许将 $1 上传到 $2？",
+      "flags": "u"
+    },
+    {
+      "source": "^Allow the (.+?) plugin to (.+?)\\?$",
+      "target": "允许 $1 插件$2吗？",
+      "flags": "u"
+    },
+    {
+      "source": "^Allow the (.+?) to (.+?)\\?$",
+      "target": "允许 $1 $2吗？",
+      "flags": "u"
+    },
+    {
+      "source": "^Allow this plugin to (.+?)\\?$",
+      "target": "允许此插件$1吗？",
+      "flags": "u"
+    },
+    {
       "source": "^Allow (.+) to (.+)\\?$",
       "target": "是否允许 $1 执行“$2”？",
       "flags": "u"
@@ -38570,21 +38595,6 @@
       "flags": "u"
     },
     {
-      "source": "^Allow the (.+?) plugin to (.+?)\\?$",
-      "target": "允许 $1 插件$2吗？",
-      "flags": "u"
-    },
-    {
-      "source": "^Allow the (.+?) to (.+?)\\?$",
-      "target": "允许 $1 $2吗？",
-      "flags": "u"
-    },
-    {
-      "source": "^Allow this plugin to (.+?)\\?$",
-      "target": "允许此插件$1吗？",
-      "flags": "u"
-    },
-    {
       "source": "^Couldn’t verify this app with (.+?)\\. Allow stays disabled — retry or deny\\.$",
       "target": "无法向 $1 验证此应用。“允许”按钮保持禁用——请重试或拒绝。",
       "flags": "u"
@@ -38622,6 +38632,31 @@
     {
       "source": "^(.+?) setting$",
       "target": "$1 设置",
+      "flags": "u"
+    },
+    {
+      "source": "^File:\\s*(.+?)\\s+To:\\s*(.+)$",
+      "target": "文件：$1　目标：$2",
+      "flags": "u"
+    },
+    {
+      "source": "^File:\\s*(.+)$",
+      "target": "文件：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^To:\\s*(.+)$",
+      "target": "目标：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Redirected from:\\s*(.+)$",
+      "target": "重定向来源：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Save to:\\s*(.+)$",
+      "target": "保存到：$1",
       "flags": "u"
     }
   ],

@@ -5664,7 +5664,16 @@ test("covers From-settings/workflow, Using browser Thinking, and I8c split-DOM p
   opt3.appendChild(s3wrap);
   const e3 = makeTxt(opt3, "' globally");
 
-  const nodes = [p1, s1txt, e1, p2, s2txt, e2, p3, s3txt, e3];
+  // Write-in decline label "No" next to "(tell the agent what to do instead)"
+  const writeInWrap = makeEl("DIV");
+  const noLbl = makeEl("SPAN");
+  const noTxt = makeTxt(noLbl, "No");
+  const hintLbl = makeEl("SPAN");
+  makeTxt(hintLbl, "（改为告诉智能体应该怎么做）");
+  writeInWrap.appendChild(noLbl);
+  writeInWrap.appendChild(hintLbl);
+
+  const nodes = [p1, s1txt, e1, p2, s2txt, e2, p3, s3txt, e3, noTxt];
   const createdElements = [];
   const docEl = makeEl("DIV");
   const sb = {
@@ -5721,6 +5730,9 @@ test("covers From-settings/workflow, Using browser Thinking, and I8c split-DOM p
   assert.equal(tr("Yes, allow in this conversation"), "是，在本次对话中允许");
   assert.equal(tr("Yes, always allow in this project"), "是，在此项目中始终允许");
   assert.equal(tr("Allow remote debugging for this browser instance"), "允许对此浏览器实例进行远程调试");
+  assert.equal(tr('Allow upload "qq-qr.jpg" to "https://github.com"?'), "是否允许将文件“qq-qr.jpg”上传到“https://github.com”？");
+  assert.equal(tr("File: qq-qr.jpg To: https://github.com/Ace2025001/Ace2025001/edit/main/README.md"), "文件：qq-qr.jpg　目标：https://github.com/Ace2025001/Ace2025001/edit/main/README.md");
+  assert.equal(noTxt.nodeValue, "否");
 
   assert.equal(p1.nodeValue, "是，在本次对话中允许 ");
   assert.equal(s1txt.nodeValue, "github.com", "权限目标域名必须保持原样");
