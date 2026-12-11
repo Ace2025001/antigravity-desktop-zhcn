@@ -46,6 +46,7 @@ AGY_LANGUAGE_PACK="$PWD/语言包" ./mac启动/配套程序/node ./语言包/核
 ## 1. 确认适用范围
 
 - 适用：Antigravity Desktop **独立桌面客户端**，Windows x64 或 Apple 芯片 Mac。
+- 通过客户端内置 Remote SSH 打开的工作窗口使用本地词库翻译按钮、菜单和提示。
 - 不适用：Antigravity IDE 扩展、Linux、未验证的 Intel Mac。
 - 不要仅凭名称或版本号判断兼容，以工具检查结果为准。
 

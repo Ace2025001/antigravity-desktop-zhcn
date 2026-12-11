@@ -842,6 +842,11 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                     const scPath = require('path');
                     const scBegin = '/* __AGY_ZHCN_SIDECAR_OVERLAY_BEGIN__ */';
                     const scEnd = '/* __AGY_ZHCN_SIDECAR_OVERLAY_END__ */';
+                    let remoteBackendOf, isRemoteSession;
+                    try {
+                        ({ remoteBackendOf } = require('./remote/windowBackends'));
+                        ({ isRemoteSession } = require('./remote/remoteWindowSecurity'));
+                    } catch (_sshModuleErr) {}
                     let overlayExtractCache = null;
                     const loadOverlayBodyFromBundle = async () => {
                         try {
@@ -871,6 +876,22 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                                     if (!frame || (typeof frame.isDestroyed === 'function' && frame.isDestroyed()) || typeof frame.executeJavaScript !== 'function') return;
                                     const frameUrl = typeof frame.url === 'string' ? frame.url : '';
                                     if (isMainFrame) {
+                                        if (remoteBackendOf?.(contents)?.kind === 'ssh') {
+                                            if (_zhUiModeCached !== 'zhcn' || !isRemoteSession?.(contents.session) || typeof contents.executeJavaScriptInIsolatedWorld !== 'function') return;
+                                            const sshPage = new URL(frameUrl);
+                                            if (sshPage.protocol !== 'https:' || sshPage.hostname !== '127.0.0.1' || !sshPage.port || sshPage.pathname !== '/') return;
+                                            Promise.resolve(loadOverlayBodyFromBundle()).then((overlay) => {
+                                                if (!overlay || _zhUiModeCached !== 'zhcn' || contents.isDestroyed() || frame.isDestroyed() || frame.detached || contents.isLoadingMainFrame()) return;
+                                                const current = contents.mainFrame;
+                                                if (current?.processId !== frame.processId || current?.routingId !== frame.routingId) return;
+                                                const currentPage = new URL(current.url);
+                                                if (currentPage.origin !== sshPage.origin || currentPage.pathname !== '/') return;
+                                                // Keep the SSH session's own request policy and execute only in its app document.
+                                                const code = '(function(){if(location.origin!==' + JSON.stringify(sshPage.origin) + '||location.pathname!=="/"||globalThis.__AGY_ZHCN_SSH_OVERLAY__)return;globalThis.__AGY_ZHCN_SSH_OVERLAY__=true;\\n' + overlay + '\\n})();';
+                                                return contents.executeJavaScriptInIsolatedWorld(1001, [{ code }], false);
+                                            }).catch(() => {});
+                                            return;
+                                        }
                                         if (_zhUiModeCached !== 'original') return;
                                         const pageUrl = frameUrl || (typeof contents.getURL === 'function' ? contents.getURL() : '') || '';
                                         if (!/^(?:vscode-file:|https?:\\/\\/(?:127\\.0\\.0\\.1|localhost)(?::\\d+)?\\/|file:)/i.test(pageUrl) || /^devtools:/i.test(pageUrl)) return;
