@@ -1720,7 +1720,7 @@ export function createRuntimeOverlay(dictionary) {
       linkCommunity.rel = "noreferrer";
       linkCommunity.textContent = "交流群";
       linkCommunity.style.cssText = "color:var(--link,#2563eb);text-decoration:none;font-size:12px;";
-      __bindPackTip(linkCommunity, "在浏览器打开作者主页，扫码加入 Antigravity 交流群或反馈问题");
+      __bindPackTip(linkCommunity, "打开作者主页，加入 Antigravity & AI 交流群");
       const linkSep = document.createElement("span");
       linkSep.textContent = "·";
       linkSep.style.cssText = "font-size:12px;opacity:.45;user-select:none;";

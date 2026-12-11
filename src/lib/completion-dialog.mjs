@@ -7,13 +7,13 @@ const execFileAsync = promisify(execFile);
 export const REPO_URL = "https://github.com/Ace2025001/antigravity-desktop-zhcn";
 export const COMMUNITY_URL = "https://github.com/Ace2025001";
 export const COMPLETION_DIALOG_TITLE = "Antigravity 中文汉化包";
-export const COMPLETION_DIALOG_LINK_TEXT = "遇到问题或想交流 AI 用法？点击加入交流群 →";
+export const COMPLETION_DIALOG_LINK_TEXT = "想一起聊 Antigravity 技巧与 AI 工作流？点击加入交流群 →";
 export const COMPLETION_DIALOG_MESSAGE = [
   "汉化已完成！Antigravity 中文版已准备就绪。",
   "",
   "本项目开源免费维护，并持续跟进新版本词库与功能适配。",
   "如果觉得好用，欢迎去 GitHub 点一颗免费 Star 支持一下，让更多中文用户看到这个项目！",
-  "遇到问题或想交流 AI 用法，也可在汉化中心点「交流群」。",
+  "想交流 Antigravity 技巧或 AI 用法，可在汉化中心点「交流群」。",
 ].join("\n");
 export const COMPLETION_DIALOG_BUTTONS = Object.freeze({
   star: "去 GitHub 点 Star 支持",
