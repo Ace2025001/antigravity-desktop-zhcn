@@ -17695,7 +17695,28 @@
     "Zoom out": "缩小",
     "Zoom in": "放大",
     "Frames": "帧序列",
-    "view.json is over 64 KB": "view.json 超过 64 KB"
+    "view.json is over 64 KB": "view.json 超过 64 KB",
+    "From settings": "来自设置",
+    "From workflow": "来自工作流",
+    "From Event": "来自事件",
+    "From Split": "来自拆分",
+    "Using browser · Thinking...": "正在使用浏览器 · 正在思考...",
+    "Using browser · Thinking…": "正在使用浏览器 · 正在思考…",
+    "Yes, allow in this conversation": "是，在本次对话中允许",
+    "Yes, always allow in this project": "是，在此项目中始终允许",
+    "Agent paused — interact directly with the browser tab, then click Resume when done.": "智能体已暂停——请直接在浏览器标签页中操作，完成后点击“继续”。",
+    "Allow remote debugging for this browser instance": "允许对此浏览器实例进行远程调试",
+    "Remote browser control grant required": "需要远程浏览器控制授权",
+    "Browser tools are not available in this session.": "浏览器工具在此会话中不可用。",
+    "Browser tab is locked while an agent step is active": "智能体步骤运行期间浏览器标签页已锁定",
+    "Browser control queue is full": "浏览器控制队列已满",
+    "Open Google Chrome on the SSH host.": "在 SSH 主机上打开 Google Chrome。",
+    "Browser tools run on the SSH host this window is connected to, and Chrome there isn't accepting remote debugging. Complete these steps on the SSH host, not on this computer:": "浏览器工具运行在当前窗口所连接的 SSH 主机上，但那里的 Chrome 未开放远程调试。请在 SSH 主机上完成以下步骤（而非本机）：",
+    "Wildcard (*) sites are not supported. Enter a specific site like example.com.": "不支持通配符 (*) 站点，请输入具体域名（如 example.com）。",
+    "Allow stays disabled — retry or deny.": "“允许”按钮保持禁用——请重试或拒绝。",
+    "Allow stays disabled — deny this request.": "“允许”按钮保持禁用——请拒绝此请求。",
+    "Couldn’t verify this app with the host. Allow stays disabled — retry or deny.": "无法向主机验证此应用。“允许”按钮保持禁用——请重试或拒绝。",
+    "Workflow permission": "工作流权限"
   },
   "patterns": [
     {
@@ -18336,6 +18357,26 @@
     {
       "source": "^Using browser \\u00b7 (.+) \\((\\d+)s\\)$",
       "target": "正在使用浏览器 · $1 ($2 秒)",
+      "flags": "u"
+    },
+    {
+      "source": "^Using browser \\u00b7 Thinking \\((\\d+)s\\)\\u2026$",
+      "target": "正在使用浏览器 · 正在思考 ($1 秒)…",
+      "flags": "u"
+    },
+    {
+      "source": "^Using browser \\u00b7 Thinking \\((\\d+)s\\)\\.\\.\\.$",
+      "target": "正在使用浏览器 · 正在思考 ($1 秒)...",
+      "flags": "u"
+    },
+    {
+      "source": "^Using browser \\u00b7 Thinking(?:\\u2026|\\.\\.\\.)$",
+      "target": "正在使用浏览器 · 正在思考…",
+      "flags": "u"
+    },
+    {
+      "source": "^Thinking \\((\\d+)s\\)\\.\\.\\.$",
+      "target": "正在思考 ($1 秒)...",
       "flags": "u"
     },
     {
@@ -38497,6 +38538,91 @@
       "source": "^(\\d+) frames?(?:,| ·) (.+)$",
       "flags": "u",
       "target": "$1 帧 · $2"
+    },
+    {
+      "source": "^From (.+?) plugin$",
+      "target": "来自 $1 插件",
+      "flags": "u"
+    },
+    {
+      "source": "^Yes, allow downloads from (.+?) for this run$",
+      "target": "是，本次运行允许从 $1 下载",
+      "flags": "u"
+    },
+    {
+      "source": "^Yes, allow downloads from (.+?) in this conversation$",
+      "target": "是，在本次对话中允许从 $1 下载",
+      "flags": "u"
+    },
+    {
+      "source": "^Yes, always allow downloads from (.+)$",
+      "target": "是，始终允许从 $1 下载",
+      "flags": "u"
+    },
+    {
+      "source": "^Yes, allow (.+?) in this conversation$",
+      "target": "是，在本次对话中允许 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Yes, always allow (.+)$",
+      "target": "是，始终允许 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Allow the (.+?) plugin to (.+?)\\?$",
+      "target": "允许 $1 插件$2吗？",
+      "flags": "u"
+    },
+    {
+      "source": "^Allow the (.+?) to (.+?)\\?$",
+      "target": "允许 $1 $2吗？",
+      "flags": "u"
+    },
+    {
+      "source": "^Allow this plugin to (.+?)\\?$",
+      "target": "允许此插件$1吗？",
+      "flags": "u"
+    },
+    {
+      "source": "^Couldn’t verify this app with (.+?)\\. Allow stays disabled — retry or deny\\.$",
+      "target": "无法向 $1 验证此应用。“允许”按钮保持禁用——请重试或拒绝。",
+      "flags": "u"
+    },
+    {
+      "source": "^Clearing cookies and site data for (.+?) may sign you out of this site\\.$",
+      "target": "清除 $1 的 Cookie 与站点数据可能会使你从该站点退出登录。",
+      "flags": "u"
+    },
+    {
+      "source": "^Site data cleared for (.+?)\\.$",
+      "target": "已清除 $1 的站点数据。",
+      "flags": "u"
+    },
+    {
+      "source": "^Could not clear site data for (.+?)\\.$",
+      "target": "无法清除 $1 的站点数据。",
+      "flags": "u"
+    },
+    {
+      "source": "^Open conversation (.+)$",
+      "target": "打开对话 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Open Google Chrome on (.+?)\\.$",
+      "target": "在 $1 上打开 Google Chrome。",
+      "flags": "u"
+    },
+    {
+      "source": "^Browser tools run on (.+?), the SSH host this window is connected to, and Chrome there isn't accepting remote debugging\\. Complete these steps on (.+?), not on this computer:$",
+      "target": "浏览器工具运行在当前窗口连接的 SSH 主机 $1 上，但该主机的 Chrome 未开放远程调试。请在 $2 上完成以下步骤（而非本机）：",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) setting$",
+      "target": "$1 设置",
+      "flags": "u"
     }
   ],
   "dynamic": {

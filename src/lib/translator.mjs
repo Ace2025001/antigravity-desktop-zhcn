@@ -1712,17 +1712,32 @@ export function createRuntimeOverlay(dictionary) {
       const btnApply = mkBtn("立即更新（校验）", true, "从 GitHub 下载最新汉化包并校验 SHA-256 后自动更新");
       const btnSkip = mkBtn("跳过此版本", false, "忽略当前新版本提醒，之后打开不再提示此版本，仍可随时手动检查");
       const btnReload = mkBtn("立即刷新生效", true, "重新加载当前窗口界面，使新版汉化文案立刻生效");
+      const linkGroup = document.createElement("span");
+      linkGroup.style.cssText = "display:inline-flex;align-items:center;gap:8px;margin-left:auto;";
+      const linkCommunity = document.createElement("a");
+      linkCommunity.href = "https://github.com/Ace2025001";
+      linkCommunity.target = "_blank";
+      linkCommunity.rel = "noreferrer";
+      linkCommunity.textContent = "交流群";
+      linkCommunity.style.cssText = "color:var(--link,#2563eb);text-decoration:none;font-size:12px;";
+      __bindPackTip(linkCommunity, "在浏览器打开作者主页，扫码加入 Antigravity 交流群或反馈问题");
+      const linkSep = document.createElement("span");
+      linkSep.textContent = "·";
+      linkSep.style.cssText = "font-size:12px;opacity:.45;user-select:none;";
       const linkRelease = document.createElement("a");
       linkRelease.target = "_blank";
       linkRelease.rel = "noreferrer";
       linkRelease.textContent = "GitHub 主页";
-      linkRelease.style.cssText = "color:var(--link,#2563eb);text-decoration:none;font-size:12px;margin-left:auto;";
+      linkRelease.style.cssText = "color:var(--link,#2563eb);text-decoration:none;font-size:12px;";
       __bindPackTip(linkRelease, "在浏览器打开项目 GitHub 主页，查看完整说明与安装包");
       actions.appendChild(btnCheck);
       actions.appendChild(btnApply);
       actions.appendChild(btnSkip);
       actions.appendChild(btnReload);
-      actions.appendChild(linkRelease);
+      linkGroup.appendChild(linkCommunity);
+      linkGroup.appendChild(linkSep);
+      linkGroup.appendChild(linkRelease);
+      actions.appendChild(linkGroup);
       updCard.appendChild(statusLine);
       updCard.appendChild(notesBox);
       updCard.appendChild(actions);
@@ -2598,6 +2613,11 @@ export function createRuntimeOverlay(dictionary) {
     if (el.closest("[data-testid='location-selector-trigger']") || (el.closest("[data-testid='location-local']") && !el.closest("span.block"))) {
       return Boolean(textSample) && !__LOCATION_PLACEHOLDERS.has(textSample);
     }
+    if (!isAttribute && el.tagName === "STRONG") {
+      if (el.closest("[data-testid^='inline-permission-scope-']")) return true;
+      const pTxt = el.parentElement && (el.parentElement.textContent || "").trim();
+      if (pTxt && /^(?:Yes,\\s*(?:allow|save rule|and always)|是，)/.test(pTxt)) return true;
+    }
     const convRow = el.closest("[data-testid^='conversation-row-'][data-cascade-id]");
     if (convRow && textSample && !el.closest(".agy-row-actions, .agy-row-status, [data-testid='conversation-row-status'], button")) {
       const cid = typeof convRow.getAttribute === "function" ? convRow.getAttribute("data-cascade-id") : "";
@@ -2649,6 +2669,11 @@ export function createRuntimeOverlay(dictionary) {
   }
   function __isConversationTitleElement(el, isAttribute = false) {
     if (!el || typeof el.closest !== "function") return false;
+    if (!isAttribute && el.tagName === "STRONG") {
+      if (el.closest("[data-testid^='inline-permission-scope-']")) return true;
+      const pTxt = el.parentElement && (el.parentElement.textContent || "").trim();
+      if (pTxt && /^(?:Yes,\\s*(?:allow|save rule|and always)|是，)/.test(pTxt)) return true;
+    }
     const convRow = el.closest("[data-testid^='conversation-row-'][data-cascade-id]");
     if (convRow && !el.closest(".agy-row-actions, .agy-row-status, [data-testid='conversation-row-status'], button")) {
       if (el.closest(".truncate") || (isAttribute && (el.tagName === "A" || el.tagName === "DIV" || el.tagName === "SPAN"))) {
@@ -3400,6 +3425,51 @@ export function createRuntimeOverlay(dictionary) {
           node.nodeValue = chipTranslated;
           stats.translatedTextNodes += 1;
           return;
+        }
+      }
+      if (parent.childNodes && parent.childNodes.length >= 2 && parent.childNodes.length <= 4) {
+        const kids = parent.childNodes;
+        let strongIdx = -1;
+        for (let ki = 0; ki < kids.length; ki++) {
+          const kc = kids[ki];
+          if (kc && kc.nodeType === 1 && kc.tagName === "STRONG") {
+            strongIdx = ki;
+            break;
+          }
+        }
+        if (strongIdx > 0) {
+          const pNode = kids[strongIdx - 1];
+          const sNode = strongIdx + 1 < kids.length && kids[strongIdx + 1]?.nodeType === 3 ? kids[strongIdx + 1] : null;
+          if (pNode && pNode.nodeType === 3 && (node === pNode || node === sNode)) {
+            const pTxt = String(pNode.nodeValue || "").replace(/\\s+/g, " ");
+            const sTxt = sNode ? String(sNode.nodeValue || "").replace(/\\s+/g, " ") : "";
+            const permSlotPairs = [
+              ["Yes, allow downloads from ", " for this run", "是，本次运行允许从 ", " 下载"],
+              ["Yes, allow downloads from ", " in this conversation", "是，在本次对话中允许从 ", " 下载"],
+              ["Yes, always allow downloads from ", "", "是，始终允许下载该来源：", ""],
+              ["Yes, allow ", " in this conversation", "是，在本次对话中允许 ", ""],
+              ["Yes, always allow ", "", "是，始终允许 ", ""],
+              ["Yes, save rule for '", "' in this conversation", "是，在本次对话中保存 ", " 的规则"],
+              ["Yes, save rule for '", "' in this project", "是，在此项目中保存 ", " 的规则"],
+              ["Yes, save rule for '", "' in this workspace", "是，在此工作区中保存 ", " 的规则"],
+              ["Yes, save rule for '", "' when not in a project", "是，在非项目环境下保存 ", " 的规则"],
+              ["Yes, save rule for '", "' globally", "是，全局保存 ", " 的规则"],
+              ["Yes, save rule for '", "'", "是，保存 ", " 的规则"],
+              ["Yes, and always allow '", "' in this conversation", "是，并在当前对话中始终允许 ", ""],
+              ["Yes, and always allow '", "' in this project", "是，并在此项目中始终允许 ", ""],
+              ["Yes, and always allow '", "' in this workspace", "是，并在此工作区中始终允许 ", ""],
+              ["Yes, and always allow '", "' when not in a project", "是，并在非项目环境下始终允许 ", ""],
+              ["Yes, and always allow '", "'", "是，并始终允许 ", ""],
+            ];
+            for (const [ePre, eSuf, zPre, zSuf] of permSlotPairs) {
+              if (pTxt === ePre && sTxt === eSuf) {
+                pNode.nodeValue = zPre;
+                if (sNode) sNode.nodeValue = zSuf;
+                stats.translatedTextNodes += sNode ? 2 : 1;
+                return;
+              }
+            }
+          }
         }
       }
     }

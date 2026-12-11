@@ -5541,9 +5541,11 @@ test("createRuntimeOverlay preserves pattern precedence order, handles CJK tail 
     document: {
       readyState: "complete",
       addEventListener() {},
+      removeEventListener() {},
       body: docEl,
       documentElement: docEl,
       head: docEl,
+      querySelector: () => null,
       querySelectorAll: () => [],
       getElementById: () => null,
       createTreeWalker: () => ({ nextNode: () => null }),
@@ -5591,4 +5593,150 @@ test("createRuntimeOverlay preserves pattern precedence order, handles CJK tail 
   assert.equal(tr("/swarm"), null);
   assert.equal(tr("antigravity汉化"), null);
   assert.equal(tr("antigravity汉化"), null);
+});
+
+test("covers From-settings/workflow, Using browser Thinking, and I8c split-DOM permission slots while keeping Pack Center links", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const dom = JSON.parse(
+    readFileSync(fileURLToPath(new URL("../config/dom-translations.json", import.meta.url)), "utf8"),
+  );
+  const overlay = createRuntimeOverlay(dom, {});
+
+  const makeEl = (tagName, testId = "") => {
+    const el = {
+      nodeType: 1,
+      tagName,
+      className: tagName === "STRONG" ? "font-semibold text-foreground" : "",
+      childNodes: [],
+      parentElement: null,
+      style: {},
+      dataset: {},
+      get textContent() {
+        return el.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join("");
+      },
+      set textContent(val) {
+        el.childNodes = val ? [{ nodeType: 3, nodeValue: String(val), parentElement: el }] : [];
+      },
+      appendChild(child) {
+        child.parentElement = el;
+        el.childNodes.push(child);
+        return child;
+      },
+      remove() {},
+      contains: () => false,
+      getBoundingClientRect: () => ({ left: 0, top: 0, right: 100, bottom: 24, width: 100, height: 24 }),
+      querySelectorAll: () => [],
+      hasAttribute: () => false,
+      getAttribute: (n) => (n === "data-testid" ? testId : null),
+      matches: () => false,
+      closest: (sel) => (testId && sel.includes("inline-permission-scope-") && testId.startsWith("inline-permission-scope-") ? el : null),
+    };
+    return el;
+  };
+  const makeTxt = (parent, val) => {
+    const tn = { nodeType: 3, nodeValue: val };
+    parent.appendChild(tn);
+    return tn;
+  };
+
+  // Option 1: [Text("Yes, allow "), <strong>github.com</strong>, Text(" in this conversation")]
+  const opt1 = makeEl("SPAN", "inline-permission-scope-CONVERSATION");
+  const p1 = makeTxt(opt1, "Yes, allow ");
+  const s1wrap = makeEl("STRONG");
+  const s1txt = makeTxt(s1wrap, "github.com");
+  opt1.appendChild(s1wrap);
+  const e1 = makeTxt(opt1, " in this conversation");
+
+  // Option 2: [Text("Yes, allow downloads from "), <strong>github.com</strong>, Text(" for this run")]
+  const opt2 = makeEl("SPAN", "inline-permission-scope-ONCE");
+  const p2 = makeTxt(opt2, "Yes, allow downloads from ");
+  const s2wrap = makeEl("STRONG");
+  const s2txt = makeTxt(s2wrap, "github.com");
+  opt2.appendChild(s2wrap);
+  const e2 = makeTxt(opt2, " for this run");
+
+  // Option 3: [Text("Yes, save rule for '"), <strong>github.com</strong>, Text("' globally")]
+  const opt3 = makeEl("SPAN", "inline-permission-scope-GLOBAL");
+  const p3 = makeTxt(opt3, "Yes, save rule for '");
+  const s3wrap = makeEl("STRONG");
+  const s3txt = makeTxt(s3wrap, "github.com");
+  opt3.appendChild(s3wrap);
+  const e3 = makeTxt(opt3, "' globally");
+
+  const nodes = [p1, s1txt, e1, p2, s2txt, e2, p3, s3txt, e3];
+  const createdElements = [];
+  const docEl = makeEl("DIV");
+  const sb = {
+    globalThis: null,
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    window: { addEventListener() {}, removeEventListener() {} },
+    document: {
+      readyState: "complete",
+      addEventListener() {},
+      removeEventListener() {},
+      body: docEl,
+      documentElement: docEl,
+      head: docEl,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      getElementById: () => null,
+      createTreeWalker: () => {
+        let i = 0;
+        return { nextNode: () => (i < nodes.length ? nodes[i++] : null) };
+      },
+      createElement: (tag) => {
+        const el = makeEl(tag.toUpperCase());
+        el.setAttribute = () => {};
+        el.addEventListener = () => {};
+        createdElements.push(el);
+        return el;
+      },
+    },
+    navigator: { userAgent: "" },
+    location: { href: "file:///" },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+    Map,
+    Set,
+    RegExp,
+    URL,
+    console,
+  };
+  sb.globalThis = sb;
+  sb.window.location = sb.location;
+  sb.window.document = sb.document;
+
+  vm.runInNewContext(overlay, sb);
+  const tr = sb.__AGY_ZHCN_TRANSLATE__;
+
+  assert.equal(tr("From settings"), "来自设置");
+  assert.equal(tr("From workflow"), "来自工作流");
+  assert.equal(tr("Using browser · Thinking..."), "正在使用浏览器 · 正在思考...");
+  assert.equal(tr("Using browser · Thinking (4s)…"), "正在使用浏览器 · 正在思考 (4 秒)…");
+  assert.equal(tr("Yes, allow in this conversation"), "是，在本次对话中允许");
+  assert.equal(tr("Yes, always allow in this project"), "是，在此项目中始终允许");
+  assert.equal(tr("Allow remote debugging for this browser instance"), "允许对此浏览器实例进行远程调试");
+
+  assert.equal(p1.nodeValue, "是，在本次对话中允许 ");
+  assert.equal(s1txt.nodeValue, "github.com", "权限目标域名必须保持原样");
+  assert.equal(e1.nodeValue, "");
+
+  assert.equal(p2.nodeValue, "是，本次运行允许从 ");
+  assert.equal(s2txt.nodeValue, "github.com");
+  assert.equal(e2.nodeValue, " 下载");
+
+  assert.equal(p3.nodeValue, "是，全局保存 ");
+  assert.equal(s3txt.nodeValue, "github.com");
+  assert.equal(e3.nodeValue, " 的规则");
+
+  // Open Pack Control Panel and verify "交流群" link sits alongside "GitHub 主页"
+  sb.__AGY_ZHCN_OPEN_PACK_PANEL__("update");
+  const commLink = createdElements.find((el) => el.tagName === "A" && el.textContent === "交流群");
+  assert.ok(commLink, "汉化中心必须存在交流群链接");
+  assert.equal(commLink.href, "https://github.com/Ace2025001");
 });

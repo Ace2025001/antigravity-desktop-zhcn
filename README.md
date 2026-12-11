@@ -16,6 +16,8 @@ Google Antigravity（反重力）Desktop 桌面客户端的开源简体中文汉
 >
 > 想让 AI 助手代劳：把这句话发给豆包、DeepSeek、Claude Code、Codex 等 AI 助手——“帮我把 https://github.com/Ace2025001/antigravity-desktop-zhcn 安装到电脑上，按仓库里的 docs/ai-install.md 操作”
 
+> 💬 **遇到问题请及时反馈，欢迎加入 [Antigravity 交流群](https://github.com/Ace2025001)**
+
 ## 主要特点
 
 - **解压即用**：内置运行环境，无需安装 Node.js等其他工具；自动找到客户端，找不到时弹窗选择。

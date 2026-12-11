@@ -23,6 +23,7 @@ export function buildModernWindowsDialogScript({
   badge = "Antigravity 中文汉化包",
   headline = "",
   message = "",
+  link = null,
   icon = "update",
   accentHex = "#2563EB",
   buttons = [{ id: "ok", text: "确定", style: "primary", isAccept: true }],
@@ -37,7 +38,10 @@ export function buildModernWindowsDialogScript({
   const baseBodyY = 50 + baseHeadlineHeight + 6;
   const lineCount = String(message ?? "").split(/\r?\n/).reduce((sum, seg) => sum + Math.max(1, Math.ceil(seg.length / 26)), 0);
   const baseBodyHeight = Math.max(54, Math.min(180, lineCount * 22 + 12));
-  const baseTotalHeight = baseBodyY + baseBodyHeight + 10 + 58;
+  const hasLink = Boolean(link && link.text && link.url);
+  const baseLinkY = baseBodyY + baseBodyHeight + 2;
+  const baseLinkHeight = hasLink ? 24 : 0;
+  const baseTotalHeight = baseBodyY + baseBodyHeight + baseLinkHeight + 10 + 58;
   const baseWidth = Math.max(460, safeButtons.length >= 3 ? 512 : 468);
 
   const buttonLines = [];
@@ -163,6 +167,20 @@ export function buildModernWindowsDialogScript({
     `$bodyLbl.Size = New-Object System.Drawing.Size((& $s ${baseWidth - 96}), (& $s ${baseBodyHeight}))`,
     "$bodyLbl.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 9.2)",
     "$bodyLbl.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#475569')",
+    ...(hasLink
+      ? [
+          "$linkLbl = New-Object System.Windows.Forms.LinkLabel",
+          `$linkLbl.Text = '${escapePsSingle(link.text)}'`,
+          `$linkLbl.Location = New-Object System.Drawing.Point((& $s 74), (& $s ${baseLinkY}))`,
+          `$linkLbl.Size = New-Object System.Drawing.Size((& $s ${baseWidth - 96}), (& $s 22))`,
+          "$linkLbl.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 9)",
+          `$linkLbl.LinkColor = [System.Drawing.ColorTranslator]::FromHtml('${accentHex}')`,
+          "$linkLbl.ActiveLinkColor = [System.Drawing.ColorTranslator]::FromHtml('#1D4ED8')",
+          `$linkLbl.VisitedLinkColor = [System.Drawing.ColorTranslator]::FromHtml('${accentHex}')`,
+          "$linkLbl.LinkBehavior = [System.Windows.Forms.LinkBehavior]::HoverUnderline",
+          `$linkLbl.Add_LinkClicked({ try { Start-Process '${escapePsSingle(link.url)}' | Out-Null } catch {}; $form.Tag = 'community'; $form.Close() })`,
+        ]
+      : []),
     "$footer = New-Object System.Windows.Forms.Panel",
     "$footer.Dock = [System.Windows.Forms.DockStyle]::Bottom",
     "$footer.Height = (& $s 58)",
@@ -179,7 +197,7 @@ export function buildModernWindowsDialogScript({
     "  $_.Graphics.DrawRectangle($pen, 0, 0, ($form.Width - 1), ($form.Height - 1))",
     "  $pen.Dispose()",
     "})",
-    "$form.Controls.AddRange(@($footer, $bodyLbl, $headlineLbl, $iconBox, $header, $accent))",
+    `$form.Controls.AddRange(@($footer, ${hasLink ? "$linkLbl, " : ""}$bodyLbl, $headlineLbl, $iconBox, $header, $accent))`,
     "$form.Add_Shown({",
     "  try {",
     "    $round = 2; [void][AgyZhcnWin32]::DwmSetWindowAttribute($form.Handle, 33, [ref]$round, 4)",

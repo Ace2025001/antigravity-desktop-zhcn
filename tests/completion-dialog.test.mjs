@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  COMMUNITY_URL,
   COMPLETION_DIALOG_BUTTONS,
+  COMPLETION_DIALOG_LINK_TEXT,
   COMPLETION_DIALOG_TITLE,
   REPO_URL,
   buildWindowsCompletionDialogScript,
@@ -21,14 +23,17 @@ test("完成点赞弹窗仅在交互式启动中文成功时显示，静默跟�
   assert.equal(shouldShowCompletionDialog({ action: "start", exitCode: 0, dryVerify: false, env: { CI: "true" }, platform: "win32" }), false);
 });
 
-test("Windows 完成弹窗脚本包含标题、拉赞文案、两个按钮及仓库直达跳转", () => {
+test("Windows 完成弹窗脚本包含标题、拉赞文案、两个按钮及仓库和交流群直达跳转", () => {
   const script = buildWindowsCompletionDialogScript();
   assert.ok(script.includes(COMPLETION_DIALOG_TITLE));
   assert.ok(script.includes("汉化已完成！"));
   assert.ok(script.includes(COMPLETION_DIALOG_BUTTONS.star));
   assert.ok(script.includes(COMPLETION_DIALOG_BUTTONS.close));
+  assert.ok(script.includes(COMPLETION_DIALOG_LINK_TEXT));
+  assert.ok(script.includes("System.Windows.Forms.LinkLabel"));
   assert.ok(script.includes("ShowWindow($form.Handle, 5)"));
   assert.ok(script.includes(`Start-Process '${REPO_URL}'`));
+  assert.ok(script.includes(`Start-Process '${COMMUNITY_URL}'`));
 });
 
 test("macOS 点击去 GitHub 点 Star 按钮时打开仓库地址，点击关闭仅结束", async () => {
@@ -64,6 +69,24 @@ test("macOS 点击去 GitHub 点 Star 按钮时打开仓库地址，点击关闭
   });
   assert.equal(closeResult, "close");
   assert.equal(closeCalls.length, 1);
+
+  const communityCalls = [];
+  const communityResult = await maybeShowCompletionDialog({
+    action: "start",
+    exitCode: 0,
+    dryVerify: false,
+    env: {},
+    platform: "darwin",
+    exec: async (cmd, args) => {
+      communityCalls.push({ cmd, args });
+      if (cmd === "/usr/bin/osascript") return { stdout: `${COMPLETION_DIALOG_BUTTONS.community}\n` };
+      return { stdout: "" };
+    },
+  });
+  assert.equal(communityResult, "community");
+  assert.equal(communityCalls.length, 2);
+  assert.equal(communityCalls[1].cmd, "/usr/bin/open");
+  assert.deepEqual(communityCalls[1].args, [COMMUNITY_URL]);
 });
 
 test("Windows 弹窗异常时安全降级为 null，不抛出中断主流程", async () => {
