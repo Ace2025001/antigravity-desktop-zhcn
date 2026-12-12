@@ -5815,4 +5815,41 @@ test("2.40.0 comprehensive dynamic variables, Found-N tool outputs, and JSX sour
   assert.ok(out.includes('"这将永久删除其中的 ",'));
   assert.ok(out.includes('"已存在名为 ",'));
   assert.ok(out.includes("」自动化任务托管，仅可通过删除该自动化来删除。"));
+
+  // 5. Select plan Google One billing tiers & account verification notices
+  assert.equal(
+    translateDictionaryValue("I have a Gemini Enterprise plan or a Google Cloud project", current),
+    "我已有 Gemini Enterprise 方案或 Google Cloud 项目"
+  );
+  assert.equal(
+    translateDictionaryValue("Higher usage limits, billed through Google One", current),
+    "更高用量限额，通过 Google One 计费"
+  );
+  assert.equal(
+    translateDictionaryValue("Limited usage, billed through Google One", current),
+    "额度有限，通过 Google One 计费"
+  );
+  assert.equal(
+    translateDictionaryValue("Limited usage at no cost", current),
+    "免费使用，额度有限"
+  );
+  assert.equal(translateDictionaryValue("Higher usage limits", current), "更高用量限额");
+  assert.equal(
+    translateDictionaryValue("We couldn't load your available plans. Please try again.", current),
+    "无法加载你的可用订阅方案，请重试。"
+  );
+  assert.equal(
+    translateDictionaryValue(
+      "Your current account is not eligible for Antigravity. Verify your account to continue. Alternatively, try signing in with another personal Google account.",
+      current
+    ),
+    "你当前的账号暂无使用 Antigravity 的资格。请验证你的账号以继续，或尝试改用其他个人 Google 账号登录。"
+  );
+  assert.equal(
+    translateDictionaryValue(
+      "Your account is not eligible for Gemini Code Assist. Verify your account to continue.",
+      current
+    ),
+    "你当前的账号暂无使用 Gemini Code Assist 的资格。请验证你的账号以继续。"
+  );
 });

@@ -17816,7 +17816,16 @@
     "1 MCP server failed to start": "1 个 MCP 服务器启动失败",
     "Running computer task…": "正在运行电脑操作任务…",
     "In review · waiting on reviewers": "审核中 · 等待评审人",
-    "Declined invite": "已拒绝邀请"
+    "Declined invite": "已拒绝邀请",
+    "I have a Gemini Enterprise plan or a Google Cloud project": "我已有 Gemini Enterprise 方案或 Google Cloud 项目",
+    "Limited usage at no cost": "免费使用，额度有限",
+    "Limited usage, billed through Google One": "额度有限，通过 Google One 计费",
+    "Higher usage limits, billed through Google One": "更高用量限额，通过 Google One 计费",
+    "Higher usage limits": "更高用量限额",
+    "We couldn't load your available plans. Please try again.": "无法加载你的可用订阅方案，请重试。",
+    "Your current account is not eligible for Antigravity. Verify your account to continue. Alternatively, try signing in with another personal Google account.": "你当前的账号暂无使用 Antigravity 的资格。请验证你的账号以继续，或尝试改用其他个人 Google 账号登录。",
+    "Verify your account to continue.": "请验证你的账号以继续。",
+    "Alternatively, try signing in with another personal Google account.": "或尝试改用其他个人 Google 账号登录。"
   },
   "patterns": [
     {
@@ -40257,6 +40266,16 @@
     {
       "source": "^(.+?) is managed by the (.+?) automation and can only be deleted by deleting that automation\\.$",
       "target": "该$1由「$2」自动化任务托管，仅可通过删除该自动化来删除。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your (?:current )?account is not eligible for ([^.\\n]+?)\\. Verify your account to continue\\. Alternatively, try signing in with another personal Google account\\.?$",
+      "target": "你当前的账号暂无使用 $1 的资格。请验证你的账号以继续，或尝试改用其他个人 Google 账号登录。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your (?:current )?account is not eligible for ([^.\\n]+?)\\. Verify your account to continue\\.?$",
+      "target": "你当前的账号暂无使用 $1 的资格。请验证你的账号以继续。",
       "flags": "u"
     }
   ],
