@@ -1370,6 +1370,80 @@ export function patchLoadingOverlaySource(source) {
   );
 }
 
+export function patchCustomWindowControlsSource(source) {
+  const normalized = source.replaceAll("\r\n", "\n");
+  if (normalized.includes("minimize: '最小化'")) {
+    return normalized;
+  }
+  return normalized
+    .replace("minimize: 'Minimize',", "minimize: '最小化',")
+    .replace("maximize: 'Maximize',", "maximize: '最大化',")
+    .replace("close: 'Close',", "close: '关闭',");
+}
+
+export function patchDisconnectedPageSource(source) {
+  const normalized = source.replaceAll("\r\n", "\n");
+  if (normalized.includes("连接已断开")) {
+    return normalized;
+  }
+  return normalized
+    .replace("reconnect: 'Reconnect',", "reconnect: '重新连接',")
+    .replace("stop: 'Stop Server',", "stop: '停止服务',")
+    .replace("close: 'Close',", "close: '关闭',")
+    .replace("? 'Restarting…'", "? '正在重启…'")
+    .replace("? 'Reconnecting…'", "? '正在重连…'")
+    .replace(": 'Disconnected';", ": '连接已断开';")
+    .replace("? `Restarting the Antigravity server on ${host}…`", "? `正在 ${host} 上重启 Antigravity 服务…`")
+    .replace("? `Reconnecting to ${host}…`", "? `正在重新连接到 ${host}…`")
+    .replace(": `Disconnected from ${host}`;", ": `与 ${host} 的连接已断开`;")
+    .replace("? 'This window opens it again once it has started.'", "? '服务端启动完成后，当前窗口将自动重新打开。'")
+    .replace("? `Its server on ${host} stopped, and its agents with it.`", "? `${host} 上的服务端已停止，相关智能体也随之停止。`")
+    .replace(": `Agents keep running on ${host}.`", ": `智能体仍在 ${host} 上运行。`")
+    .replace("? `Its agents on ${host} stopped with it.`", "? `${host} 上的智能体已随服务端一并停止。`")
+    .replace(": `Agents keep running on ${host} unless its server stopped.`;", ": `除非服务端已停止，否则智能体仍会在 ${host} 上继续运行。`;")
+    .replace('<html lang="en">', '<html lang="zh-CN">');
+}
+
+export function patchSshArgsSource(source) {
+  const normalized = source.replaceAll("\r\n", "\n");
+  if (normalized.includes("远程服务端版本过旧")) {
+    return normalized;
+  }
+  return normalized
+    .replace(
+      "`The Antigravity server failed to start on the SSH host. See its log in ~/${types_1.REMOTE_INSTALL_ROOT}/data on that host.`",
+      "`Antigravity 服务端未能在 SSH 主机上启动。请查看该主机 ~/${types_1.REMOTE_INSTALL_ROOT}/data 中的日志。`",
+    )
+    .replace(
+      "'The remote server is out of date. Reconnect to restart and update it.'",
+      "'远程服务端版本过旧，请重新连接以重启并更新。'",
+    )
+    .replace(
+      "'The Antigravity server on the SSH host stopped. Reconnect to start it again.'",
+      "'SSH 主机上的 Antigravity 服务端已停止，请重新连接以重新启动。'",
+    )
+    .replace(
+      "'The SSH connection closed. Check your network connection, then reconnect.'",
+      "'SSH 连接已关闭，请检查网络连接后重新连接。'",
+    )
+    .replace("'The connection was cancelled.'", "'连接已取消。'")
+    .replace(
+      '"Couldn\'t connect to the SSH host. Try ssh to it in a terminal, and see the Antigravity log for details."',
+      '"无法连接到 SSH 主机。请在终端尝试执行 ssh 连接，并查看 Antigravity 日志了解详情。"',
+    );
+}
+
+export function patchRemoteManagerSource(source) {
+  const normalized = source.replaceAll("\r\n", "\n");
+  if (normalized.includes("仍在运行旧版本 Antigravity 服务端")) {
+    return normalized;
+  }
+  return normalized.replace(
+    "`${entry.label} is still running an older Antigravity server (${(0, types_1.sanitizeRemoteText)(running.version, 64)}) instead of ${sshSession.expectedVersion}.`",
+    "`${entry.label} 仍在运行旧版本 Antigravity 服务端（${(0, types_1.sanitizeRemoteText)(running.version, 64)}），未更新至 ${sshSession.expectedVersion}。`",
+  );
+}
+
 function createArchiveStreams({
   sourceAsarPath,
   sourceUnpackedPath,
@@ -1518,6 +1592,52 @@ async function rewriteHeaderWithOriginalExecutableFlags({
   await rename(rewrittenPath, outputAsarPath);
 }
 
+export const AUXILIARY_ASAR_PATCHES = [
+  ["dist/loadingOverlay.js", patchLoadingOverlaySource],
+  ["dist/customWindowControls.js", patchCustomWindowControlsSource],
+  ["dist/remote/disconnectedPage.js", patchDisconnectedPageSource],
+  ["dist/remote/sshArgs.js", patchSshArgsSource],
+  ["dist/remote/remoteManager.js", patchRemoteManagerSource],
+];
+
+function tryGetPackedAsarEntry(header, archivePath) {
+  try {
+    const entry = getAsarEntry(header, archivePath);
+    return entry && !entry.unpacked ? entry : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function areAuxiliaryAsarPatchesCurrent({
+  backupAsarPath,
+  currentAsarPath,
+}) {
+  try {
+    const [backupHeaderRes, currentHeaderRes] = await Promise.all([
+      readAsarHeader(backupAsarPath),
+      readAsarHeader(currentAsarPath),
+    ]);
+    for (const [archivePath, patchFn] of AUXILIARY_ASAR_PATCHES) {
+      const backupEntry = tryGetPackedAsarEntry(backupHeaderRes.header, archivePath);
+      if (!backupEntry) continue;
+      const currentEntry = tryGetPackedAsarEntry(currentHeaderRes.header, archivePath);
+      if (!currentEntry) return false;
+      const [rawBackup, rawCurrent] = await Promise.all([
+        readFileFromAsar(backupAsarPath, archivePath),
+        readFileFromAsar(currentAsarPath, archivePath),
+      ]);
+      const expectedBuf = Buffer.from(patchFn(rawBackup.toString("utf8")), "utf8");
+      if (sha256Buffer(expectedBuf) !== sha256Buffer(rawCurrent)) {
+        return false;
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function buildPatchedAsar({
   sourceAsarPath,
   sourceUnpackedPath = `${sourceAsarPath}.unpacked`,
@@ -1549,19 +1669,12 @@ export async function buildPatchedAsar({
   const replacements = new Map();
   replacements.set(customSchemePath, patchedBuffer);
 
-  // If loadingOverlay.js exists, localize its initial loading text
-  const loadingOverlayPath = "dist/loadingOverlay.js";
-  const loadingEntry = getAsarEntry(header, loadingOverlayPath);
-  if (loadingEntry && !loadingEntry.unpacked) {
-    const rawLoadingBuffer = await readFileFromAsar(
-      sourceAsarPath,
-      loadingOverlayPath,
-    );
-    const patchedLoadingBuffer = Buffer.from(
-      patchLoadingOverlaySource(rawLoadingBuffer.toString("utf8")),
-      "utf8",
-    );
-    replacements.set(loadingOverlayPath, patchedLoadingBuffer);
+  // Localize main-process static overlay/control/SSH status modules when present inside ASAR.
+  for (const [archivePath, patchFn] of AUXILIARY_ASAR_PATCHES) {
+    if (tryGetPackedAsarEntry(header, archivePath)) {
+      const rawBuffer = await readFileFromAsar(sourceAsarPath, archivePath);
+      replacements.set(archivePath, Buffer.from(patchFn(rawBuffer.toString("utf8")), "utf8"));
+    }
   }
 
   const streams = createArchiveStreams({

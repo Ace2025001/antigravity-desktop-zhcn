@@ -16,7 +16,7 @@ import { promisify } from "node:util";
 import { inspectInstallation } from "../src/lib/installation.mjs";
 import { readFileFromAsar } from "../src/lib/asar-reader.mjs";
 import { sha256Buffer, sha256File } from "../src/lib/hash.mjs";
-import { atomicReplaceFile, buildPatchedAsar, patchCustomSchemeSource } from "../src/lib/patcher.mjs";
+import { areAuxiliaryAsarPatchesCurrent, atomicReplaceFile, buildPatchedAsar, patchCustomSchemeSource } from "../src/lib/patcher.mjs";
 import { getAntigravityUserDataRoot, getStateRoot } from "../src/lib/paths.mjs";
 import { findLatestUiEndpoint, fetchUiBundle, readEmbeddedWindowsUi } from "../src/lib/runtime-bundle.mjs";
 import { loadDomTranslations, writeLocalizedBundle } from "../src/lib/translator.mjs";
@@ -127,7 +127,12 @@ if (
     try {
       const origScheme = await readFileFromAsar(previousState.backupPath, CUSTOM_SCHEME_PATH);
       const expectedPatchedHash = sha256Buffer(Buffer.from(patchCustomSchemeSource(origScheme.toString("utf8")), "utf8"));
-      mainPatchUpToDate = expectedPatchedHash === previousState.patchedCustomSchemeSha256;
+      mainPatchUpToDate =
+        expectedPatchedHash === previousState.patchedCustomSchemeSha256 &&
+        await areAuxiliaryAsarPatchesCurrent({
+          backupAsarPath: previousState.backupPath,
+          currentAsarPath: inspection.appAsarPath,
+        });
     } catch {
       mainPatchUpToDate = false;
     }

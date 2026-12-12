@@ -40277,6 +40277,21 @@
       "source": "^Your (?:current )?account is not eligible for ([^.\\n]+?)\\. Verify your account to continue\\.?$",
       "target": "你当前的账号暂无使用 $1 的资格。请验证你的账号以继续。",
       "flags": "u"
+    },
+    {
+      "source": "^Hold (.+?) to upload$",
+      "target": "按住 $1 即可上传",
+      "flags": "u"
+    },
+    {
+      "source": "^Invited by (.+)$",
+      "target": "邀请人：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) results?$",
+      "target": "$1 条结果",
+      "flags": "u"
     }
   ],
   "dynamic": {

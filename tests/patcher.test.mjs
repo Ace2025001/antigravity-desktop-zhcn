@@ -4,9 +4,15 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
+  areAuxiliaryAsarPatchesCurrent,
   atomicReplaceFile,
+  buildPatchedAsar,
   patchCustomSchemeSource,
+  patchCustomWindowControlsSource,
+  patchDisconnectedPageSource,
   patchLoadingOverlaySource,
+  patchRemoteManagerSource,
+  patchSshArgsSource,
 } from "../src/lib/patcher.mjs";
 import { sha256Buffer } from "../src/lib/hash.mjs";
 
@@ -211,5 +217,64 @@ test("patchCustomSchemeSource 包含全员一次性交流群/点赞引导弹窗�
   assert.match(patched, /communityPromptShownAt/);
   assert.match(patched, /kind:\s*'completion-star'/);
   assert.match(patched, /\{ windowsHide: true, encoding: 'utf8', timeout: 0 \}/);
+});
+
+test("2.40.0 主进程窗口控件、SSH 断连页及 SERVER_TOO_OLD 报错模块补丁生效且幂等", () => {
+  const wcSrc = `const WINDOW_CONTROL_LABELS = {\n    minimize: 'Minimize',\n    maximize: 'Maximize',\n    close: 'Close',\n};`;
+  const wcPatched = patchCustomWindowControlsSource(wcSrc);
+  assert.match(wcPatched, /minimize: '最小化'/);
+  assert.match(wcPatched, /maximize: '最大化'/);
+  assert.match(wcPatched, /close: '关闭'/);
+  assert.equal(patchCustomWindowControlsSource(wcPatched), wcPatched);
+
+  const discSrc = `const BODY_BUTTON_LABELS = {\n    reconnect: 'Reconnect',\n    stop: 'Stop Server',\n    close: 'Close',\n};\nconst title = restarting ? 'Restarting…' : connecting ? 'Reconnecting…' : 'Disconnected';\nconst heading = restarting ? \`Restarting the Antigravity server on \${host}…\` : connecting ? \`Reconnecting to \${host}…\` : \`Disconnected from \${host}\`;\nconst body = restarting ? 'This window opens it again once it has started.' : connecting ? page.serverStopped ? \`Its server on \${host} stopped, and its agents with it.\` : \`Agents keep running on \${host}.\` : page.serverStopped ? \`Its agents on \${host} stopped with it.\` : \`Agents keep running on \${host} unless its server stopped.\`;\nconst html = \`<html lang="en">\`;`;
+  const discPatched = patchDisconnectedPageSource(discSrc);
+  assert.match(discPatched, /reconnect: '重新连接'/);
+  assert.match(discPatched, /stop: '停止服务'/);
+  assert.match(discPatched, /<html lang="zh-CN">/);
+  assert.match(discPatched, /正在 \$\{host\} 上重启 Antigravity 服务…/);
+  assert.equal(patchDisconnectedPageSource(discPatched), discPatched);
+
+  const sshArgsSrc = `case 'SERVER_TOO_OLD': return 'The remote server is out of date. Reconnect to restart and update it.'; case 'CANCELLED': return 'The connection was cancelled.';`;
+  const sshPatched = patchSshArgsSource(sshArgsSrc);
+  assert.match(sshPatched, /远程服务端版本过旧/);
+  assert.match(sshPatched, /连接已取消/);
+  assert.equal(patchSshArgsSource(sshPatched), sshPatched);
+
+  const rmSrc = `throw new types_1.RemoteError('SERVER_TOO_OLD', \`\${entry.label} is still running an older Antigravity server (\${(0, types_1.sanitizeRemoteText)(running.version, 64)}) instead of \${sshSession.expectedVersion}.\`);`;
+  const rmPatched = patchRemoteManagerSource(rmSrc);
+  assert.match(rmPatched, /仍在运行旧版本 Antigravity 服务端/);
+  assert.equal(patchRemoteManagerSource(rmPatched), rmPatched);
+});
+
+test("areAuxiliaryAsarPatchesCurrent 能识别未更新的新增主进程辅助模块，重打包后校验通过", async () => {
+  const { createPackage } = await import("@electron/asar");
+  const { mkdir } = await import("node:fs/promises");
+  const dir = await mkdtemp(path.join(os.tmpdir(), "agy-aux-patch-test-"));
+  try {
+    const srcTree = path.join(dir, "src");
+    await mkdir(path.join(srcTree, "dist", "remote"), { recursive: true });
+    await writeFile(path.join(srcTree, "package.json"), JSON.stringify({ name: "Antigravity", version: "2.40.0" }), "utf8");
+    await writeFile(path.join(srcTree, "dist", "customScheme.js"), fixture, "utf8");
+    await writeFile(path.join(srcTree, "dist", "customWindowControls.js"), "const WINDOW_CONTROL_LABELS = {\n    minimize: 'Minimize',\n    maximize: 'Maximize',\n    close: 'Close',\n};", "utf8");
+    await writeFile(path.join(srcTree, "dist", "remote", "disconnectedPage.js"), "const BODY_BUTTON_LABELS = {\n    reconnect: 'Reconnect',\n    stop: 'Stop Server',\n    close: 'Close',\n};", "utf8");
+
+    const backupAsar = path.join(dir, "backup.asar");
+    const patchedAsar = path.join(dir, "patched.asar");
+    await createPackage(srcTree, backupAsar);
+
+    assert.equal(await areAuxiliaryAsarPatchesCurrent({ backupAsarPath: backupAsar, currentAsarPath: backupAsar }), false);
+
+    await buildPatchedAsar({
+      sourceAsarPath: backupAsar,
+      outputAsarPath: patchedAsar,
+      customSchemePath: "dist/customScheme.js",
+      expectedCustomSchemeSha256: sha256Buffer(Buffer.from(fixture, "utf8")),
+    });
+
+    assert.equal(await areAuxiliaryAsarPatchesCurrent({ backupAsarPath: backupAsar, currentAsarPath: patchedAsar }), true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 

@@ -1,12 +1,13 @@
 # Antigravity 2.0 汉化包（反重力中文）｜Windows / Mac 简体中文语言包
 
 [![最新版本](https://img.shields.io/github/v/release/Ace2025001/antigravity-desktop-zhcn?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC)](https://github.com/Ace2025001/antigravity-desktop-zhcn/releases/latest)
+[![Stars](https://img.shields.io/github/stars/Ace2025001/antigravity-desktop-zhcn?style=flat&color=gold&label=Stars)](https://github.com/Ace2025001/antigravity-desktop-zhcn/stargazers)
 [![下载量](https://img.shields.io/github/downloads/Ace2025001/antigravity-desktop-zhcn/total?label=%E4%B8%8B%E8%BD%BD%E9%87%8F)](https://github.com/Ace2025001/antigravity-desktop-zhcn/releases)
 [![平台](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows%20x64%20%7C%20macOS%20Apple%20%E8%8A%AF%E7%89%87-blue)](#支持范围)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![已适配客户端](https://img.shields.io/badge/%E5%B7%B2%E9%80%82%E9%85%8D%E5%AE%A2%E6%88%B7%E7%AB%AF-2.40.0-brightgreen)](#支持范围)
 
-Google Antigravity（反重力）Desktop 桌面客户端的开源简体中文汉化包（Antigravity 中文语言包，也常被叫作汉化插件）。Windows 和 Apple 芯片 Mac 通用，解压即用，在客户端里点更新后自动跟着重新汉化，随时可以一键卸载汉化、回到官方原版。
+**现已完整适配 Google Antigravity v2.40.0（反重力桌面版）**：内置 **`17,800+` 条精确词条 + `4,400+` 条动态规则**（覆盖菜单、设置、工作流、智能体与 100+ 官方插件市场），**解压自带运行环境（无需安装 Node.js）**。仅做轻量拦截注入、不替换官方核心 `app.asar`，在客户端内直接集成 **「汉化中心」**，支持**不卸载 1 秒切换中英文**、**设置页中文关键词搜索**、**更新后自动重汉化**以及**一键完全还原官方原版**。
 
 [安装教程](https://ace2025001.github.io/antigravity-desktop-zhcn/) · [常见问题](https://ace2025001.github.io/antigravity-desktop-zhcn/faq/) · [更新日志](https://ace2025001.github.io/antigravity-desktop-zhcn/changelog/) · [AI 助手安装指南](docs/ai-install.md) · [English](README.en.md)
 

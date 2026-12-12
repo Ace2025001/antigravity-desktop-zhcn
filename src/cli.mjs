@@ -32,6 +32,7 @@ import { removeAutoFollowDaemon } from "./lib/auto-follow-task.mjs";
 import { removePackHookMetadata, writePackHookMetadata } from "./lib/self-update.mjs";
 import { ok as uiOk, step as uiStep } from "./lib/console-ui.mjs";
 import {
+  areAuxiliaryAsarPatchesCurrent,
   atomicReplaceFile,
   buildPatchedAsar,
   patchCustomSchemeSource,
@@ -441,7 +442,11 @@ async function updateInstalledLocalization({
           Buffer.from(patchCustomSchemeSource(origScheme.toString("utf8")), "utf8"),
         );
         asarNeedsUpdate =
-          expectedPatchedSchemeSha !== existingState.patchedCustomSchemeSha256;
+          expectedPatchedSchemeSha !== existingState.patchedCustomSchemeSha256 ||
+          !(await areAuxiliaryAsarPatchesCurrent({
+            backupAsarPath: existingState.backupPath,
+            currentAsarPath: initialInspection.appAsarPath,
+          }));
       } catch {
         asarNeedsUpdate = false;
       }
@@ -449,7 +454,7 @@ async function updateInstalledLocalization({
   }
 
   if (!uiNeedsUpdate && !asarNeedsUpdate) {
-    console.log("当前汉化规则与主进程补丁均已是最新版本，无需更新。");
+    console.log("当前汉化规则与主进程补丁均已是最新版本，无需更新。现在可以关闭此窗口，打开 Antigravity 体验中文版。");
     return 0;
   }
 
@@ -585,7 +590,7 @@ async function updateInstalledLocalization({
     }
   }
 
-  console.log("汉化规则更新完成。现在可以重新打开 Antigravity。");
+  console.log("汉化规则更新完成！现在可以关闭此窗口，打开 Antigravity 体验中文版。");
   return 0;
 }
 
@@ -807,7 +812,7 @@ async function install({ assumeYes = false } = {}) {
     await rm(buildDirectory, { recursive: true, force: true });
   }
 
-  console.log("汉化安装完成。现在可以重新打开 Antigravity。");
+  console.log("汉化安装完成！现在可以关闭此窗口，打开 Antigravity 体验中文版。");
   return 0;
 }
 

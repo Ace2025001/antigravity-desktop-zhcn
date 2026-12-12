@@ -2568,8 +2568,52 @@ export function createRuntimeOverlay(dictionary) {
     "[data-testid='ssh-connect-host-option']",
     "[data-testid='ssh-host-project-item']",
     "[data-testid='sidebar-wsl-label']",
-    "[data-testid='side-question-origin']"
+    "[data-testid='side-question-origin']",
+    "[data-testid='mobile-deployment-name']",
+    "[data-testid='model-selector-row-label-text']"
   ].join(",");
+
+  const __V240_PROTECTED_INLINE_ALLOW_UI = [
+    "[data-queued-action]",
+    "button",
+    "[role='button']",
+    "[data-testid='queued-decorators']"
+  ].join(",");
+
+  function __isV240ProtectedUserContent(el, isAttribute = false, rawValue = "") {
+    if (!el || typeof el.closest !== "function") return false;
+    const textSample = (typeof rawValue === "string" && rawValue.trim() ? rawValue : (el.textContent || "")).trim();
+    if (el.closest("[data-testid='queued-message-drag-overlay'], [data-queued-msg-id]")) {
+      if (!el.closest(__V240_PROTECTED_INLINE_ALLOW_UI)) {
+        if (!/^(?:Empty message|\\d+\\s+comments?)$/i.test(textSample)) return true;
+      }
+    }
+    if (el.closest("[data-testid='rewind-request-step']")) {
+      if (!el.closest("button, [role='button']") && !/^Rewind to before$/i.test(textSample)) {
+        return true;
+      }
+    }
+    if (el.closest("[data-testid='model-selector-custom-item']")) {
+      if (!el.closest("button, [role='button']")) return true;
+    }
+    const inviteRow = el.closest("[data-testid^='project-invite-row-']");
+    if (inviteRow && !el.closest("button, [role='button']")) {
+      if (el.closest(".font-medium.text-foreground")) return true;
+    }
+    const agentShow = el.closest("[data-testid='sidebar-agents-show-item'], [data-testid='coordinators-show-item']");
+    if (agentShow && !el.closest("button, [role='button']")) {
+      if (isAttribute || el.closest(".font-mono") || (!/^(?:Non-admin|Coordinator|非管理员|协调器)$/i.test(textSample) && el.closest(".truncate"))) {
+        return true;
+      }
+    }
+    const sidebarAgentRow = el.closest("[data-testid^='sidebar-agent-row-']");
+    if (sidebarAgentRow && !el.closest("button, [role='button']")) {
+      if (el.closest(".font-mono") || (el.closest(".truncate") && !/\\(Disabled\\)$/i.test(textSample))) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   function __hasPrevSiblingTestId(el, id) {
     for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
@@ -2588,6 +2632,7 @@ export function createRuntimeOverlay(dictionary) {
       return false;
     }
     if (el.closest(__PROTECTED_NATIVE_SELECTOR)) return true;
+    if (__isV240ProtectedUserContent(el, isAttribute, rawValue)) return true;
     if (__hasPrevSiblingTestId(el, "file-tree-node-icon")) return true;
 
     const card = el.closest("[data-testid='customization-card']");
@@ -3237,9 +3282,11 @@ export function createRuntimeOverlay(dictionary) {
     });
   };
 
+  const __mergedSlotElements = typeof WeakSet === "function" ? new WeakSet() : null;
+
   function translateTextNode(node) {
     const parent = node.parentElement;
-    if (!parent || isBlocked(parent)) return;
+    if (!parent || (__mergedSlotElements && __mergedSlotElements.has(parent)) || isBlocked(parent)) return;
     if (sshOverlay && (__isInsideUserContent(parent, false) || __isConversationTitleElement(parent))) return;
     const rawVal = node.nodeValue;
 
@@ -3484,6 +3531,62 @@ export function createRuntimeOverlay(dictionary) {
                 if (sNode) sNode.nodeValue = zSuf;
                 stats.translatedTextNodes += sNode ? 2 : 1;
                 return;
+              }
+            }
+          }
+        }
+        // 通用 2~4 节点行内拆段合句（保留中间 <strong>/<code>/<kbd>/<a> 元素本身，不增删 DOM 子节点以免破坏 React 协调）
+        const inlineTags = new Set(["STRONG", "CODE", "KBD", "EM", "B", "A", "SPAN"]);
+        let inlineIdx = -1;
+        let inlineCount = 0;
+        for (let ki = 0; ki < kids.length; ki++) {
+          const kc = kids[ki];
+          if (kc && kc.nodeType === 1) {
+            if (!inlineTags.has(kc.tagName) || kc.children?.length > 1) {
+              inlineCount = 99;
+              break;
+            }
+            inlineIdx = ki;
+            inlineCount += 1;
+          } else if (!kc || kc.nodeType !== 3) {
+            inlineCount = 99;
+            break;
+          }
+        }
+        if (inlineCount === 1 && inlineIdx >= 0 && !__isProtectedNativeIdentifier(parent, false, "")) {
+          const slotEl = kids[inlineIdx];
+          const pNode = inlineIdx === 1 && kids[0]?.nodeType === 3 ? kids[0] : null;
+          const sNode = inlineIdx + 1 === kids.length - 1 && kids[inlineIdx + 1]?.nodeType === 3 ? kids[inlineIdx + 1] : null;
+          const validBounds = (inlineIdx === 0 || pNode) && (inlineIdx === kids.length - 1 || sNode);
+          if (validBounds && (node === pNode || node === sNode)) {
+            const pTxt = pNode ? String(pNode.nodeValue || "") : "";
+            const slotTxt = String(slotEl.textContent || "");
+            const sTxt = sNode ? String(sNode.nodeValue || "") : "";
+            const combined = pTxt + slotTxt + sTxt;
+            const trimmedCombined = combined.trim();
+            if (
+              slotTxt.trim().length > 0 &&
+              slotTxt.length <= 80 &&
+              !slotTxt.includes("\\n") &&
+              /[A-Za-z]{2,}/.test(pTxt + sTxt) &&
+              trimmedCombined.length <= 240
+            ) {
+              const zhCombined = translateValue(combined);
+              if (zhCombined && zhCombined !== combined) {
+                const slotPos = zhCombined.indexOf(slotTxt);
+                if (slotPos >= 0) {
+                  const zhPre = zhCombined.slice(0, slotPos);
+                  const zhSuf = zhCombined.slice(slotPos + slotTxt.length);
+                  const canWritePre = pNode ? true : zhPre === "";
+                  const canWriteSuf = sNode ? true : zhSuf === "";
+                  if (canWritePre && canWriteSuf) {
+                    if (__mergedSlotElements) __mergedSlotElements.add(slotEl);
+                    if (pNode) pNode.nodeValue = zhPre;
+                    if (sNode) sNode.nodeValue = zhSuf;
+                    stats.translatedTextNodes += (pNode ? 1 : 0) + (sNode ? 1 : 0);
+                    return;
+                  }
+                }
               }
             }
           }
@@ -3876,6 +3979,89 @@ export function createRuntimeOverlay(dictionary) {
     scheduled = true;
     queueMicrotask(flush);
   }
+
+  const __SETTINGS_SYNONYMS = [
+    ["字体", "font"],
+    ["主题", "theme"],
+    ["配色", "theme color"],
+    ["外观", "appearance"],
+    ["代理", "proxy"],
+    ["快捷键", "shortcut keybinding hotkey"],
+    ["模型", "model"],
+    ["配额", "quota limit"],
+    ["点数", "credits"],
+    ["积分", "credits"],
+    ["权限", "permission policy"],
+    ["隐私", "privacy"],
+    ["声音", "sound chime"],
+    ["提示音", "sound chime"],
+    ["语音", "voice microphone"],
+    ["通知", "notification alert"],
+    ["插件", "plugin marketplace"],
+    ["规则", "rule customization"],
+    ["技能", "skill"],
+    ["自动化", "automation schedule"],
+    ["浏览器", "browser"],
+    ["远程", "remote ssh"],
+    ["工作区", "workspace project"],
+    ["账号", "account"],
+    ["语言", "language"],
+    ["反馈", "feedback bug"]
+  ];
+  const __settingsSearchCache = new WeakMap();
+  function __buildSettingsSearchRecord(entry, screenLabelResolver) {
+    let rec = __settingsSearchCache.get(entry);
+    if (rec) return rec;
+    const rawLabel = String(entry?.label || "");
+    const zhLabel = translateValue(rawLabel) || "";
+    const labelPool = (rawLabel + " " + zhLabel).toLowerCase();
+    const resolvedScreen = entry?.screenLabel ?? (typeof screenLabelResolver === "function" ? screenLabelResolver(entry?.screen) : entry?.screen) ?? "";
+    const metaRaw = [resolvedScreen, entry?.section, entry?.description, ...(entry?.keywords || [])].filter(Boolean);
+    const metaZh = metaRaw.map((x) => translateValue(String(x)) || "");
+    let metaPool = metaRaw.concat(metaZh).join(" ").toLowerCase();
+    for (const [zhKw, enKw] of __SETTINGS_SYNONYMS) {
+      if (labelPool.includes(enKw.split(" ")[0]) || metaPool.includes(enKw.split(" ")[0])) {
+        metaPool += " " + zhKw;
+      }
+    }
+    rec = {
+      enLabel: rawLabel.toLowerCase(),
+      zhLabel: zhLabel.toLowerCase(),
+      metaPool,
+      enMetaPool: metaRaw.join(" ").toLowerCase()
+    };
+    __settingsSearchCache.set(entry, rec);
+    return rec;
+  }
+  globalThis.__AGY_ZHCN_SEARCH_SETTINGS__ = function (entries, query, screenLabelResolver) {
+    const tokens = String(query || "").toLowerCase().split(/\\s+/).filter(Boolean);
+    if (tokens.length === 0 || !Array.isArray(entries)) return [];
+    const enOnly = Boolean(globalThis.__AGY_ZHCN_PANEL_ONLY__) || (__zhcnSettings && __zhcnSettings.uiMode === "en");
+    const scored = [];
+    for (const entry of entries) {
+      const rec = __buildSettingsSearchRecord(entry, screenLabelResolver);
+      let score = 0;
+      for (const tok of tokens) {
+        let hit = 0;
+        if (rec.enLabel.startsWith(tok) || (!enOnly && rec.zhLabel.startsWith(tok))) {
+          hit = 4;
+        } else if (rec.enLabel.includes(" " + tok) || (!enOnly && rec.zhLabel.includes(" " + tok))) {
+          hit = 3;
+        } else if (rec.enLabel.includes(tok) || (!enOnly && rec.zhLabel.includes(tok))) {
+          hit = 2;
+        } else if ((enOnly ? rec.enMetaPool : rec.metaPool).includes(tok)) {
+          hit = 1;
+        }
+        if (hit === 0) {
+          score = 0;
+          break;
+        }
+        score += hit;
+      }
+      if (score > 0) scored.push({ entry, score });
+    }
+    return scored.sort((a, b) => b.score - a.score).map((x) => x.entry);
+  };
 
   globalThis.__AGY_ZHCN_TRANSLATE__ = translateValue;
   function translateMarkdownText(md) {
@@ -7403,6 +7589,13 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     '"Permanently delete"," ",',
     /"Permanently delete"," ",([A-Za-z_$][\w$]*\.createElement\("strong",null,[^)]+\))/g,
     '"永久删除 ",$1'
+  );
+  // 设置页搜索支持中文关键词与译文匹配
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'd.label.toLowerCase()',
+    /function ([A-Za-z_$][\w$]*)\(a,b\)\{b=b\.toLowerCase\(\)\.split\(\/\\s\+\/\)\.filter\(Boolean\);if\(b\.length===0\)return\[\];var c=\[\];for\(let d of a\)\{a=d\.label\.toLowerCase\(\);let f=\[d\.screenLabel\?\?([A-Za-z_$][\w$]*)\(d\.screen\),d\.section,d\.description,\.\.\.\(d\.keywords\?\?\[\]\)\]\.join\(" "\)\.toLowerCase\(\),g=0;for\(let h of b\)\{let k=a\.startsWith\(h\)\?4:a\.includes\(` \$\{h\}`\)\?3:a\.includes\(h\)\?2:f\.includes\(h\)\?1:0;if\(k===0\)\{g=0;break\}g\+=k\}g>0&&c\.push\(\{entry:d,score:g\}\)\}return c\.sort\(\(d,f\)=>f\.score-d\.score\)\.map\(d=>d\.entry\)\}/g,
+    'function $1(a,b){if(globalThis.__AGY_ZHCN_SEARCH_SETTINGS__)return globalThis.__AGY_ZHCN_SEARCH_SETTINGS__(a,b,$2);b=b.toLowerCase().split(/\\s+/).filter(Boolean);if(b.length===0)return[];var c=[];for(let d of a){a=d.label.toLowerCase();let f=[d.screenLabel??$2(d.screen),d.section,d.description,...(d.keywords??[])].join(" ").toLowerCase(),g=0;for(let h of b){let k=a.startsWith(h)?4:a.includes(` ${h}`)?3:a.includes(h)?2:f.includes(h)?1:0;if(k===0){g=0;break}g+=k}g>0&&c.push({entry:d,score:g})}return c.sort((d,f)=>f.score-d.score).map(d=>d.entry)}'
   );
 
   const overlay = createRuntimeOverlay(dictionary);

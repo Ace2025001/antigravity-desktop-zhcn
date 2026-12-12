@@ -5853,3 +5853,155 @@ test("2.40.0 comprehensive dynamic variables, Found-N tool outputs, and JSX sour
     "你当前的账号暂无使用 Gemini Code Assist 的资格。请验证你的账号以继续。"
   );
 });
+
+test("Settings Chinese search, v2.40 user-content shields, and safe 2-to-4 child inline merging", async () => {
+  const current = await loadDomTranslations();
+  const sampleBundle = [
+    'function DU(x){return x==="Appearance"?"Appearance":x}',
+    'function KIc(a,b){b=b.toLowerCase().split(/\\s+/).filter(Boolean);if(b.length===0)return[];var c=[];for(let d of a){a=d.label.toLowerCase();let f=[d.screenLabel??DU(d.screen),d.section,d.description,...(d.keywords??[])].join(" ").toLowerCase(),g=0;for(let h of b){let k=a.startsWith(h)?4:a.includes(` ${h}`)?3:a.includes(h)?2:f.includes(h)?1:0;if(k===0){g=0;break}g+=k}g>0&&c.push({entry:d,score:g})}return c.sort((d,f)=>f.score-d.score).map(d=>d.entry)}'
+  ].join("\n");
+
+  const { buffer } = createLocalizedBundle(Buffer.from(sampleBundle, "utf8"), current, { skipCoverage: true });
+  const patchedBundleText = buffer.toString("utf8");
+  assert.ok(patchedBundleText.includes("__AGY_ZHCN_SEARCH_SETTINGS__"), "Settings 搜索函数应已接入中文搜索增强");
+
+  function makeEl(tag, attrs = {}, children = []) {
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      parentElement: null,
+      childNodes: [],
+      children: [],
+      attributes: new Map(Object.entries(attrs)),
+      getAttribute(k) { return this.attributes.get(k) ?? null; },
+      hasAttribute(k) { return this.attributes.has(k); },
+      setAttribute(k, v) { this.attributes.set(k, v); },
+      get textContent() { return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join(""); },
+      matches(sel) {
+        return sel.split(",").map((s) => s.trim()).some((part) => {
+          if (part === "button") return this.tagName === "BUTTON";
+          if (part === "[role='button']") return this.getAttribute("role") === "button";
+          if (part.startsWith("[data-testid='") && part.endsWith("']")) {
+            return this.getAttribute("data-testid") === part.slice(14, -2);
+          }
+          if (part.startsWith("[data-testid^='") && part.endsWith("']")) {
+            const pfx = part.slice(15, -2);
+            return String(this.getAttribute("data-testid") || "").startsWith(pfx);
+          }
+          if (part === "[data-queued-msg-id]") return this.hasAttribute("data-queued-msg-id");
+          if (part === "[data-queued-action]") return this.hasAttribute("data-queued-action");
+          if (part === ".font-medium.text-foreground") return String(this.getAttribute("class") || "").includes("font-medium") && String(this.getAttribute("class") || "").includes("text-foreground");
+          if (part === ".font-mono") return String(this.getAttribute("class") || "").includes("font-mono");
+          if (part === ".truncate") return String(this.getAttribute("class") || "").includes("truncate");
+          return false;
+        });
+      },
+      closest(sel) {
+        for (let cur = this; cur; cur = cur.parentElement) {
+          if (cur.nodeType === 1 && cur.matches(sel)) return cur;
+        }
+        return null;
+      },
+      querySelector() { return null; },
+    };
+    for (const ch of children) {
+      ch.parentElement = el;
+      el.childNodes.push(ch);
+      if (ch.nodeType === 1) el.children.push(ch);
+    }
+    return el;
+  }
+  function makeText(val) {
+    return { nodeType: 3, nodeValue: val, parentElement: null };
+  }
+
+  // Build inline merge container: <div>"Hold "<kbd>"Shift"</kbd>" to upload"</div>
+  const preTxt = makeText("Hold ");
+  const kbdTxt = makeText("Shift");
+  const kbdEl = makeEl("kbd", {}, [kbdTxt]);
+  const sufTxt = makeText(" to upload");
+  const uploadHintEl = makeEl("div", {}, [preTxt, kbdEl, sufTxt]);
+
+  // Build protected user content fixtures
+  const queuedBodyTxt = makeText("Restart server");
+  const queuedOverlay = makeEl("div", { "data-testid": "queued-message-drag-overlay" }, [queuedBodyTxt]);
+  const queuedEmptyTxt = makeText("Empty message");
+  const queuedEmptyWrap = makeEl("div", { "data-queued-msg-id": "q-1" }, [queuedEmptyTxt]);
+  const customModelTxt = makeText("Models");
+  const customModelItem = makeEl("div", { "data-testid": "model-selector-custom-item" }, [customModelTxt]);
+  const inviteProjTxt = makeText("Settings");
+  const inviteProjName = makeEl("span", { class: "font-medium text-foreground" }, [inviteProjTxt]);
+  const inviteAcceptTxt = makeText("Accept");
+  const inviteAcceptBtn = makeEl("button", {}, [inviteAcceptTxt]);
+  const inviteRow = makeEl("div", { "data-testid": "project-invite-row-1" }, [inviteProjName, inviteAcceptBtn]);
+
+  const allTextNodes = [preTxt, kbdTxt, sufTxt, queuedBodyTxt, queuedEmptyTxt, customModelTxt, inviteProjTxt, inviteAcceptTxt];
+  const rootBody = makeEl("body", {}, [uploadHintEl, queuedOverlay, queuedEmptyWrap, customModelItem, inviteRow]);
+  const sandbox = {
+    document: {
+      readyState: "complete",
+      documentElement: rootBody,
+      body: rootBody,
+      head: rootBody,
+      addEventListener() {},
+      removeEventListener() {},
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      getElementById: () => null,
+      createElement: (tag) => makeEl(tag),
+      createTreeWalker: () => {
+        let idx = 0;
+        return { nextNode: () => (idx < allTextNodes.length ? allTextNodes[idx++] : null) };
+      },
+    },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+    WeakMap,
+    Map,
+    Set,
+    RegExp,
+    URL,
+    console,
+  };
+  sandbox.globalThis = sandbox;
+  sandbox.window = { document: sandbox.document, location: { href: "file:///" }, addEventListener() {}, removeEventListener() {} };
+
+  const overlay = createRuntimeOverlay(current);
+  vm.runInNewContext(overlay, sandbox);
+
+  // 1. Settings Chinese search
+  const entries = [
+    { id: "appearance.theme", label: "Theme", description: "Select color theme", screen: "Appearance", section: "Appearance", keywords: ["color"] },
+    { id: "general.font", label: "Font Size", description: "Adjust UI font size", screen: "General", section: "Editor", keywords: ["typography"] },
+    { id: "net.proxy", label: "HTTP Proxy", description: "Configure proxy settings", screen: "Network", section: "Network", keywords: [] },
+  ];
+  const zhHitsTheme = sandbox.__AGY_ZHCN_SEARCH_SETTINGS__(entries, "主题", (s) => s);
+  assert.equal(zhHitsTheme[0]?.id, "appearance.theme");
+  const zhHitsProxy = sandbox.__AGY_ZHCN_SEARCH_SETTINGS__(entries, "代理", (s) => s);
+  assert.equal(zhHitsProxy[0]?.id, "net.proxy");
+  const enHitsFont = sandbox.__AGY_ZHCN_SEARCH_SETTINGS__(entries, "font", (s) => s);
+  assert.equal(enHitsFont[0]?.id, "general.font");
+
+  // Switch to panel-only (official English): Chinese synonyms should stop matching
+  sandbox.__AGY_ZHCN_PANEL_ONLY__ = true;
+  assert.equal(sandbox.__AGY_ZHCN_SEARCH_SETTINGS__(entries, "代理", (s) => s).length, 0);
+  sandbox.__AGY_ZHCN_PANEL_ONLY__ = false;
+
+  // 2. Verify inline merging preserved the <kbd> element and translated surrounding TextNodes
+  assert.equal(uploadHintEl.childNodes.length, 3, "不得增删 DOM 子节点");
+  assert.equal(preTxt.nodeValue, "按住 ");
+  assert.equal(kbdTxt.nodeValue, "Shift");
+  assert.equal(sufTxt.nodeValue, " 即可上传");
+
+  // 3. Verify v2.40.0 user content protection & UI exception allowlist
+  assert.equal(queuedBodyTxt.nodeValue, "Restart server", "拖拽排队消息正文应受保护不被翻译");
+  assert.equal(queuedEmptyTxt.nodeValue, "空消息", "Empty message 占位态应正常翻译");
+  assert.equal(customModelTxt.nodeValue, "Models", "自定义模型名应受保护不被翻译");
+  assert.equal(inviteProjTxt.nodeValue, "Settings", "邀请行项目/用户名应受保护不被翻译");
+  assert.equal(inviteAcceptTxt.nodeValue, "接受", "邀请行操作按钮应正常翻译");
+});
