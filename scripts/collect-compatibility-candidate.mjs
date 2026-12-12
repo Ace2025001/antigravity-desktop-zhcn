@@ -7,7 +7,7 @@ import {
 import { resolveInstallRoot } from "../src/lib/paths.mjs";
 import {
   fetchUiBundle,
-  findLatestUiPort,
+  findLatestUiEndpoint,
 } from "../src/lib/runtime-bundle.mjs";
 import { readInstallState } from "../src/lib/state.mjs";
 
@@ -50,14 +50,14 @@ if (explicitUiPath) {
   uiBundle = await readFile(path.resolve(explicitUiPath));
   uiSource = path.resolve(explicitUiPath);
 } else {
-  const port = await findLatestUiPort();
-  if (!port) {
+  const endpoint = await findLatestUiEndpoint();
+  if (!endpoint) {
     throw new Error(
       "未找到运行中的 Antigravity UI；请打开客户端，或使用 --ui-bundle 指定文件。",
     );
   }
-  uiBundle = await fetchUiBundle(port);
-  uiSource = `https://127.0.0.1:${port}/main.js`;
+  uiBundle = await fetchUiBundle(endpoint.port, endpoint.protocol);
+  uiSource = `${endpoint.protocol}//127.0.0.1:${endpoint.port}/main.js`;
 }
 
 const generatedAt = new Date().toISOString();

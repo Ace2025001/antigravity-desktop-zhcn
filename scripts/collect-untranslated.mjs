@@ -8,7 +8,7 @@ import {
 } from "../src/lib/untranslated-collector.mjs";
 import {
   fetchUiBundle,
-  findLatestUiPort,
+  findLatestUiEndpoint,
 } from "../src/lib/runtime-bundle.mjs";
 import { inspectInstallation } from "../src/lib/installation.mjs";
 
@@ -48,11 +48,11 @@ if (explicitUiPath) {
   uiBundleBuffer = await readFile(path.resolve(explicitUiPath));
   scanSource = `offline-bundle (${path.basename(explicitUiPath)})`;
 } else {
-  const port = await findLatestUiPort();
-  if (port) {
+  const endpoint = await findLatestUiEndpoint();
+  if (endpoint) {
     try {
-      uiBundleBuffer = await fetchUiBundle(port);
-      scanSource = `live-runtime-bundle (https://127.0.0.1:${port}/main.js)`;
+      uiBundleBuffer = await fetchUiBundle(endpoint.port, endpoint.protocol);
+      scanSource = `live-runtime-bundle (${endpoint.protocol}//127.0.0.1:${endpoint.port}/main.js)`;
     } catch {
       // Live fetch fallback
     }

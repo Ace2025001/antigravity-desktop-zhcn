@@ -9,7 +9,7 @@ import {
 } from "../src/lib/compatibility-candidate.mjs";
 import {
   fetchUiBundle,
-  findLatestUiPort,
+  findLatestUiEndpoint,
 } from "../src/lib/runtime-bundle.mjs";
 import {
   loadDomTranslations,
@@ -43,12 +43,14 @@ if (inspection.target) {
 
 // 2. Fetch live runtime UI bundle
 console.log("\n[2/4] 获取运行时 UI bundle...");
-const port = await findLatestUiPort();
-if (!port) {
+const endpoint = await findLatestUiEndpoint();
+if (!endpoint) {
   throw new Error("未找到运行中的 Antigravity UI 端口，请先启动 Antigravity Desktop。");
 }
-console.log(`- 检测到 UI 端口: ${port}`);
-const uiBundleBuffer = await fetchUiBundle(port);
+const { port, protocol } = endpoint;
+const uiEndpointUrl = `${protocol}//127.0.0.1:${port}/main.js`;
+console.log(`- 检测到 UI 地址: ${uiEndpointUrl}`);
+const uiBundleBuffer = await fetchUiBundle(port, protocol);
 console.log(`- 成功拉取 main.js (${uiBundleBuffer.length} bytes)`);
 
 // 3. Generate compatibility candidate if unverified
@@ -74,7 +76,7 @@ if (!inspection.target) {
     source: {
       installRoot: inspection.installRoot,
       appAsarPath,
-      uiSource: `https://127.0.0.1:${port}/main.js`,
+      uiSource: uiEndpointUrl,
     },
     target: targetCandidate,
   };
@@ -162,11 +164,11 @@ const mdPath = path.join(outputDir, `untranslated-${inspection.packageVersion}-$
 
 const jsonReport = collector.generateJsonReport({
   generatedAt: now.toISOString(),
-  scanSource: `live-runtime-bundle (https://127.0.0.1:${port}/main.js)`,
+  scanSource: `live-runtime-bundle (${uiEndpointUrl})`,
 });
 const mdReport = collector.generateMarkdownReport({
   generatedAt: now.toISOString(),
-  scanSource: `live-runtime-bundle (https://127.0.0.1:${port}/main.js)`,
+  scanSource: `live-runtime-bundle (${uiEndpointUrl})`,
 });
 
 await writeFile(jsonPath, JSON.stringify(jsonReport, null, 2) + "\n", "utf8");

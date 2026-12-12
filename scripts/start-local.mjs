@@ -8,6 +8,7 @@ import { askFirstRunSettings, runSettingsMenu } from "../src/lib/settings-prompt
 import { applyAutoFollowSetting } from "../src/lib/auto-follow-task.mjs";
 import { banner, failure, finish, formatElapsed, info, runTimedTask, step } from "../src/lib/console-ui.mjs";
 import { maybeShowCompletionDialog } from "../src/lib/completion-dialog.mjs";
+import { markCommunityPromptShown } from "../src/lib/self-update.mjs";
 import { checkLatestRelease, finalizePackLaunchers, performSelfUpdate, readPackUpdateState, resolvePackRootFromCore, writePackUpdateState } from "../src/lib/self-update.mjs";
 import { readUserSettings } from "../src/lib/user-settings.mjs";
 import { createInterface } from "node:readline/promises";
@@ -164,7 +165,10 @@ try {
       "以后可在客户端左上角 Antigravity 菜单点“汉化中心”修改设置或检查更新。",
       "觉得好用的话，欢迎去 GitHub 点一颗免费 Star 支持：https://github.com/Ace2025001/antigravity-desktop-zhcn",
     ]);
-    await maybeShowCompletionDialog({ action, exitCode: code, dryVerify });
+    const completionResult = await maybeShowCompletionDialog({ action, exitCode: code, dryVerify });
+    if (completionResult !== null) {
+      await markCommunityPromptShown().catch(() => {});
+    }
   } else if (code === 0 && action === "restore") {
     finish(`已卸载汉化，客户端恢复为官方英文原版（用时 ${totalElapsed}）`, ["想再用中文时，双击“启动中文”即可。"]);
   }

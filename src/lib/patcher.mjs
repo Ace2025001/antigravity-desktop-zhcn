@@ -48,6 +48,8 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
     const _zhOs = require("os");
     const _zhFs = require("fs/promises");
     const _zhCp = require("child_process");
+    const _zhRepoUrl = 'https://github.com/Ace2025001/antigravity-desktop-zhcn';
+    const _zhCommunityUrl = 'https://github.com/Ace2025001';
     const _zhRepoReleaseUrl = 'https://github.com/Ace2025001/antigravity-desktop-zhcn/releases/latest';
     const _zhGetStateDir = () => {
         if (process.env.AGY_ZHCN_STATE_DIR) return _zhPath.resolve(process.env.AGY_ZHCN_STATE_DIR);
@@ -252,7 +254,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
             return { ok: false, reason: (err && err.name === 'TimeoutError') ? 'timeout' : ((err && err.message) || 'network-error') };
         }
     };
-    const _zhShowModernOrNativeDialog = async (hook, { kind, current = '', latest = '', detail = '', hot = true, type = 'info', title, message, boxDetail, buttons, defaultId = 0, cancelId = 0, actionMap }) => {
+    const _zhShowModernOrNativeDialog = async (hook, { kind, current = '', latest = '', detail = '', headline = '', hot = true, type = 'info', title, message, boxDetail, buttons, defaultId = 0, cancelId = 0, actionMap, actionUrls = null }) => {
         let action = '';
         if (process.platform === 'win32' && hook && hook.nodePath && hook.coreRoot) {
             const showDialogScript = _zhPath.join(hook.coreRoot, 'scripts', 'show-dialog.mjs');
@@ -262,12 +264,13 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                 if (current) cliArgs.push('--current', current);
                 if (latest) cliArgs.push('--latest', latest);
                 if (detail) cliArgs.push('--detail', detail);
+                if (headline) cliArgs.push('--headline', headline);
                 if (!hot) cliArgs.push('--hot', '0');
                 action = await new Promise((resolve) => {
                     _zhCp.execFile(
                         hook.nodePath,
                         cliArgs,
-                        { windowsHide: true, encoding: 'utf8', timeout: 120000 },
+                        { windowsHide: true, encoding: 'utf8', timeout: 0 },
                         (err, stdout) => resolve(err ? '' : String(stdout || '').trim())
                     );
                 });
@@ -286,6 +289,9 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
             });
             const idx = choice && typeof choice.response === 'number' ? choice.response : cancelId;
             action = (actionMap && actionMap[idx]) || '';
+            if (action && actionUrls && actionUrls[action] && electron_1.shell && typeof electron_1.shell.openExternal === 'function') {
+                electron_1.shell.openExternal(actionUrls[action]).catch(() => {});
+            }
         }
         return action;
     };
@@ -709,26 +715,26 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                 try {
                     const stateDir = _zhGetStateDir();
                     const sSnap = await _zhReadSettingsState();
-                    if (!sSnap.exists || sSnap.startupPackMode === 'off') return;
+                    if (!sSnap.exists || sSnap.startupPackMode === 'off') return false;
                     const packMode = sSnap.startupPackMode;
 
                     const hook = await _zhReadPackHook();
-                    if (!hook) return;
+                    if (!hook) return false;
                     const localVer = await _zhResolveLocalVer(hook, '0.0.0');
                     const packState = await _zhReadPackState(stateDir);
-                    if (packState && packState.pendingMainUpdate && packState.pendingMainUpdate.version === localVer) return;
+                    if (packState && packState.pendingMainUpdate && packState.pendingMainUpdate.version === localVer) return false;
 
                     const rel = await _zhFetchLatestRelease(localVer, 3500);
-                    if (!rel.ok || !rel.hasNew) return;
-                    if (packState && packState.pendingMainUpdate && packState.pendingMainUpdate.version === rel.latestVer) return;
+                    if (!rel.ok || !rel.hasNew) return false;
+                    if (packState && packState.pendingMainUpdate && packState.pendingMainUpdate.version === rel.latestVer) return false;
 
                     if (packMode === 'auto') {
                         _zhSpawnSelfUpdate(hook, []);
-                        return;
+                        return true;
                     }
                     if (packMode === 'ask') {
-                        if (packState && packState.skippedVersion === rel.latestVer) return;
-                        if (packState && packState.snoozedVersion === rel.latestVer && Number(packState.snoozedUntil) > Date.now()) return;
+                        if (packState && packState.skippedVersion === rel.latestVer) return false;
+                        if (packState && packState.snoozedVersion === rel.latestVer && Number(packState.snoozedUntil) > Date.now()) return false;
                         const action = await _zhShowModernOrNativeDialog(hook, {
                             kind: 'pack-startup',
                             current: localVer,
@@ -753,8 +759,49 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                                 snoozedUntil: Date.now() + 24 * 60 * 60 * 1000
                             });
                         }
+                        return true;
                     }
-                } catch (_chkErr) {}
+                    return false;
+                } catch (_chkErr) {
+                    return false;
+                }
+            };
+            let _zhCommunityPromptInFlight = false;
+            const _zhMaybeShowOneTimeCommunityPrompt = async () => {
+                if (_zhCommunityPromptInFlight || _zhUiModeCached === 'original') return false;
+                if (process.env.CI === 'true' || Boolean(process.env.NODE_TEST_CONTEXT) || process.env.AGY_NO_STAR_PROMPT === '1' || process.env.AGY_SILENT_LAUNCH === '1') return false;
+                _zhCommunityPromptInFlight = true;
+                try {
+                    const hook = await _zhReadPackHook();
+                    if (!hook) return false;
+                    const stateDir = _zhGetStateDir();
+                    const packState = await _zhReadPackState(stateDir);
+                    if (packState && packState.communityPromptShownAt) return false;
+                    // Mark shown before displaying so forced termination never re-triggers the one-time prompt.
+                    await _zhWritePackState(stateDir, { communityPromptShownAt: new Date().toISOString() }).catch(() => {});
+                    while (true) {
+                        const act = await _zhShowModernOrNativeDialog(hook, {
+                            kind: 'completion-star',
+                            headline: 'Antigravity 中文版已就绪！',
+                            type: 'info',
+                            title: 'Antigravity 中文汉化包',
+                            message: 'Antigravity 中文版已准备就绪。',
+                            boxDetail: '点击 Antigravity 左上角 Logo 图标或顶部菜单里的「汉化中心」，\\n可随时切换中英文、调整设置或检查更新。',
+                            buttons: ['关闭', '加入交流群', '去 GitHub 点 Star 支持'],
+                            defaultId: 1,
+                            cancelId: 0,
+                            actionMap: ['close', 'community', 'star'],
+                            actionUrls: { community: _zhCommunityUrl, star: _zhRepoUrl }
+                        });
+                        if (process.platform === 'darwin' && (act === 'community' || act === 'star')) continue;
+                        break;
+                    }
+                    return true;
+                } catch (_cpErr) {
+                    return false;
+                } finally {
+                    _zhCommunityPromptInFlight = false;
+                }
             };
             const _zhOpenMacPanel = async (tab) => {
                 try {
@@ -808,7 +855,14 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                 if (process.platform === 'darwin') {
                     setTimeout(() => { _zhAttachMacAppMenu(0).catch(() => {}); }, 1200);
                 }
-                setTimeout(() => { runStartupPackUpdateCheck().catch(() => {}); }, 4000);
+                setTimeout(() => {
+                    runStartupPackUpdateCheck()
+                        .then((handledUpdate) => {
+                            if (!handledUpdate) return _zhMaybeShowOneTimeCommunityPrompt();
+                            return false;
+                        })
+                        .catch(() => {});
+                }, 4000);
             }).catch(() => {});
             electron_1.app.on('will-quit', () => {
                 try {
@@ -879,7 +933,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                                         if (remoteBackendOf?.(contents)?.kind === 'ssh') {
                                             if (_zhUiModeCached !== 'zhcn' || !isRemoteSession?.(contents.session) || typeof contents.executeJavaScriptInIsolatedWorld !== 'function') return;
                                             const sshPage = new URL(frameUrl);
-                                            if (sshPage.protocol !== 'https:' || sshPage.hostname !== '127.0.0.1' || !sshPage.port || sshPage.pathname !== '/') return;
+                                            if ((sshPage.protocol !== 'https:' && sshPage.protocol !== 'http:') || sshPage.hostname !== '127.0.0.1' || !sshPage.port || sshPage.pathname !== '/') return;
                                             Promise.resolve(loadOverlayBodyFromBundle()).then((overlay) => {
                                                 if (!overlay || _zhUiModeCached !== 'zhcn' || contents.isDestroyed() || frame.isDestroyed() || frame.detached || contents.isLoadingMainFrame()) return;
                                                 const current = contents.mainFrame;
@@ -918,7 +972,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
         }
     } catch (_hookErr) {}
     electron_1.session.defaultSession.webRequest.onBeforeRequest(
-        { urls: ['https://127.0.0.1:*/main.js'] },
+        { urls: ['https://127.0.0.1:*/main.js', 'http://127.0.0.1:*/main.js'] },
         (_details, callback) => {
             if (_zhUiModeCached === 'original') {
                 callback({});

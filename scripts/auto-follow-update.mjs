@@ -18,7 +18,7 @@ import { readFileFromAsar } from "../src/lib/asar-reader.mjs";
 import { sha256Buffer, sha256File } from "../src/lib/hash.mjs";
 import { atomicReplaceFile, buildPatchedAsar, patchCustomSchemeSource } from "../src/lib/patcher.mjs";
 import { getAntigravityUserDataRoot, getStateRoot } from "../src/lib/paths.mjs";
-import { findLatestUiPort, fetchUiBundle, readEmbeddedWindowsUi } from "../src/lib/runtime-bundle.mjs";
+import { findLatestUiEndpoint, fetchUiBundle, readEmbeddedWindowsUi } from "../src/lib/runtime-bundle.mjs";
 import { loadDomTranslations, writeLocalizedBundle } from "../src/lib/translator.mjs";
 import { createLocalizedBundleWithProgress } from "../src/lib/localize-progress.mjs";
 import { readInstallState, writeInstallState } from "../src/lib/state.mjs";
@@ -50,11 +50,11 @@ async function waitForRuntimeUi(executablePath, setLabel) {
   }
   for (let attempt = 0; attempt < 120; attempt += 1) {
     if (attempt >= 3) setLabel?.("正在等待原版客户端界面就绪…");
-    const port = await findLatestUiPort();
-    if (port) {
+    const endpoint = await findLatestUiEndpoint();
+    if (endpoint) {
       try {
-        const buffer = await fetchUiBundle(port);
-        if (buffer.length > 500_000) return { buffer, source: `https://127.0.0.1:${port}/main.js` };
+        const buffer = await fetchUiBundle(endpoint.port, endpoint.protocol);
+        if (buffer.length > 500_000) return { buffer, source: `${endpoint.protocol}//127.0.0.1:${endpoint.port}/main.js` };
       } catch {
         // The local server can be available before main.js is ready.
       }

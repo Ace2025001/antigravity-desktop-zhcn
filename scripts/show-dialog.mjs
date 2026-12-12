@@ -9,7 +9,7 @@ import {
   getWarnNotifyDialogSpec,
   showModernWindowsDialog,
 } from "../src/lib/modern-dialog.mjs";
-import { COMPLETION_DIALOG_BUTTONS, COMPLETION_DIALOG_TITLE, REPO_URL } from "../src/lib/completion-dialog.mjs";
+import { getCompletionDialogSpec } from "../src/lib/completion-dialog.mjs";
 
 function parseArgs(argv) {
   const parsed = {};
@@ -39,20 +39,10 @@ function buildSpec() {
     });
   }
   if (kind === "completion-star") {
-    return {
-      title: COMPLETION_DIALOG_TITLE,
-      badge: COMPLETION_DIALOG_TITLE,
-      icon: "star",
-      headline: "汉化已完成！",
-      message: "Antigravity 中文版已准备就绪。\n本项目开源免费维护，持续跟进新版本词库与功能适配；如果觉得好用，欢迎去 GitHub 点一颗 Star 支持一下！",
-      cancelId: "close",
-      buttons: [
-        { id: "close", text: COMPLETION_DIALOG_BUTTONS.close, style: "secondary" },
-        previewOnly
-          ? { id: "star", text: COMPLETION_DIALOG_BUTTONS.star, style: "primary", isAccept: true }
-          : { id: "star", text: COMPLETION_DIALOG_BUTTONS.star, style: "primary", url: REPO_URL, isAccept: true },
-      ],
-    };
+    return getCompletionDialogSpec({
+      previewOnly,
+      ...(args.headline ? { headline: args.headline } : {}),
+    });
   }
   return getPackStartupDialogSpec({ currentVersion: args.current || "", latestVersion: args.latest || "" });
 }

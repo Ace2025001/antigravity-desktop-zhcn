@@ -32,17 +32,18 @@ export function buildModernWindowsDialogScript({
   const safeButtons = Array.isArray(buttons) && buttons.length > 0
     ? buttons
     : [{ id: "ok", text: "确定", style: "primary", isAccept: true }];
+  const baseWidth = Math.max(460, safeButtons.length >= 3 ? 512 : 468);
+  const charsPerLine = baseWidth >= 500 ? 30 : 26;
   const headlineText = String(headline ?? "");
   const headlineLines = headlineText.length > 22 ? 2 : 1;
   const baseHeadlineHeight = headlineLines > 1 ? 46 : 28;
   const baseBodyY = 50 + baseHeadlineHeight + 6;
-  const lineCount = String(message ?? "").split(/\r?\n/).reduce((sum, seg) => sum + Math.max(1, Math.ceil(seg.length / 26)), 0);
+  const lineCount = String(message ?? "").split(/\r?\n/).reduce((sum, seg) => sum + Math.max(1, Math.ceil(seg.length / charsPerLine)), 0);
   const baseBodyHeight = Math.max(54, Math.min(180, lineCount * 22 + 12));
   const hasLink = Boolean(link && link.text && link.url);
   const baseLinkY = baseBodyY + baseBodyHeight + 2;
   const baseLinkHeight = hasLink ? 24 : 0;
   const baseTotalHeight = baseBodyY + baseBodyHeight + baseLinkHeight + 10 + 58;
-  const baseWidth = Math.max(460, safeButtons.length >= 3 ? 512 : 468);
 
   const buttonLines = [];
   let rightOffset = 20;
@@ -62,7 +63,9 @@ export function buildModernWindowsDialogScript({
     const fgHex = isPrimary ? "#FFFFFF" : isSubtle ? "#64748B" : "#1E293B";
     const borderSize = isPrimary || isSubtle ? 0 : 1;
     const clickAction = btn.url
-      ? `try { Start-Process '${escapePsSingle(btn.url)}' | Out-Null } catch {}; $form.Tag = '${escapePsSingle(btn.id)}'; $form.Close()`
+      ? (btn.keepOpen
+        ? `try { Start-Process '${escapePsSingle(btn.url)}' | Out-Null } catch {}; $form.Tag = '${escapePsSingle(btn.id)}'`
+        : `try { Start-Process '${escapePsSingle(btn.url)}' | Out-Null } catch {}; $form.Tag = '${escapePsSingle(btn.id)}'; $form.Close()`)
       : `$form.Tag = '${escapePsSingle(btn.id)}'; $form.Close()`;
 
     buttonLines.push(
@@ -212,7 +215,7 @@ export function buildModernWindowsDialogScript({
   ].join("\n");
 }
 
-export async function showModernWindowsDialog(options, { exec = execFileAsync, timeoutMs = 24 * 60 * 60 * 1000 } = {}) {
+export async function showModernWindowsDialog(options, { exec = execFileAsync, timeoutMs = 0 } = {}) {
   const script = buildModernWindowsDialogScript(options);
   const encoded = Buffer.from(script, "utf16le").toString("base64");
   const { stdout } = await exec(

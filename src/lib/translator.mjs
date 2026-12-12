@@ -3752,7 +3752,7 @@ export function createRuntimeOverlay(dictionary) {
         }
         const isAppDropdown = buttons.some((b) => {
           const txt = (b.textContent || "").trim();
-          return /^(?:Version|版本)\s+\S/i.test(txt) || /^(?:Check for Updates|检查更新)$/i.test(txt);
+          return /^(?:Version|版本)\\s+\\S/i.test(txt) || /^(?:Check for Updates|检查更新)$/i.test(txt);
         });
         if (!isAppDropdown) continue;
         const lastBtn = buttons[buttons.length - 1];

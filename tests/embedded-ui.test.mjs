@@ -1,3 +1,4 @@
+import http from "node:http";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
@@ -7,6 +8,7 @@ import { crc32, deflateRawSync } from "node:zlib";
 import { sha256Buffer } from "../src/lib/hash.mjs";
 import {
   decodeEmbeddedUiEntry,
+  fetchUiBundle,
   findEmbeddedUiEntries,
   loadCompatibleUiBundle,
 } from "../src/lib/runtime-bundle.mjs";
@@ -84,5 +86,26 @@ test("自适应目标未记录 uiBundleSize(0) 时仍按 SHA-256 命中缓存；
     if (savedStateDir === undefined) delete process.env.AGY_ZHCN_STATE_DIR;
     else process.env.AGY_ZHCN_STATE_DIR = savedStateDir;
     await rm(sandbox, { recursive: true, force: true });
+  }
+});
+
+test("fetchUiBundle 同时支持通过 HTTP 与回环端口读取 2.40.0+ main.js", async () => {
+  const payload = Buffer.from("'use strict';console.log('ok');");
+  const server = http.createServer((req, res) => {
+    if (req.url === "/main.js") {
+      res.writeHead(200, { "Content-Type": "application/javascript" });
+      res.end(payload);
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const { port } = server.address();
+    const fetched = await fetchUiBundle(String(port));
+    assert.deepEqual(fetched, payload);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
   }
 });

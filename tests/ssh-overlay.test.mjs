@@ -128,6 +128,16 @@ test("a navigation while the local dictionary is being loaded cancels injection"
   assert.deepEqual(injected, []);
 });
 
+test("SSH 窗口通过 http://127.0.0.1 回环端口访问时也能注入隔离世界汉化", async () => {
+  const { openWindow, injected, requestListeners } = startApp();
+  const remote = openWindow({ url: "http://127.0.0.1:45818/" });
+  remote.finish();
+  await setImmediate();
+  assert.equal(injected.length, 1);
+  assert.equal(requestListeners.length, 1);
+  assert.deepEqual(Array.from(requestListeners[0][0].urls), ["https://127.0.0.1:*/main.js", "http://127.0.0.1:*/main.js"]);
+});
+
 test("the SSH overlay translates controls, preserves user content and makes no pack requests", async () => {
   const fetches = [];
   const element = (tagName, testId) => ({

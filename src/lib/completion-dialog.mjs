@@ -7,17 +7,19 @@ const execFileAsync = promisify(execFile);
 export const REPO_URL = "https://github.com/Ace2025001/antigravity-desktop-zhcn";
 export const COMMUNITY_URL = "https://github.com/Ace2025001";
 export const COMPLETION_DIALOG_TITLE = "Antigravity 中文汉化包";
-export const COMPLETION_DIALOG_LINK_TEXT = "想一起聊 Antigravity 技巧与 AI 工作流？点击加入交流群 →";
+export const COMPLETION_DIALOG_TEXT = [
+  "点击 Antigravity 左上角 Logo 图标里的「汉化中心」，",
+  "可随时切换中英文、调整设置或检查更新。",
+].join("\n");
 export const COMPLETION_DIALOG_MESSAGE = [
-  "汉化已完成！Antigravity 中文版已准备就绪。",
+  "汉化已完成！",
   "",
-  "本项目开源免费维护，并持续跟进新版本词库与功能适配。",
-  "如果觉得好用，欢迎去 GitHub 点一颗免费 Star 支持一下，让更多中文用户看到这个项目！",
-  "想交流 Antigravity 技巧或 AI 用法，可在汉化中心点「交流群」。",
+  "点击顶部菜单「汉化中心」，",
+  "可随时切换中英文、调整设置或检查更新。",
 ].join("\n");
 export const COMPLETION_DIALOG_BUTTONS = Object.freeze({
   star: "去 GitHub 点 Star 支持",
-  community: "交流群",
+  community: "加入交流群",
   close: "关闭",
 });
 
@@ -40,26 +42,45 @@ export function shouldShowCompletionDialog({
 }
 
 /**
+ * Shared modern card specification for both initial install completion and one-time upgrade prompts.
+ */
+export function getCompletionDialogSpec({
+  repoUrl = REPO_URL,
+  communityUrl = COMMUNITY_URL,
+  previewOnly = false,
+  headline = "汉化已完成！",
+} = {}) {
+  return {
+    title: COMPLETION_DIALOG_TITLE,
+    badge: COMPLETION_DIALOG_TITLE,
+    icon: "star",
+    headline,
+    message: COMPLETION_DIALOG_TEXT,
+    cancelId: "close",
+    buttons: [
+      { id: "close", text: COMPLETION_DIALOG_BUTTONS.close, style: "secondary" },
+      previewOnly
+        ? { id: "community", text: COMPLETION_DIALOG_BUTTONS.community, style: "primary" }
+        : { id: "community", text: COMPLETION_DIALOG_BUTTONS.community, style: "primary", url: communityUrl, keepOpen: true },
+      previewOnly
+        ? { id: "star", text: COMPLETION_DIALOG_BUTTONS.star, style: "primary" }
+        : { id: "star", text: COMPLETION_DIALOG_BUTTONS.star, style: "primary", url: repoUrl, keepOpen: true },
+    ],
+  };
+}
+
+/**
  * Build the PowerShell WinForms script for the Windows completion dialog.
- * Clicking the Star CTA opens the repository URL in the default browser directly.
+ * Clicking the Star or Community CTA opens the corresponding URL in the default browser directly.
  */
 export function buildWindowsCompletionDialogScript(
   repoUrl = REPO_URL,
   communityUrl = COMMUNITY_URL,
+  options = {},
 ) {
-  return buildModernWindowsDialogScript({
-    title: COMPLETION_DIALOG_TITLE,
-    badge: COMPLETION_DIALOG_TITLE,
-    icon: "star",
-    headline: "汉化已完成！",
-    message: "Antigravity 中文版已准备就绪。\n本项目开源免费维护，并持续跟进新版本词库与功能适配。\n如果觉得好用，欢迎去 GitHub 点一颗免费 Star 支持一下！",
-    link: { text: COMPLETION_DIALOG_LINK_TEXT, url: communityUrl },
-    cancelId: "close",
-    buttons: [
-      { id: "close", text: COMPLETION_DIALOG_BUTTONS.close, style: "secondary" },
-      { id: "star", text: COMPLETION_DIALOG_BUTTONS.star, style: "primary", url: repoUrl, isAccept: true },
-    ],
-  });
+  return buildModernWindowsDialogScript(
+    getCompletionDialogSpec({ repoUrl, communityUrl, ...options }),
+  );
 }
 
 /**
@@ -79,7 +100,7 @@ export async function maybeShowCompletionDialog(options = {}) {
       const { stdout } = await exec(
         "powershell.exe",
         ["-NoProfile", "-STA", "-EncodedCommand", encoded],
-        { windowsHide: true, timeout: 120000, encoding: "utf8" },
+        { windowsHide: true, timeout: 0, encoding: "utf8" },
       );
       const result = stdout.trim();
       if (result === "star") return "star";
@@ -95,33 +116,38 @@ export async function maybeShowCompletionDialog(options = {}) {
         "set closeBtn to item 3 of argv",
         "set communityBtn to item 4 of argv",
         "set starBtn to item 5 of argv",
-        "set res to display dialog dialogMessage with title dialogTitle buttons {closeBtn, communityBtn, starBtn} default button starBtn giving up after 120",
+        "set res to display dialog dialogMessage with title dialogTitle buttons {closeBtn, communityBtn, starBtn} default button communityBtn",
         "return button returned of res",
         "end run",
       ].join("\n");
-      const { stdout } = await exec(
-        "/usr/bin/osascript",
-        [
-          "-e",
-          appleScript,
-          COMPLETION_DIALOG_MESSAGE,
-          COMPLETION_DIALOG_TITLE,
-          COMPLETION_DIALOG_BUTTONS.close,
-          COMPLETION_DIALOG_BUTTONS.community,
-          COMPLETION_DIALOG_BUTTONS.star,
-        ],
-        { timeout: 130000, encoding: "utf8" },
-      );
-      const clicked = stdout.trim();
-      if (clicked === COMPLETION_DIALOG_BUTTONS.star) {
-        await exec("/usr/bin/open", [repoUrl], { timeout: 10000 }).catch(() => {});
-        return "star";
+      let lastAction = "close";
+      while (true) {
+        const { stdout } = await exec(
+          "/usr/bin/osascript",
+          [
+            "-e",
+            appleScript,
+            COMPLETION_DIALOG_MESSAGE,
+            COMPLETION_DIALOG_TITLE,
+            COMPLETION_DIALOG_BUTTONS.close,
+            COMPLETION_DIALOG_BUTTONS.community,
+            COMPLETION_DIALOG_BUTTONS.star,
+          ],
+          { timeout: 0, encoding: "utf8" },
+        );
+        const clicked = stdout.trim();
+        if (clicked === COMPLETION_DIALOG_BUTTONS.star) {
+          await exec("/usr/bin/open", [repoUrl], { timeout: 10000 }).catch(() => {});
+          lastAction = "star";
+          continue;
+        }
+        if (clicked === COMPLETION_DIALOG_BUTTONS.community) {
+          await exec("/usr/bin/open", [communityUrl], { timeout: 10000 }).catch(() => {});
+          lastAction = "community";
+          continue;
+        }
+        return lastAction === "close" ? "close" : lastAction;
       }
-      if (clicked === COMPLETION_DIALOG_BUTTONS.community) {
-        await exec("/usr/bin/open", [communityUrl], { timeout: 10000 }).catch(() => {});
-        return "community";
-      }
-      return "close";
     }
   } catch {
     return null;

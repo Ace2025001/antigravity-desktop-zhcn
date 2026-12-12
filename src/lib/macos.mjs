@@ -42,7 +42,7 @@ export async function findMacOriginal() {
 
 export async function findMacUiPort() {
   const log = await readFile(path.join(os.homedir(), "Library", "Logs", "Antigravity", "main.log"), "utf8");
-  return [...log.matchAll(/Local:\s+https:\/\/127\.0\.0\.1:(\d+)\//g)].at(-1)?.[1] ?? null;
+  return [...log.matchAll(/Local:\s+https?:\/\/127\.0\.0\.1:(\d+)\//g)].at(-1)?.[1] ?? null;
 }
 
 export async function signMacApp(appPath, { execFile = exec } = {}) {

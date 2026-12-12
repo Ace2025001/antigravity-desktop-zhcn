@@ -90,6 +90,15 @@ export async function writePackUpdateState(patch, stateRoot = getStateRoot()) {
   return next;
 }
 
+export async function hasCommunityPromptShown(stateRoot = getStateRoot()) {
+  const state = await readPackUpdateState(stateRoot);
+  return Boolean(state && state.communityPromptShownAt);
+}
+
+export async function markCommunityPromptShown(stateRoot = getStateRoot()) {
+  return writePackUpdateState({ communityPromptShownAt: new Date().toISOString() }, stateRoot);
+}
+
 export async function writePackHookMetadata({
   coreRoot = projectRoot,
   languagePackDir = process.env.AGY_LANGUAGE_PACK || path.join(coreRoot, "config"),

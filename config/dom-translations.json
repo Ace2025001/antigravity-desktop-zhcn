@@ -17716,7 +17716,100 @@
     "Allow stays disabled — retry or deny.": "“允许”按钮保持禁用——请重试或拒绝。",
     "Allow stays disabled — deny this request.": "“允许”按钮保持禁用——请拒绝此请求。",
     "Couldn’t verify this app with the host. Allow stays disabled — retry or deny.": "无法向主机验证此应用。“允许”按钮保持禁用——请重试或拒绝。",
-    "Workflow permission": "工作流权限"
+    "Workflow permission": "工作流权限",
+    "About thinking effort": "关于思考力度",
+    "Accept an invitation to add the project to your sidebar.": "接受邀请即可将该项目添加到你的侧边栏。",
+    "Added customizations are available on your next message": "添加的自定义配置将在你发送下一条消息时生效",
+    "Added plugins are available in new conversations and sync across your desktop and remote sessions.": "添加的插件将在新对话中生效，并在你的桌面端与远程会话间自动同步。",
+    "Added plugins are available on your next message and sync across your desktop and remote sessions.": "添加的插件将在你发送下一条消息时生效，并在你的桌面端与远程会话间自动同步。",
+    "Ask a side question": "发起追问",
+    "Audio transcription connection timed out before session was ready": "语音转写连接在会话就绪前超时",
+    "Audio transcription session timed out during rollover": "语音转写会话在轮换期间超时",
+    "Audio transcription stream backpressured": "语音转写流出现背压积压",
+    "Audio transcription timed out before session was ready": "语音转写在会话就绪前超时",
+    "Available on your next message": "在发送下一条消息时生效",
+    "Banked resets vault": "储备重置额度库",
+    "Browser is disabled by administrator": "浏览器功能已被管理员禁用",
+    "Browser is working": "浏览器正在运行",
+    "Choose model": "选择模型",
+    "Close project invitations popover": "关闭项目邀请浮窗",
+    "Code search is only available for local workspaces.": "代码搜索仅适用于本地工作区。",
+    "Collapse Plugins": "收起插件",
+    "Conversations (Archived)": "对话（已归档）",
+    "Create ABFS Workspace (Beta)": "创建 ABFS 工作区（测试版）",
+    "Daily voice dictation limit reached. Try again later.": "已达到每日语音听写上限，请稍后再试。",
+    "Enter a URL above to open a tab here, attach an open tab from this window, or place it side-by-side with Split View.": "在上方输入网址即可在此打开标签页、关联当前窗口已打开的标签页，或通过分屏视图并排浏览。",
+    "Expand Plugins": "展开插件",
+    "Extension (Cider, remote agents)": "扩展（Cider，远程智能体）",
+    "Extension (remote agents, enterprise)": "扩展（远程智能体，企业版）",
+    "Extension (remote agents)": "扩展（远程智能体）",
+    "Failed to accept invitation.": "接受邀请失败。",
+    "Failed to archive project": "归档项目失败",
+    "Failed to archive workspace": "归档工作区失败",
+    "Failed to decline invitation.": "拒绝邀请失败。",
+    "Failed to reorder queued messages": "调整排队消息顺序失败",
+    "Going back": "正在后退",
+    "Going forward": "正在前进",
+    "Host microphone capture failed": "宿主机麦克风采集失败",
+    "Hosted remote agents are disabled by your organization administrator.": "你的组织管理员已禁用托管远程智能体。",
+    "Hosted remote agents are temporarily unavailable because your organization policy could not be verified. Please try again.": "由于暂时无法验证你的组织策略，托管远程智能体当前不可用，请重试。",
+    "Image and media attachments are not supported with /btw in remote conversations": "远程对话中的 /btw 暂不支持图片和媒体附件",
+    "Insert emoji": "插入表情符号",
+    "Installed plugins sync across your desktop and remote sessions.": "已安装的插件会在你的桌面端与远程会话之间自动同步。",
+    "Invited by @": "邀请人：@",
+    "Link copied": "已复制链接",
+    "Local Chrome": "本地 Chrome",
+    "Messages now send immediately. Configure in settings. Instead of queueing, try asking the agent to do something after the current task.": "消息现在会立即发送（可在设置中调整）。如果不使用排队，也可以直接让智能体在当前任务完成后再处理。",
+    "Mute tab": "静音标签页",
+    "Mute Tab": "标签页静音",
+    "No active browser session": "当前没有活动浏览器会话",
+    "No models are enabled by your organization policy. Contact your administrator to allow models.": "组织策略未启用任何可用模型，请联系管理员开放权限。",
+    "Open and control tabs from your own Chrome with your sign-ins, security key, and Split View.": "打开并控制你本地 Chrome 中的标签页，可直接复用登录状态、安全密钥与分屏视图。",
+    "Open any web app or dev server in an isolated browser tab shared with the agent.": "在与智能体共享的隔离浏览器标签页中打开任意网页应用或开发服务器。",
+    "Open parent conversation": "打开父级对话",
+    "Open the Swarm UI": "打开蜂群界面",
+    "Out of quota": "配额已用尽",
+    "Pending message cancelled": "已取消待发送消息",
+    "Pick an emoji": "选择表情符号",
+    "Plugins are disabled by your organization. Built-in plugins remain active.": "你的组织已禁用插件功能，内置插件仍可正常使用。",
+    "Project archived": "项目已归档",
+    "Projects (Archived)": "项目（已归档）",
+    "Queued messages updated before reorder completed": "排队消息在排序完成前已发生变化",
+    "Reloading page": "正在重新加载页面",
+    "Remote skill storage limit reached.": "已达到远程技能存储上限。",
+    "Remove this conversation from its project?": "要将此对话移出所属项目吗？",
+    "Resolve / Return to Inbox": "解决 / 返回收件箱",
+    "Rewind to before": "回退到此前节点",
+    "Scrolling down": "正在向下滚动",
+    "Scrolling left": "正在向左滚动",
+    "Scrolling right": "正在向右滚动",
+    "Scrolling up": "正在向上滚动",
+    "Select ABFS Workspace (Beta)": "选择 ABFS 工作区（测试版）",
+    "Selecting option": "正在选择选项",
+    "Shared control": "共享控制",
+    "Shared team agent": "团队共享智能体",
+    "Side question message": "追问消息",
+    "Signed in with Google": "已通过 Google 登录",
+    "Stream error": "流传输错误",
+    "Table of contents": "目录",
+    "This service is disabled by your organization administrator.": "你的组织管理员已禁用此服务。",
+    "Too many environments created recently": "近期创建的环境数量过多",
+    "Unable to verify organization policy": "无法验证组织策略",
+    "Unmute tab": "取消静音标签页",
+    "Unmute Tab": "取消标签页静音",
+    "Watch live": "实时查看",
+    "Web (desktop, remote agents, enterprise, PWA)": "网页版（桌面端，远程智能体，企业版，PWA）",
+    "Web (desktop, remote agents, enterprise)": "网页版（桌面端，远程智能体，企业版）",
+    "Web (mobile, remote agents, enterprise, PWA)": "网页版（移动端，远程智能体，企业版，PWA）",
+    "Web (mobile, remote agents, enterprise)": "网页版（移动端，远程智能体，企业版）",
+    "Workspace archived": "工作区已归档",
+    "Workspace Browser": "工作区浏览器",
+    "Workspaces (Archived)": "工作区（已归档）",
+    "You can close this tab and return to your IDE.": "你可以关闭此标签页并返回 IDE。",
+    "Your Chrome tabs": "你的 Chrome 标签页",
+    "You have a banked reset — use it now to restore 100%.": "你有 1 次储备重置额度 — 立即使用即可恢复 100%。",
+    "1 invite": "1 个邀请",
+    "1 project invitation": "1 个项目邀请"
   },
   "patterns": [
     {
@@ -38657,6 +38750,136 @@
     {
       "source": "^Save to:\\s*(.+)$",
       "target": "保存到：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Accept invitation to (.+)$",
+      "target": "接受加入 $1 的邀请",
+      "flags": "u"
+    },
+    {
+      "source": "^Decline invitation to (.+)$",
+      "target": "拒绝加入 $1 的邀请",
+      "flags": "u"
+    },
+    {
+      "source": "^Declined invite to (.+)$",
+      "target": "已拒绝加入 $1 的邀请",
+      "flags": "u"
+    },
+    {
+      "source": "^Added \"(.+)\"\\. Please continue\\.$",
+      "target": "已添加“$1”，请继续。",
+      "flags": "u"
+    },
+    {
+      "source": "^Connected \"(.+)\"\\. Please continue\\.$",
+      "target": "已连接“$1”，请继续。",
+      "flags": "u"
+    },
+    {
+      "source": "^Cancel sending message: (.+)$",
+      "target": "取消发送消息：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Change (.+) model, currently ([^.]+)\\. (.+)$",
+      "target": "更改 $1 模型，当前为 $2。$3",
+      "flags": "u"
+    },
+    {
+      "source": "^Change (.+) model, currently (.+)$",
+      "target": "更改 $1 模型，当前为 $2",
+      "flags": "u"
+    },
+    {
+      "source": "^Choose model for (.+)$",
+      "target": "为 $1 选择模型",
+      "flags": "u"
+    },
+    {
+      "source": "^File exceeds the (\\d+)MB display limit \\((\\d+)MB\\), so it can't be opened or downloaded here\\.$",
+      "target": "文件超过 $1MB 显示上限（当前 $2MB），无法在此打开或下载。",
+      "flags": "u"
+    },
+    {
+      "source": "^Moved queued message to position (\\d+) of (\\d+)$",
+      "target": "已将排队消息移至第 $1 / $2 位",
+      "flags": "u"
+    },
+    {
+      "source": "^Rewind to before (.+)$",
+      "target": "回退到 $1 之前",
+      "flags": "u"
+    },
+    {
+      "source": "^You have (.+) conversations in progress\\. Updating will cancel them and you'll need to manually restart them\\.$",
+      "target": "当前有 $1 个对话正在进行。更新将取消这些对话，之后需要手动重新启动。",
+      "flags": "u"
+    },
+    {
+      "source": "^You have (.+) conversations in progress\\. Updating will interrupt them, and they will automatically resume once the update completes\\.$",
+      "target": "当前有 $1 个对话正在进行。更新会暂时中断它们，并在更新完成后自动恢复。",
+      "flags": "u"
+    },
+    {
+      "source": "^Blocked or slow to embed\\. Open it in (.+) instead\\.$",
+      "target": "内容受限或嵌入加载过慢。改为在 $1 中打开。",
+      "flags": "u"
+    },
+    {
+      "source": "^Open in (.+)$",
+      "target": "在 $1 中打开",
+      "flags": "u"
+    },
+    {
+      "source": "^Couldn't make (.+)$",
+      "target": "无法创建 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to (.+) invitation\\.$",
+      "target": "无法处理邀请（$1）。",
+      "flags": "u"
+    },
+    {
+      "source": "^Hide non-admin \\((.+)\\)$",
+      "target": "隐藏非管理员（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Models for (.+)$",
+      "target": "$1 的可用模型",
+      "flags": "u"
+    },
+    {
+      "source": "^Move this conversation to \"(.+)$",
+      "target": "将此对话移至“$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Thinking effort for (.+)$",
+      "target": "$1 的思考力度",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) invites$",
+      "target": "$1 个邀请",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) project invitations$",
+      "target": "$1 个项目邀请",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+) available$",
+      "target": "可用 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^File exceeds the (\\S+)$",
+      "target": "文件超出限制（$1）",
       "flags": "u"
     }
   ],

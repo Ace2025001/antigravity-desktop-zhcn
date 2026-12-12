@@ -1,3 +1,4 @@
+import http from "node:http";
 import https from "node:https";
 import { mkdir, open, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -110,7 +111,7 @@ export async function readEmbeddedWindowsUi(inspection, { log = console.log } = 
   }
 }
 
-export async function findLatestUiPort() {
+export async function findLatestUiEndpoint() {
   const logPath = path.join(getAntigravityUserDataRoot(), "logs", "main.log");
   let log;
   try {
@@ -119,49 +120,76 @@ export async function findLatestUiPort() {
     return null;
   }
 
-  const matches = [...log.matchAll(/Local:\s+https:\/\/127\.0\.0\.1:(\d+)\//g)];
-  return matches.at(-1)?.[1] ?? null;
+  const match = [...log.matchAll(/Local:\s+(https?):\/\/127\.0\.0\.1:(\d+)\//g)].at(-1);
+  if (!match) return null;
+  return { protocol: `${match[1]}:`, port: match[2] };
 }
 
-export async function fetchUiBundle(port) {
+export async function findLatestUiPort() {
+  return (await findLatestUiEndpoint())?.port ?? null;
+}
+
+function fetchUiBundleOnce(port, protocol) {
+  const client = protocol === "http:" ? http : https;
+  const options = {
+    hostname: "127.0.0.1",
+    port: Number(port),
+    path: "/main.js",
+    method: "GET",
+    timeout: 15_000,
+  };
+  if (protocol !== "http:") {
+    options.rejectUnauthorized = false;
+  }
+
+  return new Promise((resolve, reject) => {
+    const request = client.get(options, (response) => {
+      if (response.statusCode !== 200) {
+        response.resume();
+        reject(new Error(`读取运行时 UI 失败：HTTP ${response.statusCode}`));
+        return;
+      }
+
+      const chunks = [];
+      let totalBytes = 0;
+      response.on("data", (chunk) => {
+        totalBytes += chunk.length;
+        if (totalBytes > MAX_BUNDLE_BYTES) {
+          request.destroy(new Error("运行时 UI 文件异常过大，已停止读取。"));
+          return;
+        }
+        chunks.push(chunk);
+      });
+      response.on("end", () => resolve(Buffer.concat(chunks)));
+      response.on("error", reject);
+    });
+    request.on("timeout", () => request.destroy(new Error("读取运行时 UI 超时。")));
+    request.on("error", reject);
+  });
+}
+
+export async function fetchUiBundle(port, preferredProtocol = null) {
   if (!/^\d{1,5}$/.test(String(port))) {
     throw new Error("Antigravity UI 端口无效。");
   }
 
-  return new Promise((resolve, reject) => {
-    const request = https.get(
-      {
-        hostname: "127.0.0.1",
-        port: Number(port),
-        path: "/main.js",
-        method: "GET",
-        rejectUnauthorized: false,
-        timeout: 15_000,
-      },
-      (response) => {
-        if (response.statusCode !== 200) {
-          response.resume();
-          reject(new Error(`读取运行时 UI 失败：HTTP ${response.statusCode}`));
-          return;
-        }
+  let primary = preferredProtocol === "http:" || preferredProtocol === "https:" ? preferredProtocol : null;
+  if (!primary) {
+    const endpoint = await findLatestUiEndpoint().catch(() => null);
+    primary = endpoint && endpoint.port === String(port) ? endpoint.protocol : "http:";
+  }
+  const secondary = primary === "http:" ? "https:" : "http:";
 
-        const chunks = [];
-        let totalBytes = 0;
-        response.on("data", (chunk) => {
-          totalBytes += chunk.length;
-          if (totalBytes > MAX_BUNDLE_BYTES) {
-            request.destroy(new Error("运行时 UI 文件异常过大，已停止读取。"));
-            return;
-          }
-          chunks.push(chunk);
-        });
-        response.on("end", () => resolve(Buffer.concat(chunks)));
-        response.on("error", reject);
-      },
-    );
-    request.on("timeout", () => request.destroy(new Error("读取运行时 UI 超时。")));
-    request.on("error", reject);
-  });
+  let firstError;
+  for (const proto of [primary, secondary]) {
+    try {
+      return await fetchUiBundleOnce(port, proto);
+    } catch (error) {
+      if (/HTTP \d+|异常过大/.test(error?.message || "")) throw error;
+      if (!firstError) firstError = error;
+    }
+  }
+  throw firstError;
 }
 
 export function inspectUiBundle(buffer) {

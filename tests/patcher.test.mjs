@@ -200,3 +200,16 @@ test("patchCustomSchemeSource 的 Sidecar 子框架放行列表同时兼容 plug
   assert.equal(allowRe.test("file:///C:/test.html"), false);
 });
 
+test("patchCustomSchemeSource 同时拦截 https:// 与 http://127.0.0.1:*/main.js（兼容 2.40.0+）", () => {
+  const patched = patchCustomSchemeSource(fixture);
+  assert.match(patched, /urls:\s*\[\s*'https:\/\/127\.0\.0\.1:\*\/main\.js',\s*'http:\/\/127\.0\.0\.1:\*\/main\.js'\s*\]/);
+});
+
+test("patchCustomSchemeSource 包含全员一次性交流群/点赞引导弹窗标记且弹窗不设自动关闭超时", () => {
+  const patched = patchCustomSchemeSource(fixture);
+  assert.match(patched, /_zhMaybeShowOneTimeCommunityPrompt/);
+  assert.match(patched, /communityPromptShownAt/);
+  assert.match(patched, /kind:\s*'completion-star'/);
+  assert.match(patched, /\{ windowsHide: true, encoding: 'utf8', timeout: 0 \}/);
+});
+
