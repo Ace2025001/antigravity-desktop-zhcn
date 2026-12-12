@@ -25,9 +25,13 @@ import { readInstallState, writeInstallState } from "../src/lib/state.mjs";
 import { gracefulCloseAntigravity, launchAntigravity } from "../src/lib/processes.mjs";
 import { clientProcesses } from "../src/lib/close-client.mjs";
 import { applyAutoFollowSetting } from "../src/lib/auto-follow-task.mjs";
+import { writePackHookMetadata } from "../src/lib/self-update.mjs";
 import { readUserSettings } from "../src/lib/user-settings.mjs";
 
-const syncAutoFollow = async () => applyAutoFollowSetting((await readUserSettings()).settings).catch(() => {});
+const syncAutoFollow = async () => {
+  await applyAutoFollowSetting((await readUserSettings()).settings).catch(() => {});
+  await writePackHookMetadata().catch(() => {});
+};
 
 const execFileAsync = promisify(execFile);
 const CUSTOM_SCHEME_PATH = "dist/customScheme.js";
