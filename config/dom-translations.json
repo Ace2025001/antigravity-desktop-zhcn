@@ -17811,7 +17811,12 @@
     "1 invite": "1 个邀请",
     "1 project invitation": "1 个项目邀请",
     "Interactive guide to design, create, verify, and troubleshoot scheduled background automations. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\") or diagnose why an existing scheduled automation missed or failed to deliver. Also triggered by the /automation slash command.": "用于设计、创建、验证和排查后台定时自动化任务的交互式指南。当用户想要创建自动化或周期性定时任务（例如“每天早上汇总邮件”、“每周一发送待办清单”），或排查已有定时任务为何漏跑或投递失败时使用此技能。也可通过 /automation 斜杠命令触发。",
-    "Use this skill to connect to the Chrome DevTools UI for interactive debugging, UI/UX review, Q&A, showing elements/network requests/panels to the user, inspecting the user's current DevTools selection, and addressing or watching for DevTools UI comment threads.": "用于连接 Chrome DevTools 界面进行交互式调试、UI/UX 评审、问答、向用户展示元素/网络请求/面板、查看用户当前在 DevTools 中选中的对象，以及处理或监听 DevTools 界面评论串。"
+    "Use this skill to connect to the Chrome DevTools UI for interactive debugging, UI/UX review, Q&A, showing elements/network requests/panels to the user, inspecting the user's current DevTools selection, and addressing or watching for DevTools UI comment threads.": "用于连接 Chrome DevTools 界面进行交互式调试、UI/UX 评审、问答、向用户展示元素/网络请求/面板、查看用户当前在 DevTools 中选中的对象，以及处理或监听 DevTools 界面评论串。",
+    "A customization failed to load": "有 1 个自定义配置加载失败",
+    "1 MCP server failed to start": "1 个 MCP 服务器启动失败",
+    "Running computer task…": "正在运行电脑操作任务…",
+    "In review · waiting on reviewers": "审核中 · 等待评审人",
+    "Declined invite": "已拒绝邀请"
   },
   "patterns": [
     {
@@ -38892,6 +38897,1366 @@
     {
       "source": "^Use this skill to connect to the Chrome DevTools UI[\\s\\S]*$",
       "target": "用于连接 Chrome DevTools 界面进行交互式调试、UI/UX 评审、问答、向用户展示元素/网络请求/面板、查看用户当前在 DevTools 中选中的对象，以及处理或监听 DevTools 界面评论串。",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) subagents?$",
+      "target": "已找到 $1 个子智能体",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) agents?$",
+      "target": "已找到 $1 个智能体",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) files?$",
+      "target": "已找到 $1 个文件",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) match(?:es)?$",
+      "target": "已找到 $1 个匹配项",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) results?$",
+      "target": "已找到 $1 条结果",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) items?$",
+      "target": "已找到 $1 个项目",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) issues?$",
+      "target": "已找到 $1 个问题",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) extensions?$",
+      "target": "已找到 $1 个扩展",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) plugins?$",
+      "target": "已找到 $1 个插件",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) rules?$",
+      "target": "已找到 $1 条规则",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) skills?$",
+      "target": "已找到 $1 项技能",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) workflows?$",
+      "target": "已找到 $1 个工作流",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) conversations?$",
+      "target": "已找到 $1 个对话",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) servers?$",
+      "target": "已找到 $1 个服务器",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) tools?$",
+      "target": "已找到 $1 个工具",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) threads?$",
+      "target": "已找到 $1 个会话线程",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) changes?$",
+      "target": "已找到 $1 处更改",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) errors?$",
+      "target": "已找到 $1 个错误",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) warnings?$",
+      "target": "已找到 $1 个警告",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) occurrences?$",
+      "target": "已找到 $1 处出现",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) references?$",
+      "target": "已找到 $1 个引用",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) definitions?$",
+      "target": "已找到 $1 个定义",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) symbols?$",
+      "target": "已找到 $1 个符号",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) ports?$",
+      "target": "已找到 $1 个端口",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) processes?$",
+      "target": "已找到 $1 个进程",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) tabs?$",
+      "target": "已找到 $1 个标签页",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) pages?$",
+      "target": "已找到 $1 个页面",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) windows?$",
+      "target": "已找到 $1 个窗口",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) lines?$",
+      "target": "已找到 $1 行",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) blocks?$",
+      "target": "已找到 $1 个代码块",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) steps?$",
+      "target": "已找到 $1 个步骤",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) tasks?$",
+      "target": "已找到 $1 个任务",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) director(?:y|ies)$",
+      "target": "已找到 $1 个文件夹",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) folders?$",
+      "target": "已找到 $1 个文件夹",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) entr(?:y|ies)$",
+      "target": "已找到 $1 条记录",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) records?$",
+      "target": "已找到 $1 条记录",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) candidates?$",
+      "target": "已找到 $1 个候选项",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) endpoints?$",
+      "target": "已找到 $1 个端点",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) handlers?$",
+      "target": "已找到 $1 个处理器",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) hooks?$",
+      "target": "已找到 $1 个钩子",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) commands?$",
+      "target": "已找到 $1 条命令",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) variables?$",
+      "target": "已找到 $1 个变量",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) keys?$",
+      "target": "已找到 $1 个密钥",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) secrets?$",
+      "target": "已找到 $1 个机密项",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) tokens?$",
+      "target": "已找到 $1 个令牌",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) accounts?$",
+      "target": "已找到 $1 个账号",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) projects?$",
+      "target": "已找到 $1 个项目",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) workspaces?$",
+      "target": "已找到 $1 个工作区",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) environments?$",
+      "target": "已找到 $1 个环境",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) comments?$",
+      "target": "已找到 $1 条评论",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) annotations?$",
+      "target": "已找到 $1 条批注",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) models?$",
+      "target": "已找到 $1 个模型",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) memor(?:y|ies)$",
+      "target": "已找到 $1 条记忆",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) artifacts?$",
+      "target": "已找到 $1 个产物",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) sessions?$",
+      "target": "已找到 $1 个会话",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) hosts?$",
+      "target": "已找到 $1 个主机",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) domains?$",
+      "target": "已找到 $1 个域名",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) cookies?$",
+      "target": "已找到 $1 条 Cookie",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) images?$",
+      "target": "已找到 $1 张图片",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) snippets?$",
+      "target": "已找到 $1 个片段",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) diffs?$",
+      "target": "已找到 $1 处差异",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) commits?$",
+      "target": "已找到 $1 次提交",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) branches?$",
+      "target": "已找到 $1 个分支",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (\\d+) tags?$",
+      "target": "已找到 $1 个标签",
+      "flags": "u"
+    },
+    {
+      "source": "^Your quota for (.+?) will reset on (.+?)\\. Switch to another available model to continue\\.$",
+      "target": "你的 $1 配额将于 $2 重置。请切换到其他可用模型以继续。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your quota for this model will reset on (.+?)\\. Switch to another available model to continue\\.$",
+      "target": "此模型的配额将于 $1 重置。请切换到其他可用模型以继续。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your quota for (.+?) has been reached\\. Switch to another available model to continue\\.$",
+      "target": "你的 $1 配额已达上限。请切换到其他可用模型以继续。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your quota for this model has been reached\\. Switch to another available model to continue\\.$",
+      "target": "此模型的配额已达上限。请切换到其他可用模型以继续。",
+      "flags": "u"
+    },
+    {
+      "source": "^You need at least (\\d+) AI Credits to send messages\\. To continue using (.+?) now, purchase more AI Credits\\.$",
+      "target": "你还需要至少 $1 个 AI 点数才能继续发送消息。若要立即继续使用 $2，请购买更多 AI 点数。",
+      "flags": "u"
+    },
+    {
+      "source": "^You need at least (\\d+) AI Credits to send messages\\. To continue using this model now, purchase more AI Credits\\.$",
+      "target": "你还需要至少 $1 个 AI 点数才能继续发送消息。若要立即继续使用此模型，请购买更多 AI 点数。",
+      "flags": "u"
+    },
+    {
+      "source": "^You need more AI Credits to send messages\\. To continue using (.+?) now, purchase more AI Credits\\.$",
+      "target": "你需要更多 AI 点数才能继续发送消息。若要立即继续使用 $1，请购买更多 AI 点数。",
+      "flags": "u"
+    },
+    {
+      "source": "^You need more AI Credits to send messages\\. To continue using this model now, purchase more AI Credits\\.$",
+      "target": "你需要更多 AI 点数才能继续发送消息。若要立即继续使用此模型，请购买更多 AI 点数。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your 5-hour usage limit has been reached\\. It will refresh on (.+?)\\.$",
+      "target": "已达到 5 小时使用上限，将于 $1 刷新。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your plan's baseline quota will refresh on (.+?)\\.$",
+      "target": "你的方案基线配额将于 $1 刷新。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your quota for (.+?) will reset on (.+?)\\.$",
+      "target": "你的 $1 配额将于 $2 重置。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your quota for this model will reset on (.+?)\\.$",
+      "target": "此模型的配额将于 $1 重置。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) is no longer available\\. Runs use (.+?) instead\\.$",
+      "target": "$1 已不再可用，后续运行将改用 $2。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) is no longer available\\. Runs will fail until you pick another model\\.$",
+      "target": "$1 已不再可用。在你选择其他模型前，运行将会失败。",
+      "flags": "u"
+    },
+    {
+      "source": "^Showing latest (\\d+) computer steps$",
+      "target": "显示最近 $1 个电脑操作步骤",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) browser steps?$",
+      "target": "$1 个浏览器步骤",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) computer steps?$",
+      "target": "$1 个电脑操作步骤",
+      "flags": "u"
+    },
+    {
+      "source": "^The preview did not respond on port (\\d+)\\.$",
+      "target": "端口 $1 上的预览未响应。",
+      "flags": "u"
+    },
+    {
+      "source": "^Nothing is running on port (\\d+)$",
+      "target": "端口 $1 上没有正在运行的服务",
+      "flags": "u"
+    },
+    {
+      "source": "^No server is listening on port (\\d+) inside the (.+?) workspace\\. Start it, or ask the agent to, then retry\\.$",
+      "target": "$2 工作区内的端口 $1 上没有监听中的服务器。请启动服务（或让智能体启动）后重试。",
+      "flags": "u"
+    },
+    {
+      "source": "^Resume the conversation to start its workspace again, then start the server on port (\\d+) and retry\\.$",
+      "target": "恢复该对话以重新启动其工作区，然后在端口 $1 上启动服务器后重试。",
+      "flags": "u"
+    },
+    {
+      "source": "^Live preview unavailable \\u00b7 (.+)$",
+      "target": "实时预览不可用 · $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Stopped voice chat \\u00b7 (.+)$",
+      "target": "已停止语音对话 · $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Downloads,\\s*(.+)$",
+      "target": "下载，$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) download progress$",
+      "target": "$1 下载进度",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) wants to connect to a HID device$",
+      "target": "$1 请求连接到 HID 设备",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) wants to connect to a USB device$",
+      "target": "$1 请求连接到 USB 设备",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) wants to connect to a serial port$",
+      "target": "$1 请求连接到串行端口",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) refused to connect\\.$",
+      "target": "$1 拒绝了连接。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) took too long to respond\\.$",
+      "target": "$1 响应时间过长。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) could not find the requested page\\.$",
+      "target": "$1 找不到请求的页面。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) is currently unable to handle this request\\.$",
+      "target": "$1 目前无法处理此请求。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) normally uses encryption to protect your information\\. When the browser tried to connect to (.+?) this time, the website sent back unusual and incorrect credentials\\. (.+)$",
+      "target": "$1 通常使用加密技术来保护你的信息。此次浏览器尝试连接 $2 时，该网站发回了异常且不正确的凭据。$3",
+      "flags": "u"
+    },
+    {
+      "source": "^this site normally uses encryption to protect your information\\. When the browser tried to connect to this site this time, the website sent back unusual and incorrect credentials\\. (.+)$",
+      "target": "此网站通常使用加密技术来保护你的信息。此次浏览器尝试连接此网站时，该网站发回了异常且不正确的凭据。$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Proceed to (.+?) \\(unsafe\\)$",
+      "target": "继续前往 $1（不安全）",
+      "flags": "u"
+    },
+    {
+      "source": "^Using system default microphone$",
+      "target": "正在使用系统默认麦克风",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) of (\\d+) steps done$",
+      "target": "已完成 $1 / $2 步",
+      "flags": "u"
+    },
+    {
+      "source": "^\\((\\d+) steps?\\)$",
+      "target": "（$1 步）",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) subagents?$",
+      "target": "$1 个子智能体",
+      "flags": "u"
+    },
+    {
+      "source": "^\\((\\d+) subagents?\\)$",
+      "target": "（$1 个子智能体）",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) questions?$",
+      "target": "$1 个问题",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) tasks? running$",
+      "target": "$1 个任务运行中",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) waiting on you$",
+      "target": "$1 个等待你处理",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) needing your input$",
+      "target": "$1 个需要你输入",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) agents are busy$",
+      "target": "$1 个智能体忙碌中",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) agents?$",
+      "target": "$1 个智能体",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) turns?$",
+      "target": "$1 轮对话",
+      "flags": "u"
+    },
+    {
+      "source": "^Stopped (\\d+) agents? \\u00b7 Always-allowed apps unchanged$",
+      "target": "已停止 $1 个智能体 · 始终允许的应用保持不变",
+      "flags": "u"
+    },
+    {
+      "source": "^Messaged (.+)$",
+      "target": "已向 $1 发送消息",
+      "flags": "u"
+    },
+    {
+      "source": "^Messaging (.+)$",
+      "target": "正在向 $1 发送消息",
+      "flags": "u"
+    },
+    {
+      "source": "^Message (.+)$",
+      "target": "给 $1 发消息",
+      "flags": "u"
+    },
+    {
+      "source": "^Topic: (.+)$",
+      "target": "主题：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Rejected (.+)$",
+      "target": "已拒绝：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Canceled (.+)$",
+      "target": "已取消：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Interrupted (.+)$",
+      "target": "已中断：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Dismiss: (.+)$",
+      "target": "忽略：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Dismissed: (.+)$",
+      "target": "已忽略：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\u00b7 This computer \\u00b7 Same conversation$",
+      "target": "$1 · 本机 · 同一对话",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\u00b7 This computer$",
+      "target": "$1 · 本机",
+      "flags": "u"
+    },
+    {
+      "source": "^Joined (.+)$",
+      "target": "已加入 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Send now: (.+)$",
+      "target": "立即发送：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Edit: (.+)$",
+      "target": "编辑：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Delete: (.+)$",
+      "target": "删除：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Reorder: (.+)$",
+      "target": "重新排序：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) is offline$",
+      "target": "$1 处于离线状态",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) is offline\\.$",
+      "target": "$1 处于离线状态。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), Offline$",
+      "target": "$1，离线",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), (.+?), Offline$",
+      "target": "$1，$2，离线",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) is not responding\\.$",
+      "target": "$1 未响应。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) is read-only\\.$",
+      "target": "$1 为只读状态。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) is minimized$",
+      "target": "$1 已最小化",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) runs an older version of Antigravity\\.$",
+      "target": "$1 运行的是旧版本 Antigravity。",
+      "flags": "u"
+    },
+    {
+      "source": "^Update Antigravity on (.+?) to continue here\\.$",
+      "target": "请更新 $1 上的 Antigravity 以在此处继续。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\u00b7 Connected$",
+      "target": "$1 · 已连接",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\u00b7 Expired$",
+      "target": "$1 · 已过期",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\u00b7 Not signed in$",
+      "target": "$1 · 未登录",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\u00b7 paused$",
+      "target": "$1 · 已暂停",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\u00b7 sign in for more$",
+      "target": "$1 · 登录以查看更多",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), Blocked$",
+      "target": "$1，已屏蔽",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), Disabled$",
+      "target": "$1，已禁用",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), Installed$",
+      "target": "$1，已安装",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), Installing$",
+      "target": "$1，正在安装",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), setup required$",
+      "target": "$1，需要配置",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), error$",
+      "target": "$1，出错",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), read-only$",
+      "target": "$1，只读",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) installed$",
+      "target": "$1 已安装",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) failed$",
+      "target": "$1 失败",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) added$",
+      "target": "已添加 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\(Default\\)$",
+      "target": "$1（默认）",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\(experimental\\)$",
+      "target": "$1（实验性）",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\(latest\\)$",
+      "target": "$1（最新）",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\(unavailable\\)$",
+      "target": "$1（不可用）",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\(Archived\\)$",
+      "target": "$1（已归档）",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\(Disabled\\)$",
+      "target": "$1（已禁用）",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\(write-in\\)$",
+      "target": "$1（手动输入）",
+      "flags": "u"
+    },
+    {
+      "source": "^Delete all (.+?) data$",
+      "target": "删除全部 $1 数据",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) Data$",
+      "target": "$1 数据",
+      "flags": "u"
+    },
+    {
+      "source": "^the default (.+?) account$",
+      "target": "默认的 $1 账号",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) is now the default account$",
+      "target": "$1 现已设为默认账号",
+      "flags": "u"
+    },
+    {
+      "source": "^Make (.+?) the default (.+?) account$",
+      "target": "将 $1 设为默认 $2 账号",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) needs you to sign in before it can be used\\.$",
+      "target": "$1 需要你先登录后才能使用。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) needs a few details from you before it can run\\.$",
+      "target": "$1 需要你先填写几项信息才能运行。",
+      "flags": "u"
+    },
+    {
+      "source": "^MCP server (.+?) requires authentication: sign in to \"([^\"]+)\" in the Accounts section of plugin \"([^\"]*)\"$",
+      "target": "MCP 服务器 $1 需要身份验证：请在插件“$3”的“账号”部分登录“$2”",
+      "flags": "u"
+    },
+    {
+      "source": "^MCP server (.+?) requires authentication$",
+      "target": "MCP 服务器 $1 需要身份验证",
+      "flags": "u"
+    },
+    {
+      "source": "^MCP server \"([^\"]+)\" does not have a remote configuration\\.$",
+      "target": "MCP 服务器“$1”没有远程配置。",
+      "flags": "u"
+    },
+    {
+      "source": "^MCP server \"([^\"]+)\" does not have a supported configuration\\.$",
+      "target": "MCP 服务器“$1”没有受支持的配置。",
+      "flags": "u"
+    },
+    {
+      "source": "^MCP server \"([^\"]+)\" does not have any installation commands\\.$",
+      "target": "MCP 服务器“$1”没有任何安装命令。",
+      "flags": "u"
+    },
+    {
+      "source": "^MCP server \"([^\"]+)\" not found in the store\\.$",
+      "target": "商店中未找到 MCP 服务器“$1”。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) may have looser code review\\. Review (?:its|their) contents before adding the bundle\\.$",
+      "target": "$1 的代码审查可能较宽松。添加该扩展包前请先检查其内容。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) couldn't save this choice\\. Choose an option below instead\\.$",
+      "target": "$1 无法保存此选择，请改选下方的其他选项。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) couldn't save this change\\. Try again\\.$",
+      "target": "$1 无法保存此更改，请重试。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) needs (.+?) to use your computer\\.$",
+      "target": "$1 需要 $2 权限才能使用你的电脑。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) needs both permissions to use your computer\\.$",
+      "target": "$1 需要同时获得这两项权限才能使用你的电脑。",
+      "flags": "u"
+    },
+    {
+      "source": "^Agents created by (.+?) run in a dedicated workspace with its own permissions, which you can change anytime in the workspace settings page\\. On top of those defaults, (.+?) requests the access below\\.$",
+      "target": "由 $1 创建的智能体会在独立工作区中运行并拥有各自权限，你可随时在工作区设置页调整。在默认权限基础上，$2 还请求以下访问权限。",
+      "flags": "u"
+    },
+    {
+      "source": "^Agents created by (.+?) run in a dedicated project with its own permissions, which you can change anytime in the project settings page\\. On top of those defaults, (.+?) requests the access below\\.$",
+      "target": "由 $1 创建的智能体会在独立项目中运行并拥有各自权限，你可随时在项目设置页调整。在默认权限基础上，$2 还请求以下访问权限。",
+      "flags": "u"
+    },
+    {
+      "source": "^Controls permissions for (.+)$",
+      "target": "控制 $1 的权限",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) could not be stopped: (.+)$",
+      "target": "无法停止 $1：$2",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) MCP servers? failed to start$",
+      "target": "$1 个 MCP 服务器启动失败",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) customizations? failed to load$",
+      "target": "$1 个自定义配置加载失败",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) skills? uploaded to Remote$",
+      "target": "已向远程上传 $1 项技能",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) uploaded to Remote$",
+      "target": "已将 $1 上传到远程",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) file uploads are not currently supported in remote mode$",
+      "target": "远程模式暂不支持上传 $1 文件",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) rules? exceeded the rules budget and (?:was|were) demoted from full inline content to a file-path pointer\\.$",
+      "target": "$1 条规则超出了规则预算，已从完整内联内容降级为文件路径指针。",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) items? in (.+?) exceeded the customization budget and (?:was|were) excluded from context\\.$",
+      "target": "$2 中的 $1 项超出了自定义预算，未纳入上下文。",
+      "flags": "u"
+    },
+    {
+      "source": "^A file already exists at (.+?)\\.$",
+      "target": "$1 处已存在同名文件。",
+      "flags": "u"
+    },
+    {
+      "source": "^File exceeds the (\\d+(?:\\.\\d+)?)MB display limit \\((\\d+(?:\\.\\d+)?)MB\\), so it can't be opened or downloaded here\\.$",
+      "target": "文件超出 $1 MB 的显示限制（当前为 $2 MB），无法在此处打开或下载。",
+      "flags": "u"
+    },
+    {
+      "source": "^Web search prioritized results from (.+?)\\. The LLM decided that this would yield the best results\\. If this is not desired, you can simply tell the agent to search without a domain filter\\.$",
+      "target": "网页搜索已优先筛选来自 $1 的结果（模型认为这样能获得最佳结果）。若无需限定来源，直接告诉智能体不使用域名过滤搜索即可。",
+      "flags": "u"
+    },
+    {
+      "source": "^Generating with (.+?) \\u{1F34C}$",
+      "target": "正在使用 $1 生成 🍌",
+      "flags": "u"
+    },
+    {
+      "source": "^Generated with (.+?) \\u{1F34C}$",
+      "target": "已使用 $1 生成 🍌",
+      "flags": "u"
+    },
+    {
+      "source": "^Generate with (.+?) \\u{1F34C}$",
+      "target": "使用 $1 生成 🍌",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) annotations? on page (\\d+)$",
+      "target": "第 $2 页上有 $1 条批注",
+      "flags": "u"
+    },
+    {
+      "source": "^\"([^\"]+)\" not found on page (\\d+)$",
+      "target": "第 $2 页未找到“$1”",
+      "flags": "u"
+    },
+    {
+      "source": "^In review \\u00b7 Code-Review ([+-]?\\d+)$",
+      "target": "审核中 · 代码评审 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Approved \\u00b7 Code-Review \\+(\\d+)$",
+      "target": "已通过 · 代码评审 +$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Generating (.+?) name took > 7 seconds$",
+      "target": "生成 $1 名称耗时超过 7 秒",
+      "flags": "u"
+    },
+    {
+      "source": "^Current parameter: (.+?)\\. Active workspace URI: (.+)$",
+      "target": "当前参数：$1。活动工作区 URI：$2",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), voice (\\d+) of (\\d+)$",
+      "target": "$1，第 $2 / $3 个语音",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)… Text truncated, use headings to navigate\\.$",
+      "target": "$1… 文本已截断，请使用标题导航。",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) tools? enabled$",
+      "target": "已启用 $1 个工具",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) tools? disabled$",
+      "target": "已禁用 $1 个工具",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) tools?$",
+      "target": "$1 个工具",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) lines? added,\\s*(\\d+) lines? removed$",
+      "target": "新增 $1 行，删除 $2 行",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) comments?$",
+      "target": "$1 条评论",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) users?$",
+      "target": "$1 位用户",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) accounts?$",
+      "target": "$1 个账号",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) sites?$",
+      "target": "$1 个站点",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) items?$",
+      "target": "$1 项",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) rows?$",
+      "target": "$1 行",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) chunks?$",
+      "target": "$1 个片段",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) actions?$",
+      "target": "$1 个操作",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) hidden hosts?$",
+      "target": "$1 个隐藏主机",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) more$",
+      "target": "还有 $1 项",
+      "flags": "u"
+    },
+    {
+      "source": "^, \\+(\\d+) more$",
+      "target": "，还有 $1 项",
+      "flags": "u"
+    },
+    {
+      "source": "^\\u00b7 \\+(\\d+) more$",
+      "target": "· 还有 $1 项",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) seconds$",
+      "target": "$1 秒",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) unresolved$",
+      "target": "$1 条未解决",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) selected$",
+      "target": "已选择 $1 项",
+      "flags": "u"
+    },
+    {
+      "source": "^Review (\\d+) comments?$",
+      "target": "查看 $1 条评论",
+      "flags": "u"
+    },
+    {
+      "source": "^Blocked: (.+)$",
+      "target": "已屏蔽：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Mode: (.+)$",
+      "target": "模式：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Model: (.+)$",
+      "target": "模型：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Project: (.+)$",
+      "target": "项目：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Domains: (.+)$",
+      "target": "域名：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Organization: (.+)$",
+      "target": "组织：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Environment: (.+)$",
+      "target": "环境：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Tool: (.+)$",
+      "target": "工具：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Image: (.+)$",
+      "target": "图片：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Rule (\\d+)$",
+      "target": "规则 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^UI Plugin (\\d+)$",
+      "target": "界面插件 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Chunk (\\d+)$",
+      "target": "片段 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^SSH Config \\((.+?)\\)$",
+      "target": "SSH 配置（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Connect GitHub: (.+)$",
+      "target": "连接 GitHub：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?): Connect GitHub$",
+      "target": "$1：连接 GitHub",
+      "flags": "u"
+    },
+    {
+      "source": "^Trust (.+)$",
+      "target": "信任 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Untrust (.+)$",
+      "target": "取消信任 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Enabling (.+)$",
+      "target": "正在启用 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Stopping (.+)$",
+      "target": "正在停止 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Closed (.+)$",
+      "target": "已关闭 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Uploading (.+)$",
+      "target": "正在上传 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Opening (.+)$",
+      "target": "正在打开 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Applied (.+)$",
+      "target": "已应用 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Toggle (.+)$",
+      "target": "切换 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Mute (.+)$",
+      "target": "静音 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Unmute (.+)$",
+      "target": "取消静音 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Focus (.+)$",
+      "target": "聚焦 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Inspect (.+)$",
+      "target": "检查 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Capture (.+)$",
+      "target": "截取 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Press (.+)$",
+      "target": "按下 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Listing (.+)$",
+      "target": "正在列出 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Running: (.+)$",
+      "target": "正在运行：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Can't access \"([^\"]+)\"$",
+      "target": "无法访问“$1”",
+      "flags": "u"
+    },
+    {
+      "source": "^Are you sure you want to delete the hook \"([^\"]+)\"\\?$",
+      "target": "确定要删除钩子“$1”吗？",
+      "flags": "u"
+    },
+    {
+      "source": "^Using (.+)$",
+      "target": "正在使用 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^MCP error ([^:]+): (.+)$",
+      "target": "MCP 错误（$1）：$2",
+      "flags": "u"
+    },
+    {
+      "source": "^MCP error: (.+)$",
+      "target": "MCP 错误：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) waits while you use its tab; other agents keep working\\. Select Done to hand the tab back\\.$",
+      "target": "$1 将在你使用该标签页期间暂停等待；其他智能体将继续工作。完成后请点击“完成”交还标签页。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) has stopped; other agents keep working\\. The tab is yours until you select Done\\.$",
+      "target": "$1 已停止；其他智能体将继续工作。在你点击“完成”前，此标签页由你控制。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), review project invitations$",
+      "target": "$1，查看项目邀请",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) header$",
+      "target": "$1 标题栏",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) uploaded$",
+      "target": "已上传 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^An embedded page at (.+?) says$",
+      "target": "位于 $1 的嵌入式页面提示",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) says$",
+      "target": "$1 提示",
+      "flags": "u"
+    },
+    {
+      "source": "^\\.\\.\\. \\(\\+(\\d+) more\\)$",
+      "target": "…（还有 $1 项）",
+      "flags": "u"
+    },
+    {
+      "source": "^\\(line (\\d+)\\)$",
+      "target": "（第 $1 行）",
+      "flags": "u"
+    },
+    {
+      "source": "^\"([^\"]+)\" \\(trigger ID: (.+?)\\)$",
+      "target": "“$1”（触发器 ID：$2）",
+      "flags": "u"
+    },
+    {
+      "source": "^trigger ID (.+)$",
+      "target": "触发器 ID $1",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) / (\\d+) rows$",
+      "target": "第 $1 / $2 行",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) is managed by the (.+?) automation and can only be deleted by deleting that automation\\.$",
+      "target": "该$1由「$2」自动化任务托管，仅可通过删除该自动化来删除。",
       "flags": "u"
     }
   ],

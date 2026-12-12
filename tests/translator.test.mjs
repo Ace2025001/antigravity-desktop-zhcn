@@ -5752,3 +5752,67 @@ test("covers From-settings/workflow, Using browser Thinking, and I8c split-DOM p
   assert.ok(commLink, "汉化中心必须存在交流群链接");
   assert.equal(commLink.href, "https://github.com/Ace2025001");
 });
+
+test("2.40.0 comprehensive dynamic variables, Found-N tool outputs, and JSX source patches", async () => {
+  const current = await loadDomTranslations();
+
+  // 1. Found N <entity> and backend tool output patterns
+  assert.equal(translateDictionaryValue("Found 9 subagents", current), "已找到 9 个子智能体");
+  assert.equal(translateDictionaryValue("Found 1 subagent", current), "已找到 1 个子智能体");
+  assert.equal(translateDictionaryValue("Found 42 files", current), "已找到 42 个文件");
+  assert.equal(translateDictionaryValue("Found 3 matches", current), "已找到 3 个匹配项");
+
+  // 2. Dynamic durations & quota strings
+  assert.equal(translateDictionaryValue("Out of quota · resets in 2h 15m", current), "配额已用尽 · 将在 2 小时 15 分钟后重置");
+  assert.equal(translateDictionaryValue("2d 3h 15m left", current), "剩余 2 天 3 小时 15 分钟");
+  assert.equal(translateDictionaryValue("30s left", current), "剩余 30 秒");
+  assert.equal(translateDictionaryValue("Up 5m", current), "已持续 5 分钟");
+
+  // 3. Port preview, agent status, rules/customization budget, MCP auth
+  assert.equal(translateDictionaryValue("The preview did not respond on port 3000.", current), "端口 3000 上的预览未响应。");
+  assert.equal(
+    translateDictionaryValue("No server is listening on port 5173 inside the local workspace. Start it, or ask the agent to, then retry.", current),
+    "local 工作区内的端口 5173 上没有监听中的服务器。请启动服务（或让智能体启动）后重试。"
+  );
+  assert.equal(
+    translateDictionaryValue("Stopped 2 agents · Always-allowed apps unchanged", current),
+    "已停止 2 个智能体 · 始终允许的应用保持不变"
+  );
+  assert.equal(translateDictionaryValue("3 of 7 steps done", current), "已完成 3 / 7 步");
+  assert.equal(translateDictionaryValue("2 MCP servers failed to start", current), "2 个 MCP 服务器启动失败");
+  assert.equal(translateDictionaryValue("3 skills uploaded to Remote", current), "已向远程上传 3 项技能");
+  assert.equal(
+    translateDictionaryValue("1 rule exceeded the rules budget and was demoted from full inline content to a file-path pointer.", current),
+    "1 条规则超出了规则预算，已从完整内联内容降级为文件路径指针。"
+  );
+  assert.equal(translateDictionaryValue('MCP server figma requires authentication: sign in to "work" in the Accounts section of plugin "Figma"', current), "MCP 服务器 figma 需要身份验证：请在插件“Figma”的“账号”部分登录“work”");
+  assert.equal(translateDictionaryValue("(line 42)", current), "（第 42 行）");
+  assert.equal(translateDictionaryValue("... (+5 more)", current), "…（还有 5 项）");
+  assert.equal(translateDictionaryValue('"Daily" (trigger ID: job-1)', current), "“Daily”（触发器 ID：job-1）");
+
+  // 4. 2.40.0 Source-level patches (C0b + concat quota, Keep track AI Credits, File exceeds multiline, JSX <strong> dialogs)
+  const syntheticBundle = [
+    'var C0b=(a,b,c,d,f,g,h)=>{if(g)return a=a?.trim(),b&&(b=new Date(b),!Number.isNaN(b.getTime()))?(b=b.toLocaleString(),',
+    'a?"Your quota for "+a+" will reset on "+b+". Switch to another available model to continue.":"Your quota for this model will reset on "+b+". Switch to another available model to continue."):a?"Your quota for "+a+" has been reached. Switch to another available model to continue.":"Your quota for this model has been reached. Switch to another available model to continue.";g=[];var k=d!==void 0;k&&c&&(f===void 0||d<f)&&(f?a?g.push("You need at least "+String(f)+" AI Credits to send messages. To continue using "+',
+    'a+" now, purchase more AI Credits."):g.push("You need at least "+String(f)+" AI Credits to send messages. To continue using this model now, purchase more AI Credits."):a?g.push("You need more AI Credits to send messages. To continue using "+a+" now, purchase more AI Credits."):g.push("You need more AI Credits to send messages. To continue using this model now, purchase more AI Credits."));if(h)if(b)try{let l=new Date(b);if(Number.isNaN(l.getTime()))g.push("Your 5-hour usage limit has been reached.");',
+    'else{let m="Your 5-hour usage limit has been reached. It will refresh on "+l.toLocaleString()+".";g.push(m)}}catch(l){console.warn("Failed to parse quota reset timestamp",l),g.push("Your 5-hour usage limit has been reached.")}else g.push("Your 5-hour usage limit has been reached.");else if(b)try{let l="Your plan\'s baseline quota will refresh on "+(new Date(b)).toLocaleString()+".";g.push(l)}catch(l){console.warn("Failed to parse quota reset timestamp",l)}k&&!c&&g.push("To continue using this model now, enable AI Credit overages.");',
+    'return g.join(" ")};',
+    'var x1=F.createElement(F.Fragment,null," Keep track of your current AI Credits in the"," ",F.createElement("button",{type:"button",className:"text-blue-400",onClick:d},"Models Tab"),".");',
+    'var x2="File exceeds the "+String(d/1048576)+"MB display limit ("+\nString(Math.ceil(h.size/1048576))+"MB), so it can\'t be opened or downloaded here.";',
+    'var x3=F.createElement("div",null,F.createElement("p",null,"Are you sure you want to delete the ",h.lowercase," ",F.createElement("strong",null,b),"?"),n&&F.createElement("p",null,"This will permanently delete ",F.createElement("strong",null,n)," ","within it."));',
+    'var x4=F.createElement("div",null,"A personal skill named ",F.createElement("strong",null,b)," already exists. Replace it with the selected folder?");',
+    'var x5=F.createElement("span",null,"This ",E.lowercase," is managed by the"," ",F.createElement("strong",null,p)," automation and can only be deleted by deleting that automation.");'
+  ].join("\n");
+
+  const { buffer } = createLocalizedBundle(Buffer.from(syntheticBundle, "utf8"), current, { skipCoverage: true });
+  const out = buffer.toString("utf8");
+  assert.ok(!out.includes('"Your quota for "'), "2.40.0 C0b 不应残留英文配额提示");
+  assert.ok(out.includes("配额已达上限。请切换到其他可用模型以继续。"));
+  assert.ok(out.includes("已达到 5 小时使用上限，将于 "));
+  assert.ok(out.includes('" 可在 "," ",'));
+  assert.ok(out.includes('"文件超出 "+'));
+  assert.ok(out.includes('"确定要删除",'));
+  assert.ok(out.includes('"这将永久删除其中的 ",'));
+  assert.ok(out.includes('"已存在名为 ",'));
+  assert.ok(out.includes("」自动化任务托管，仅可通过删除该自动化来删除。"));
+});

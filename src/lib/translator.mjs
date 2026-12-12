@@ -231,6 +231,23 @@ export function translateDynamicDurationText(normalizedCore, lookupFn) {
   if (m) {
     return "没有更多早期消息，已显示 " + m[1] + " / " + m[2] + " 条";
   }
+  m = normalizedCore.match(/^Out of quota\s*(?:\u00b7|·)\s*resets in\s*(.+?)\.?$/i);
+  if (m && /(?:\d|<)/.test(m[1])) {
+    var dOoq = formatDurationToChinese(m[1]);
+    return "配额已用尽 · 将在 " + dOoq + (dOoq.endsWith("内") ? "重置" : "后重置");
+  }
+  m = normalizedCore.match(/^Using browser\s*\((\d+(?:\.\d+)?(?:\s*(?:ms|s|m|h|d))+)\)(\.{3}|…)?$/i);
+  if (m) {
+    return "正在使用浏览器（" + formatDurationToChinese(m[1]) + "）" + (m[2] || "");
+  }
+  m = normalizedCore.match(/^((?:\d+(?:\.\d+)?\s*(?:y|mo|w|d|h|m|s|ms)[\s,]*)+)\s+left$/i);
+  if (m) {
+    return "剩余 " + formatDurationToChinese(m[1]);
+  }
+  m = normalizedCore.match(/^Up\s+((?:\d+(?:\.\d+)?\s*(?:y|mo|w|d|h|m|s|ms)[\s,]*)+)$/i);
+  if (m) {
+    return "已持续 " + formatDurationToChinese(m[1]);
+  }
   m = normalizedCore.match(/^Select (project|model), current:\s*(.+)$/);
   if (m) {
     var cur = m[2];
@@ -6215,6 +6232,13 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     /([a-zA-Z0-9_$]+)=\(a,b,c,d,f,g\)=>\{if\(g\)return a=a(?:\?\.trim\(\))?\|\|"this model",b&&\(b=new Date\(b\),!Number\.isNaN\(b\.getTime\(\)\)\)\?`Your quota for \$\{a\} will reset on \$\{b\.toLocaleString\(\)\}\. (?:Switch to another available model to continue\.|请切换到其他可用模型以继续。)`:`Your quota for \$\{a\} has been reached\. (?:Switch to another available model to continue\.|请切换到其他可用模型以继续。)`;g="";var h=d!==void 0;h&&c&&\(f===void 0\|\|d<f\)&&\(g=`You need \$\{f\?"at least "\+f:"more"\} AI Credits to send messages\. To continue using \$\{a\|\|"this model"\} now, purchase more AI Credits\.`\);if\(b\)try\{let k=[\s\r\n]*\(new Date\(b\)\)\.toLocaleString\(\);[\s\r\n]*g\+=` (?:Your plan's baseline quota will refresh on|你的方案基线配额将于) \$\{k\}(?:\.| 刷新。)`\}catch\(k\)\{console\.warn\("Failed to parse quota reset timestamp",k\)\}h&&!c&&\(g\+=" (?:To continue using this model now, enable AI Credit overages\.|若要立即继续使用此模型，请启用 AI 点数超额使用。)"\);return g\};/g,
     '$1=(a,b,c,d,f,g)=>{if(g)return a=a?.trim()||"此模型",b&&(b=new Date(b),!Number.isNaN(b.getTime()))?`你的 ${a} 配额将于 ${b.toLocaleString()} 重置。请切换到其他可用模型以继续。`:`你的 ${a} 配额已达上限。请切换到其他可用模型以继续。`;g="";var h=d!==void 0;h&&c&&(f===void 0||d<f)&&(g=`你还需要 ${f?"至少 "+f:"更多"} AI 点数才能继续发送消息。若要立即继续使用${a||"此模型"}，请购买更多 AI 点数。`);if(b)try{let k=(new Date(b)).toLocaleString();g+=` 你的方案基线配额将于 ${k} 刷新。`}catch(k){console.warn("Failed to parse quota reset timestamp",k)}h&&!c&&(g+=" 若要立即继续使用此模型，请启用 AI 点数超额使用。");return g};'
   );
+  // 2.40.0 Closure 编译形态：配额与 AI 点数提示改为 `+` 字符串拼接，避免后半句提前被精确词条替换后导致半英半中。
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '=(a,b,c,d,f,g,h)=>{if(g)return ',
+    /([a-zA-Z0-9_$]+)=\(a,b,c,d,f,g,h\)=>\{if\(g\)return a=a\?\.trim\(\),b&&\(b=new Date\(b\),!Number\.isNaN\(b\.getTime\(\)\)\)\?\(b=b\.toLocaleString\(\),[\s\r\n]*a\?"Your quota for "\+a\+" will reset on "\+b\+"\. (?:Switch to another available model to continue\.|请切换到其他可用模型以继续。)":"Your quota for this model will reset on "\+b\+"\. (?:Switch to another available model to continue\.|请切换到其他可用模型以继续。)"\):a\?"Your quota for "\+a\+" has been reached\. (?:Switch to another available model to continue\.|请切换到其他可用模型以继续。)":"Your quota for this model has been reached\. (?:Switch to another available model to continue\.|请切换到其他可用模型以继续。)";g=\[\];var k=d!==void 0;k&&c&&\(f===void 0\|\|d<f\)&&\(f\?a\?g\.push\("You need at least "\+String\(f\)\+" AI Credits to send messages\. To continue using "\+[\s\r\n]*a\+" now, purchase more AI Credits\."\):g\.push\("You need at least "\+String\(f\)\+" AI Credits to send messages\. (?:To continue using this model now, purchase more AI Credits\.|若要立即继续使用此模型，请购买更多 AI 点数。)"\):a\?g\.push\("You need more AI Credits to send messages\. To continue using "\+a\+" now, purchase more AI Credits\."\):g\.push\("You need more AI Credits to send messages\. (?:To continue using this model now, purchase more AI Credits\.|若要立即继续使用此模型，请购买更多 AI 点数。)"\)\);if\(h\)if\(b\)try\{let l=new Date\(b\);if\(Number\.isNaN\(l\.getTime\(\)\)\)g\.push\("Your 5-hour usage limit has been reached\."\);[\s\r\n]*else\{let m="Your 5-hour usage limit has been reached\. It will refresh on "\+l\.toLocaleString\(\)\+"\.";g\.push\(m\)\}\}catch\(l\)\{console\.warn\("Failed to parse quota reset timestamp",l\),g\.push\("Your 5-hour usage limit has been reached\."\)\}else g\.push\("Your 5-hour usage limit has been reached\."\);else if\(b\)try\{let l="Your plan's baseline quota will refresh on "\+\(new Date\(b\)\)\.toLocaleString\(\)\+"\.";g\.push\(l\)\}catch\(l\)\{console\.warn\("Failed to parse quota reset timestamp",l\)\}k&&!c&&g\.push\("(?:To continue using this model now, enable AI Credit overages\.|若要立即继续使用此模型，请启用 AI 点数超额使用。)"\);[\s\r\n]*return g\.join\(" "\)\};/g,
+    '$1=(a,b,c,d,f,g,h)=>{if(g)return a=a?.trim(),b&&(b=new Date(b),!Number.isNaN(b.getTime()))?(b=b.toLocaleString(),a?"你的 "+a+" 配额将于 "+b+" 重置。请切换到其他可用模型以继续。":"此模型的配额将于 "+b+" 重置。请切换到其他可用模型以继续。"):a?"你的 "+a+" 配额已达上限。请切换到其他可用模型以继续。":"此模型的配额已达上限。请切换到其他可用模型以继续。";g=[];var k=d!==void 0;k&&c&&(f===void 0||d<f)&&(f?a?g.push("你还需要至少 "+String(f)+" 个 AI 点数才能继续发送消息。若要立即继续使用 "+a+"，请购买更多 AI 点数。"):g.push("你还需要至少 "+String(f)+" 个 AI 点数才能继续发送消息。若要立即继续使用此模型，请购买更多 AI 点数。"):a?g.push("你需要更多 AI 点数才能继续发送消息。若要立即继续使用 "+a+"，请购买更多 AI 点数。"):g.push("你需要更多 AI 点数才能继续发送消息。若要立即继续使用此模型，请购买更多 AI 点数。"));if(h)if(b)try{let l=new Date(b);if(Number.isNaN(l.getTime()))g.push("已达到 5 小时使用上限。");else{let m="已达到 5 小时使用上限，将于 "+l.toLocaleString()+" 刷新。";g.push(m)}}catch(l){console.warn("Failed to parse quota reset timestamp",l),g.push("已达到 5 小时使用上限。")}else g.push("已达到 5 小时使用上限。");else if(b)try{let l="你的方案基线配额将于 "+(new Date(b)).toLocaleString()+" 刷新。";g.push(l)}catch(l){console.warn("Failed to parse quota reset timestamp",l)}k&&!c&&g.push("若要立即继续使用此模型，请启用 AI 点数超额使用。");return g.join(" ")};'
+  );
   // 2.36.0 跨版本：全订阅等级变量全覆盖（模型选择器 Hjd/Cjd/Gjd、标题栏体验标签 Tud、配额通知 Rvc/Tvc/Uvc、许可证 P4b/T4b、配额分组 L9b/Model Quota 与 D5 标签）
   sourceText = fastAnchorReplace(
     sourceText,
@@ -7276,17 +7300,17 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   );
   sourceText = fastAnchorReplace(
     sourceText,
-    '"Keep track of your current AI Credits in the"',
-    /" Keep track of your current AI Credits in the"," ",([A-Za-z_$][\w$]*\.createElement\("button",\{type:"button",className:"[^"]+",onClick:[a-zA-Z0-9_$]+\},"Models Tab"\)),"\."/g,
-    '" 可在 "," ",$1," 中查看当前的 AI 积分。"'
+    '" Keep track of your current AI Credits in the"',
+    /" Keep track of your current AI Credits in the"," ",([A-Za-z_$][\w$]*\.createElement\("button",\{type:"button",className:"[^"]+",onClick:[a-zA-Z0-9_$]+\},"(?:Models Tab|模型标签页)"\)),"\."/g,
+    '" 可在 "," ",$1," 中查看当前的 AI 点数。"'
   );
   sourceText = fastAnchorReplace(
     sourceText,
     '"File exceeds the "',
-    /"File exceeds the "\+String\(([^)]+)\)\+"MB display limit \("\+String\((?:Math\.ceil\([^)]+\)|[^)]+)\)\+"MB\), so it can't be opened or downloaded here\."/g,
+    /"File exceeds the "\+String\(([^)]+)\)\+"MB display limit \("\+[\s\r\n]*String\((?:Math\.ceil\([^)]+\)|[^)]+)\)\+"MB\), so it can't be opened or downloaded here\."/g,
     (m) => m
       .replace('"File exceeds the "+', '"文件超出 "+')
-      .replace('+"MB display limit ("+', '+" MB 的显示限制（当前为 "+')
+      .replace(/\+"MB display limit \("\+[\s\r\n]*/, '+" MB 的显示限制（当前为 "+')
       .replace('+"MB), so it can\'t be opened or downloaded here."', '+" MB），无法在此处打开或下载。"')
   );
   sourceText = fastAnchorReplace(
@@ -7348,6 +7372,37 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
     '"Reconnect":"Sign in to"',
     /`\$\{([a-zA-Z0-9_$]+)\?"Reconnect":"Sign in to"\} \$\{([a-zA-Z0-9_$.]+)\}`/g,
     '`${$1?"重新连接":"登录到"} ${$2}`'
+  );
+  // 2.40.0 带 <strong> 等子节点的确认弹窗与确认框拼接文案
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Are you sure you want to delete the "',
+    /"Are you sure you want to delete the ",([a-zA-Z0-9_$.]+)," ",([A-Za-z_$][\w$]*\.createElement\("strong",null,[a-zA-Z0-9_$.]+\)),"\?"([\s\S]{0,160}?)"This will permanently delete ",([A-Za-z_$][\w$]*\.createElement\("strong",null,[a-zA-Z0-9_$.]+\))," ","within it\."/g,
+    '"确定要删除",($1==="workspace"?"该工作区":$1==="project"?"该项目":$1)," ",$2," 吗？"$3"这将永久删除其中的 ",$4,"。"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"A personal skill named "',
+    /"A personal skill named ",([A-Za-z_$][\w$]*\.createElement\("strong",null,[a-zA-Z0-9_$.]+\))," already exists\. Replace it with the selected folder\?"/g,
+    '"已存在名为 ",$1," 的个人技能。是否使用所选文件夹将其替换？"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'Are you sure you want to delete the hook "',
+    /'Are you sure you want to delete the hook "'\+([a-zA-Z0-9_$]+)\+'"\?'/g,
+    '"确定要删除钩子“"+$1+"”吗？"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    'automation and can only be deleted by deleting that automation."',
+    /"This ",([a-zA-Z0-9_$.]+)," is managed by the"," ",([A-Za-z_$][\w$]*\.createElement\("strong",null,[a-zA-Z0-9_$.]+\))," automation and can only be deleted by deleting that automation\."/g,
+    '"该",($1==="workspace"?"工作区":$1==="project"?"项目":$1),"由「",$2,"」自动化任务托管，仅可通过删除该自动化来删除。"'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Permanently delete"," ",',
+    /"Permanently delete"," ",([A-Za-z_$][\w$]*\.createElement\("strong",null,[^)]+\))/g,
+    '"永久删除 ",$1'
   );
 
   const overlay = createRuntimeOverlay(dictionary);
