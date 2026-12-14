@@ -248,6 +248,10 @@ export function translateDynamicDurationText(normalizedCore, lookupFn) {
   if (m) {
     return "已持续 " + formatDurationToChinese(m[1]);
   }
+  m = normalizedCore.match(/^Running for\s+(<\s*1\s*m(?:ins?|inutes?)?|(?:\d+(?:\.\d+)?\s*(?:y|mo|w|d|h|m|s|ms)[\s,]*)+)\.?$/i);
+  if (m) {
+    return "已运行 " + formatDurationToChinese(m[1]);
+  }
   m = normalizedCore.match(/^Select (project|model), current:\s*(.+)$/);
   if (m) {
     var cur = m[2];
@@ -3480,6 +3484,25 @@ export function createRuntimeOverlay(dictionary) {
           node.nodeValue = rawVal.replace(ctxTrimmed, "已用 " + ctxTrimmed.replace(/\\s*used$/i, ""));
           stats.translatedTextNodes += 1;
           return;
+        }
+      }
+      const elapsedBadge = parent.closest("[data-testid='tool-group-elapsed']");
+      if (elapsedBadge && rawVal) {
+        const trimmedElapsed = rawVal.trim();
+        const singleElapsed = trimmedElapsed.match(/^(\\d+)([smhd])$/);
+        if (singleElapsed) {
+          const unitMap = { s: "秒", m: "分", h: "时", d: "天" };
+          node.nodeValue = rawVal.replace(trimmedElapsed, singleElapsed[1] + unitMap[singleElapsed[2]]);
+          stats.translatedTextNodes += 1;
+          return;
+        }
+        if (/^\\d+\\s*[dhms](?:\\s+\\d+\\s*[dhms])+$/i.test(trimmedElapsed)) {
+          const elapsedZh = formatDurationToChinese(trimmedElapsed);
+          if (elapsedZh && elapsedZh !== trimmedElapsed) {
+            node.nodeValue = rawVal.replace(trimmedElapsed, elapsedZh);
+            stats.translatedTextNodes += 1;
+            return;
+          }
         }
       }
       const stepPlanChip = parent.closest("[data-testid='step-plan-chip']");

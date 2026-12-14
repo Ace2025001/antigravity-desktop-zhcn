@@ -6005,3 +6005,127 @@ test("Settings Chinese search, v2.40 user-content shields, and safe 2-to-4 child
   assert.equal(inviteProjTxt.nodeValue, "Settings", "邀请行项目/用户名应受保护不被翻译");
   assert.equal(inviteAcceptTxt.nodeValue, "接受", "邀请行操作按钮应正常翻译");
 });
+
+test("multi-unit elapsed timers (1h 42m 41s), Running for, and code-block isolation", async () => {
+  const current = await loadDomTranslations();
+
+  // 1. Dictionary & dynamic duration patterns
+  assert.equal(translateDictionaryValue("1h 42m 41s", current), "1 小时 42 分钟 41 秒");
+  assert.equal(translateDictionaryValue("1d 2h 3m", current), "1 天 2 小时 3 分钟");
+  assert.equal(translateDictionaryValue("1d 2h 3m 4s", current), "1 天 2 小时 3 分钟 4 秒");
+  assert.equal(translateDictionaryValue("42m 41s", current), "42 分钟 41 秒");
+  assert.equal(translateDictionaryValue("1h 42m", current), "1 小时 42 分钟");
+  assert.equal(translateDictionaryValue("41s", current), "41秒");
+  assert.equal(translateDictionaryValue("Running for 15m", current), "已运行 15 分钟");
+  assert.equal(translateDictionaryValue("Running for 1h 42m 41s", current), "已运行 1 小时 42 分钟 41 秒");
+  assert.equal(translateDictionaryValue("Running for <1m", current), "已运行 1 分钟内");
+  assert.equal(translateDictionaryValue("Running for president", current), null);
+
+  // 2. Runtime overlay fast-path & characterData ticks on tool-group-elapsed + code protection
+  function makeEl(tag, attrs = {}, children = []) {
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      parentElement: null,
+      childNodes: [],
+      children: [],
+      attributes: new Map(Object.entries(attrs)),
+      getAttribute(k) { return this.attributes.get(k) ?? null; },
+      hasAttribute(k) { return this.attributes.has(k); },
+      setAttribute(k, v) { this.attributes.set(k, v); },
+      get textContent() { return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join(""); },
+      matches(sel) {
+        return sel.split(",").map((s) => s.trim()).some((part) => {
+          if (part === "code" || part === "pre") return this.tagName === part.toUpperCase();
+          if (part.startsWith("[data-testid='") && part.endsWith("']")) {
+            return this.getAttribute("data-testid") === part.slice(14, -2);
+          }
+          return false;
+        });
+      },
+      closest(sel) {
+        for (let cur = this; cur; cur = cur.parentElement) {
+          if (cur.nodeType === 1 && cur.matches(sel)) return cur;
+        }
+        return null;
+      },
+      querySelector() { return null; },
+    };
+    for (const ch of children) {
+      ch.parentElement = el;
+      el.childNodes.push(ch);
+      if (ch.nodeType === 1) el.children.push(ch);
+    }
+    return el;
+  }
+  const makeText = (val) => ({ nodeType: 3, nodeValue: val, parentElement: null });
+
+  const elapsedTxt = makeText("1h 42m 41s");
+  const elapsedSpan = makeEl("span", { "data-testid": "tool-group-elapsed" }, [elapsedTxt]);
+  const runningTxt = makeText("Running for 1h 42m 41s");
+  const runningSpan = makeEl("span", {}, [runningTxt]);
+  const codeTxt = makeText("1h 42m 41s");
+  const codeEl = makeEl("code", {}, [codeTxt]);
+  const allTextNodes = [elapsedTxt, runningTxt, codeTxt];
+  const rootBody = makeEl("body", {}, [elapsedSpan, runningSpan, codeEl]);
+
+  let moCallback = null;
+  const queuedMicrotasks = [];
+  const sandbox = {
+    document: {
+      readyState: "complete",
+      documentElement: rootBody,
+      body: rootBody,
+      head: rootBody,
+      addEventListener() {},
+      removeEventListener() {},
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      getElementById: () => null,
+      createElement: (tag) => makeEl(tag),
+      createTreeWalker: () => {
+        let idx = 0;
+        return { nextNode: () => (idx < allTextNodes.length ? allTextNodes[idx++] : null) };
+      },
+    },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    MutationObserver: class {
+      constructor(cb) { moCallback = cb; }
+      observe() {}
+      disconnect() {}
+    },
+    queueMicrotask: (fn) => queuedMicrotasks.push(fn),
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+    WeakMap,
+    Map,
+    Set,
+    RegExp,
+    URL,
+    console,
+  };
+  sandbox.globalThis = sandbox;
+  sandbox.window = { document: sandbox.document, location: { href: "file:///" }, addEventListener() {}, removeEventListener() {} };
+
+  vm.runInNewContext(createRuntimeOverlay(current), sandbox);
+
+  assert.equal(elapsedTxt.nodeValue, "1 小时 42 分钟 41 秒");
+  assert.equal(runningTxt.nodeValue, "已运行 1 小时 42 分钟 41 秒");
+  assert.equal(codeTxt.nodeValue, "1h 42m 41s", "代码块内的耗时文本不应被翻译");
+
+  // Simulate React 1s characterData tick on tool-group-elapsed
+  elapsedTxt.nodeValue = "41s";
+  moCallback?.([{ type: "characterData", target: elapsedTxt }]);
+  while (queuedMicrotasks.length) queuedMicrotasks.shift()();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(elapsedTxt.nodeValue, "41秒");
+
+  elapsedTxt.nodeValue = "1h 42m 42s";
+  moCallback?.([{ type: "characterData", target: elapsedTxt }]);
+  while (queuedMicrotasks.length) queuedMicrotasks.shift()();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(elapsedTxt.nodeValue, "1 小时 42 分钟 42 秒");
+});
