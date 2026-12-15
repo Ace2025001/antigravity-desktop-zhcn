@@ -5,9 +5,9 @@
 [![下载量](https://img.shields.io/github/downloads/Ace2025001/antigravity-desktop-zhcn/total?label=%E4%B8%8B%E8%BD%BD%E9%87%8F)](https://github.com/Ace2025001/antigravity-desktop-zhcn/releases)
 [![平台](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows%20x64%20%7C%20macOS%20Apple%20%E8%8A%AF%E7%89%87-blue)](#支持范围)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![已适配客户端](https://img.shields.io/badge/%E5%B7%B2%E9%80%82%E9%85%8D%E5%AE%A2%E6%88%B7%E7%AB%AF-2.40.0-brightgreen)](#支持范围)
+[![已适配客户端](https://img.shields.io/badge/%E5%B7%B2%E9%80%82%E9%85%8D%E5%AE%A2%E6%88%B7%E7%AB%AF-2.41.1-brightgreen)](#支持范围)
 
-**现已完整适配 Google Antigravity v2.40.0（反重力桌面版）**：内置 **`17,800+` 条精确词条 + `4,400+` 条动态规则**（覆盖菜单、设置、工作流、智能体与 100+ 官方插件市场），**解压自带运行环境（无需安装 Node.js）**。仅做轻量拦截注入、不替换官方核心 `app.asar`，在客户端内直接集成 **「汉化中心」**，支持**不卸载 1 秒切换中英文**、**设置页中文关键词搜索**、**更新后自动重汉化**以及**一键完全还原官方原版**。
+**现已完整适配 Google Antigravity v2.41.1（反重力桌面版）**：内置 **`17,800+` 条精确词条 + `4,400+` 条动态规则**（覆盖菜单、设置、工作流、智能体与 100+ 官方插件市场），**解压自带运行环境（无需安装 Node.js）**。仅做轻量拦截注入、不替换官方核心 `app.asar`，在客户端内直接集成 **「汉化中心」**，支持**不卸载 1 秒切换中英文**、**设置页中文关键词搜索**、**更新后自动重汉化**以及**一键完全还原官方原版**。
 
 [安装教程](https://ace2025001.github.io/antigravity-desktop-zhcn/) · [常见问题](https://ace2025001.github.io/antigravity-desktop-zhcn/faq/) · [更新日志](https://ace2025001.github.io/antigravity-desktop-zhcn/changelog/) · [AI 助手安装指南](docs/ai-install.md) · [English](README.en.md)
 
