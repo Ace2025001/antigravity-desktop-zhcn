@@ -121,7 +121,7 @@ Mac 日常用 `Antigravity自动汉化.command` 打开，它会先检查客户�
 
 | 项目 | 说明 |
 |---|---|
-| Windows x64 | 已在 Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0、2.37.0、2.38.0、2.39.0 实测，支持更新后自动汉化 |
+| Windows x64 | 已在 Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0、2.37.0、2.38.0、2.39.0、2.41.1 实测，支持更新后自动汉化 |
 | Apple 芯片 Mac | 保留官方原版，另建整包本地签名的独立中文副本（避免修改原版引发闪退或损坏提示）；Intel Mac 未验证 |
 | 适用对象 | Antigravity Desktop 独立桌面客户端 |
 | Remote SSH | 内置 SSH 打开的工作窗口使用本地词库翻译界面。已在 Windows x64 的 Antigravity Desktop 2.39.0 实测 |
@@ -156,7 +156,7 @@ Mac 日常用 `Antigravity自动汉化.command` 打开，它会先检查客户�
 
 ### 支持哪些系统版本？
 
-支持 Windows x64（已在 Google Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0、2.37.0、2.38.0、2.39.0 实测）和 Apple 芯片 Mac，Intel Mac 未验证。只适用于反重力（Antigravity Desktop）独立桌面客户端。
+支持 Windows x64（已在 Google Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0、2.37.0、2.38.0、2.39.0、2.41.1 实测）和 Apple 芯片 Mac，Intel Mac 未验证。只适用于反重力（Antigravity Desktop）独立桌面客户端。
 
 ### 怎么更新语言包？
 
