@@ -5,9 +5,9 @@
 [![Downloads](https://img.shields.io/github/downloads/Ace2025001/antigravity-desktop-zhcn/total)](https://github.com/Ace2025001/antigravity-desktop-zhcn/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20macOS%20Apple%20Silicon-blue)](#supported-platforms)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tested client](https://img.shields.io/badge/tested%20client-2.40.0-brightgreen)](#supported-platforms)
+[![Tested client](https://img.shields.io/badge/tested%20client-2.41.1-brightgreen)](#supported-platforms)
 
-**Fully compatible with Google Antigravity v2.40.0** — an open-source **Simplified Chinese (zh-CN) language pack** featuring **`17,800+` exact rules and `4,400+` dynamic patterns** (covering menus, settings, agent runs, workflows, and 100+ official marketplace plugins). Works on Windows x64 and Apple Silicon Macs with a bundled Node.js runtime (zero dependencies), light-weight `CustomScheme` interception (never swaps out core `app.asar`), an in-app **汉化中心** (switch English/Chinese in 1 click), Chinese search in Settings, automatic re-localization after updates, and full uninstall.
+**Fully compatible with Google Antigravity v2.41.1** — an open-source **Simplified Chinese (zh-CN) language pack** featuring **`17,800+` exact rules and `4,400+` dynamic patterns** (covering menus, settings, agent runs, workflows, and 100+ official marketplace plugins). Works on Windows x64 and Apple Silicon Macs with a bundled Node.js runtime (zero dependencies), light-weight `CustomScheme` interception (never swaps out core `app.asar`), an in-app **汉化中心** (switch English/Chinese in 1 click), Chinese search in Settings, automatic re-localization after updates, and full uninstall.
 
 [中文说明](README.md) · [Setup guides (Chinese)](https://ace2025001.github.io/antigravity-desktop-zhcn/) · [Guide for AI agents](docs/ai-install.md)
 
