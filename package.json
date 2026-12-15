@@ -1,7 +1,7 @@
 {
   "name": "antigravity-desktop-zhcn",
   "version": "3.2.2",
-  "maxSupportedClientVersion": "2.40.0",
+  "maxSupportedClientVersion": "2.41.1",
   "private": true,
   "description": "Windows and macOS Chinese localization patcher for Antigravity Desktop",
   "type": "module",
