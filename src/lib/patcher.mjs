@@ -707,6 +707,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
             }
         });
     });
+    let _zhEnsureMacPackMenuOnAppMenu = null;
     try {
         if (electron_1.app && !electron_1.app.__zhcnAutoFollowHooked) {
             electron_1.app.__zhcnAutoFollowHooked = true;
@@ -803,18 +804,67 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                     _zhCommunityPromptInFlight = false;
                 }
             };
+            const _zhCollectWindowWebContents = (win) => {
+                const list = [];
+                const seen = new Set();
+                const pushWc = (wc) => {
+                    if (!wc || seen.has(wc)) return;
+                    if (typeof wc.isDestroyed === 'function' && wc.isDestroyed()) return;
+                    if (typeof wc.executeJavaScript !== 'function') return;
+                    const u = typeof wc.getURL === 'function' ? String(wc.getURL() || '') : '';
+                    if (/^devtools:/i.test(u)) return;
+                    seen.add(wc);
+                    list.push(wc);
+                };
+                if (win && win.contentView) {
+                    const queue = Array.isArray(win.contentView.children) ? [...win.contentView.children] : [];
+                    while (queue.length > 0) {
+                        const view = queue.shift();
+                        if (!view) continue;
+                        if (view.webContents) pushWc(view.webContents);
+                        if (Array.isArray(view.children) && view.children.length > 0) {
+                            for (const child of view.children) queue.push(child);
+                        }
+                    }
+                }
+                if (win && win.webContents) pushWc(win.webContents);
+                return list;
+            };
             const _zhOpenMacPanel = async (tab) => {
                 try {
                     const wins = (electron_1.BrowserWindow && typeof electron_1.BrowserWindow.getAllWindows === 'function') ? electron_1.BrowserWindow.getAllWindows() : [];
                     const focused = (electron_1.BrowserWindow && typeof electron_1.BrowserWindow.getFocusedWindow === 'function') ? electron_1.BrowserWindow.getFocusedWindow() : null;
-                    const target = (focused && !focused.isDestroyed()) ? focused : wins.find((w) => w && !w.isDestroyed());
-                    if (target && target.webContents && !target.webContents.isDestroyed()) {
+                    const orderedWins = [];
+                    if (focused && !focused.isDestroyed()) orderedWins.push(focused);
+                    for (const w of wins) {
+                        if (w && !w.isDestroyed() && w !== focused) orderedWins.push(w);
+                    }
+                    const target = orderedWins[0];
+                    if (target) {
                         if (typeof target.isMinimized === 'function' && target.isMinimized()) target.restore();
                         if (typeof target.focus === 'function') target.focus();
-                        const called = await target.webContents.executeJavaScript(
-                            '(typeof globalThis.__AGY_ZHCN_OPEN_PACK_PANEL__==="function")?(globalThis.__AGY_ZHCN_OPEN_PACK_PANEL__(' + JSON.stringify(tab) + '),true):false',
-                            true
-                        ).catch(() => false);
+                    }
+                    const candidates = [];
+                    const seenCandidates = new Set();
+                    const addCandidate = (wc) => {
+                        if (!wc || seenCandidates.has(wc)) return;
+                        seenCandidates.add(wc);
+                        candidates.push(wc);
+                    };
+                    for (const w of orderedWins) {
+                        for (const wc of _zhCollectWindowWebContents(w)) addCandidate(wc);
+                    }
+                    if (electron_1.webContents && typeof electron_1.webContents.getAllWebContents === 'function') {
+                        for (const wc of electron_1.webContents.getAllWebContents()) {
+                            if (!wc || (typeof wc.isDestroyed === 'function' && wc.isDestroyed()) || typeof wc.executeJavaScript !== 'function') continue;
+                            const wcType = typeof wc.getType === 'function' ? wc.getType() : 'window';
+                            const u = typeof wc.getURL === 'function' ? String(wc.getURL() || '') : '';
+                            if ((wcType === 'window' || wcType === 'webview') && !/^devtools:/i.test(u)) addCandidate(wc);
+                        }
+                    }
+                    const openExpr = '(typeof globalThis.__AGY_ZHCN_OPEN_PACK_PANEL__==="function")?(globalThis.__AGY_ZHCN_OPEN_PACK_PANEL__(' + JSON.stringify(tab) + '),true):false';
+                    for (const wc of candidates) {
+                        const called = await wc.executeJavaScript(openExpr, true).catch(() => false);
                         if (called) return;
                     }
                     if (tab === 'update') {
@@ -823,7 +873,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                     }
                 } catch (_macPanelErr) {}
             };
-            const _zhEnsureMacPackMenuOnAppMenu = (appMenu) => {
+            _zhEnsureMacPackMenuOnAppMenu = (appMenu) => {
                 if (process.platform !== 'darwin' || !appMenu || !electron_1.MenuItem) return false;
                 try {
                     const appSub = appMenu.items && appMenu.items[0] && appMenu.items[0].submenu;

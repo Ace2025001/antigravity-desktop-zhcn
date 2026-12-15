@@ -278,3 +278,103 @@ test("areAuxiliaryAsarPatchesCurrent 能识别未更新的新增主进程辅助�
   }
 });
 
+test("macOS 顶部系统菜单「汉化中心」优先查找 WebContentsView 子视图呼出面板，不退回旧检查弹窗", async () => {
+  const vm = await import("node:vm");
+  const { createRequire } = await import("node:module");
+  const patched = patchCustomSchemeSource(fixture);
+  let openedInHubView = null;
+  let dialogCalled = false;
+
+  const shellWc = {
+    isDestroyed: () => false,
+    getType: () => "window",
+    getURL: () => "about:blank",
+    executeJavaScript: async () => false,
+  };
+  const hubWc = {
+    isDestroyed: () => false,
+    getType: () => "window",
+    getURL: () => "http://127.0.0.1:41234/",
+    executeJavaScript: async (expr) => {
+      const box = {
+        globalThis: {
+          __AGY_ZHCN_OPEN_PACK_PANEL__: (tab) => { openedInHubView = tab; },
+        },
+      };
+      return vm.runInNewContext(expr, box);
+    },
+  };
+  const mockWin = {
+    isDestroyed: () => false,
+    isMinimized: () => false,
+    restore() {},
+    focus() {},
+    webContents: shellWc,
+    contentView: { children: [{ webContents: hubWc }] },
+  };
+  class MockMenuItem {
+    constructor(opts) { Object.assign(this, opts); }
+  }
+  const appSubmenu = {
+    items: [
+      { id: "about", label: "About Antigravity" },
+      { id: "check-for-updates", label: "Check for Updates" },
+    ],
+    insert(pos, item) { this.items.splice(pos, 0, item); },
+  };
+  let appMenu = { items: [{ label: "Antigravity", submenu: appSubmenu }] };
+
+  const sandbox = {
+    require: createRequire(import.meta.url),
+    process: { ...process, platform: "darwin" },
+    console,
+    Buffer,
+    URL,
+    Response,
+    Promise,
+    Set,
+    Array,
+    Map,
+    JSON,
+    setTimeout,
+    clearTimeout,
+    protocol: { registerSchemesAsPrivileged() {}, handle() {} },
+    electron_1: {
+      app: {
+        getPath: () => os.tmpdir(),
+        on() {},
+        whenReady: () => new Promise(() => {}),
+      },
+      protocol: { handle() {} },
+      session: { defaultSession: { clearCache: async () => {}, webRequest: { onBeforeRequest() {} } } },
+      BrowserWindow: {
+        getAllWindows: () => [mockWin],
+        getFocusedWindow: () => mockWin,
+      },
+      webContents: { getAllWebContents: () => [shellWc, hubWc] },
+      MenuItem: MockMenuItem,
+      Menu: {
+        getApplicationMenu: () => appMenu,
+        setApplicationMenu: (m) => { appMenu = m; },
+        buildFromTemplate: (t) => ({ items: t }),
+        prototype: {},
+      },
+      dialog: {
+        showMessageBox: async () => { dialogCalled = true; return { response: 0 }; },
+      },
+      shell: { openExternal: async () => {} },
+    },
+  };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(`${patched}\nregisterCustomSchemeHandlers();`, sandbox);
+
+  sandbox.electron_1.Menu.setApplicationMenu(appMenu);
+  const packCenterItem = appSubmenu.items.find((it) => it && it.id === "agy-zhcn-pack-center");
+  assert.ok(packCenterItem, "Mac 应用菜单应插入汉化中心菜单项");
+  packCenterItem.click();
+  await new Promise((r) => setTimeout(r, 20));
+
+  assert.equal(openedInHubView, "update", "应通过 WebContentsView 子视图呼出汉化中心面板");
+  assert.equal(dialogCalled, false, "命中前端汉化中心面板后不得回退弹出旧检查框");
+});
+
