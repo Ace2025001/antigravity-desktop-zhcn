@@ -252,6 +252,18 @@ export function translateDynamicDurationText(normalizedCore, lookupFn) {
   if (m) {
     return "已运行 " + formatDurationToChinese(m[1]);
   }
+  m = normalizedCore.match(/^Your plan's baseline quota will refresh on\s+([^.]+?)\.\s*若要立即继续使用此模型，请启用 AI 点数超额使用。$/);
+  if (m) {
+    return "你的方案基线配额将于 " + m[1].trim() + " 刷新。若要立即继续使用此模型，请启用 AI 点数超额使用。";
+  }
+  m = normalizedCore.match(/^Your 5-hour usage limit has been reached\.\s*It will refresh on\s+([^.]+?)\.\s*若要立即继续使用此模型，请启用 AI 点数超额使用。$/);
+  if (m) {
+    return "已达到你的 5 小时用量上限，将于 " + m[1].trim() + " 刷新。若要立即继续使用此模型，请启用 AI 点数超额使用。";
+  }
+  m = normalizedCore.match(/^Your 5-hour usage limit has been reached\.\s*若要立即继续使用此模型，请启用 AI 点数超额使用。$/);
+  if (m) {
+    return "已达到你的 5 小时用量上限。若要立即继续使用此模型，请启用 AI 点数超额使用。";
+  }
   m = normalizedCore.match(/^Select (project|model), current:\s*(.+)$/);
   if (m) {
     var cur = m[2];
@@ -1476,6 +1488,7 @@ export function createRuntimeOverlay(dictionary) {
     diagOpen: false,
     diagMsg: "",
     pendingModeReload: false,
+    macShortcut: { exists: false, managed: false, conflict: false, hasLauncher: false },
     settings: { uiMode: "zhcn", packAutoUpdate: "auto", autoFollow: "auto", onlineTranslate: false, titleAutoTranslate: true },
   };
   let __packUiRefs = null;
@@ -1548,7 +1561,24 @@ export function createRuntimeOverlay(dictionary) {
       r.settingsTip.style.color = "inherit";
     }
     const isWin = !st.platform || st.platform === "win32";
+    const isMac = st.platform === "darwin";
     r.rowAutoFollow.style.display = isWin ? "flex" : "none";
+    if (r.rowMacShortcut) {
+      r.rowMacShortcut.style.display = isMac ? "flex" : "none";
+      const sc = st.macShortcut || {};
+      const scActiveCreate = Boolean(sc.exists);
+      for (const [isAdd, btn] of [[true, r.btnMacShortcutAdd], [false, r.btnMacShortcutRemove]]) {
+        if (!btn) continue;
+        const active = isAdd ? scActiveCreate : !scActiveCreate;
+        const cantAdd = isAdd && !sc.hasLauncher && st.settingsLoaded;
+        btn.disabled = !st.writable || sBusy || cantAdd;
+        btn.style.opacity = (!st.writable || cantAdd) ? "0.55" : (sBusy ? "0.7" : "1");
+        btn.style.cursor = (!st.writable || cantAdd) ? "default" : (sBusy ? "wait" : "pointer");
+        btn.style.background = active ? "var(--primary,#2563eb)" : "transparent";
+        btn.style.color = active ? "#ffffff" : "inherit";
+        btn.style.borderColor = active ? "var(--primary,#2563eb)" : "var(--border,rgba(127,127,127,.28))";
+      }
+    }
     for (const grp of r.settingButtons) {
       const active = st.settings[grp.key] === grp.val;
       grp.btn.disabled = !st.writable || sBusy;
@@ -1833,6 +1863,35 @@ export function createRuntimeOverlay(dictionary) {
           ["off", "不处理", "客户端更新后不做自动处理，需要时可自行双击“启动中文”"],
         ],
       );
+      const rowMacShortcut = document.createElement("div");
+      rowMacShortcut.style.cssText = "display:none;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;";
+      const macScLbl = document.createElement("span");
+      macScLbl.style.cssText = "font-size:12px;opacity:.9;cursor:help;";
+      macScLbl.textContent = "桌面快捷入口";
+      __bindPackTip(macScLbl, "控制是否在 Mac 桌面保留「Antigravity自动汉化」入口（仅在客户端升级后用于重汉化，平时直接从“应用程序”打开 Antigravity 中文即可；拖走或删除后不会强行重建）");
+      const macScGrp = document.createElement("div");
+      macScGrp.style.cssText = "display:flex;gap:4px;";
+      const btnMacShortcutAdd = document.createElement("button");
+      btnMacShortcutAdd.type = "button";
+      btnMacShortcutAdd.textContent = "放到桌面";
+      btnMacShortcutAdd.setAttribute("data-mac-shortcut", "create");
+      btnMacShortcutAdd.style.cssText = "padding:2px 7px;border-radius:5px;border:1px solid var(--border,rgba(127,127,127,.28));background:transparent;color:inherit;font-size:11.5px;cursor:pointer;";
+      const hoverScAdd = __bindBtnPress(btnMacShortcutAdd, false, () => Boolean(__packPanelState.macShortcut?.exists));
+      __bindPackTip(btnMacShortcutAdd, "在 Mac 桌面生成「Antigravity自动汉化.command」，方便更新后双击重汉化；生成后也可直接拖到其他任意文件夹使用", hoverScAdd);
+      const btnMacShortcutRemove = document.createElement("button");
+      btnMacShortcutRemove.type = "button";
+      btnMacShortcutRemove.textContent = "不放桌面";
+      btnMacShortcutRemove.setAttribute("data-mac-shortcut", "remove");
+      btnMacShortcutRemove.style.cssText = "padding:2px 7px;border-radius:5px;border:1px solid var(--border,rgba(127,127,127,.28));background:transparent;color:inherit;font-size:11.5px;cursor:pointer;";
+      const hoverScRemove = __bindBtnPress(btnMacShortcutRemove, false, () => !__packPanelState.macShortcut?.exists);
+      __bindPackTip(btnMacShortcutRemove, "从 Mac 桌面移除「Antigravity自动汉化.command」，仅在汉化包「mac启动」文件夹保留，之后更新也不会再强行放到桌面", hoverScRemove);
+      btnMacShortcutAdd.onclick = () => __saveMacShortcut("create");
+      btnMacShortcutRemove.onclick = () => __saveMacShortcut("remove");
+      macScGrp.appendChild(btnMacShortcutAdd);
+      macScGrp.appendChild(btnMacShortcutRemove);
+      rowMacShortcut.appendChild(macScLbl);
+      rowMacShortcut.appendChild(macScGrp);
+      setBox.appendChild(rowMacShortcut);
       mkRow(
         "界面联网补充",
         "客户端出现词典尚未收录的新英文界面文字时是否临时联网补充中文",
@@ -2004,7 +2063,7 @@ export function createRuntimeOverlay(dictionary) {
 
       __packUiRefs = {
         wrap, verLine, updCard, statusLine, notesBox, btnCheck, btnApply, btnSkip, btnReload, btnHeadReload, linkRelease,
-        settingsTip, rowAutoFollow, settingButtons, tipBox, diagToggle, diagBody, diagText, diagMsg, btnRescan,
+        settingsTip, rowAutoFollow, rowMacShortcut, btnMacShortcutAdd, btnMacShortcutRemove, settingButtons, tipBox, diagToggle, diagBody, diagText, diagMsg, btnRescan,
         flashCard: (color = "var(--primary,#2563eb)") => {
           try {
             if (typeof updCard.animate !== "function") return;
@@ -2040,6 +2099,7 @@ export function createRuntimeOverlay(dictionary) {
       __packPanelState.writable = Boolean(data.writable);
       if (data.platform) __packPanelState.platform = data.platform;
       if (typeof data.hasHook === "boolean") __packPanelState.hasHook = data.hasHook;
+      if (data.macShortcut && typeof data.macShortcut === "object") __packPanelState.macShortcut = data.macShortcut;
       __packPanelState.settings = {
         uiMode: data.uiMode === "original" ? "original" : "zhcn",
         packAutoUpdate: data.packAutoUpdate || "auto",
@@ -2049,6 +2109,45 @@ export function createRuntimeOverlay(dictionary) {
       };
     } catch {}
     __renderPackPanel();
+  };
+  const __saveMacShortcut = async (action) => {
+    if (__packSaveBusy || !__packPanelState.writable) return;
+    __packSaveBusy = true;
+    __packPanelState.settingsMsgOk = true;
+    __packPanelState.settingsMsg = action === "create" ? "正在生成桌面入口…" : "正在移除桌面入口…";
+    __renderPackPanel();
+    try {
+      const resp = await fetch("agy-zhcn://mac-shortcut", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const ct = resp?.headers?.get?.("content-type") || "";
+      if (!ct.includes("application/json")) {
+        __packPanelState.settingsMsgOk = false;
+        __packPanelState.settingsMsg = "主进程尚未更新，请按 ⌘Q 退出并运行一次“启动中文.command”后再使用";
+        return;
+      }
+      const data = await resp.json().catch(() => null);
+      if (data && data.ok) {
+        __packPanelState.macShortcut = data;
+        __packPanelState.settingsMsgOk = true;
+        __packPanelState.settingsMsg = action === "create"
+          ? "✓ 已生成到桌面（可随时拖到其他文件夹使用）"
+          : "✓ 已从桌面移除（之后更新不会再强行新建）";
+      } else {
+        __packPanelState.settingsMsgOk = false;
+        if (data?.reason === "conflict") __packPanelState.settingsMsg = "桌面已有同名用户文件，为安全起见未覆盖";
+        else if (data?.reason === "missing-launcher") __packPanelState.settingsMsg = "未找到安装包内的启动中文.command（可能已被移动或删除）";
+        else __packPanelState.settingsMsg = "操作未完成，请先重新运行一次“启动中文.command”后再试";
+      }
+    } catch {
+      __packPanelState.settingsMsgOk = false;
+      __packPanelState.settingsMsg = "操作请求失败，请稍后重试";
+    } finally {
+      __packSaveBusy = false;
+      __renderPackPanel();
+    }
   };
   const __savePackSetting = async (key, val, txt) => {
     if (__packSaveBusy || !__packPanelState.writable) return;

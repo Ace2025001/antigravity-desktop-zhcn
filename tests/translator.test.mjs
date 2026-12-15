@@ -6129,3 +6129,152 @@ test("multi-unit elapsed timers (1h 42m 41s), Running for, and code-block isolat
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(elapsedTxt.nodeValue, "1 小时 42 分钟 42 秒");
 });
+
+test("baseline quota 多句拼接、Resume 规则优先级、2.41.1 增量词条及 Mac 桌面快捷入口 UI", async () => {
+  const current = await loadDomTranslations();
+
+  // 1. Combined multi-sentence baseline quota & non-greedy single-sentence check
+  assert.equal(
+    translateDictionaryValue(
+      "Your plan's baseline quota will refresh on 2026/12/17 10:28:25. 若要立即继续使用此模型，请启用 AI 点数超额使用。",
+      current,
+    ),
+    "你的方案基线配额将于 2026/12/17 10:28:25 刷新。若要立即继续使用此模型，请启用 AI 点数超额使用。",
+  );
+  assert.equal(
+    translateDictionaryValue(
+      "Your plan's baseline quota will refresh on 2026/12/17 10:28:25. To continue using this model now, enable AI Credit overages.",
+      current,
+    ),
+    "你的方案基线配额将于 2026/12/17 10:28:25 刷新。若要立即继续使用此模型，请启用 AI 点数超额使用。",
+  );
+  assert.equal(
+    translateDictionaryValue(
+      "Your 5-hour usage limit has been reached. It will refresh on 2026/12/17 10:28:25. To continue using this model now, enable AI Credit overages.",
+      current,
+    ),
+    "已达到你的 5 小时用量上限，将于 2026/12/17 10:28:25 刷新。若要立即继续使用此模型，请启用 AI 点数超额使用。",
+  );
+
+  // 2. Resume ordering fix + newly surfaced runtime variables + 2.41.1 incremental entries
+  assert.equal(
+    translateDictionaryValue(
+      "Resume the conversation to start its workspace again, then start the server on port 3000 and retry.",
+      current,
+    ),
+    "恢复该对话以重新启动其工作区，然后在端口 3000 上启动服务器后重试。",
+  );
+  assert.equal(translateDictionaryValue("local workspace is not running", current), "local 工作区未在运行");
+  assert.equal(translateDictionaryValue("Disable read_file tool for github", current), "为 github 禁用 read_file 工具");
+  assert.equal(translateDictionaryValue("Enable read_file tool for github", current), "为 github 启用 read_file 工具");
+  assert.equal(translateDictionaryValue("Hide host1 from this list", current), "从列表中隐藏 host1");
+  assert.equal(translateDictionaryValue("Show host1 in the list again", current), "在列表中重新显示 host1");
+  assert.equal(translateDictionaryValue("Show report.pdf in folder", current), "在文件夹中显示 report.pdf");
+  assert.equal(translateDictionaryValue("Remove report.pdf from list", current), "从列表中移除 report.pdf");
+  assert.equal(translateDictionaryValue("Copy Branch", current), "复制分支");
+  assert.equal(translateDictionaryValue("Refresh plan and quota", current), "刷新方案与配额");
+  assert.equal(translateDictionaryValue("Too many files to upload", current), "待上传文件过多");
+  assert.equal(translateDictionaryValue("Add a page element to chat", current), "将页面元素添加到对话");
+
+  // 3. Mac 汉化中心面板渲染“桌面快捷入口”、浮窗介绍及放到/不放桌面按钮调用
+  const overlay = createRuntimeOverlay(current);
+  const allElements = [];
+  const mkEl = (tag) => {
+    const el = {
+      tagName: tag.toUpperCase(),
+      attrs: {},
+      children: [],
+      style: {},
+      disabled: false,
+      textContent: "",
+      href: "",
+      setAttribute(k, v) { this.attrs[k] = v; },
+      getAttribute(k) { return this.attrs[k] ?? null; },
+      appendChild(c) { c.parentElement = this; this.children.push(c); return c; },
+      remove() {
+        if (this.parentElement) {
+          this.parentElement.children = this.parentElement.children.filter((x) => x !== this);
+        }
+      },
+      querySelector(sel) {
+        if (sel === "[data-agy-zhcn-pack-toast]") return allElements.find((e) => e.attrs["data-agy-zhcn-pack-toast"] === "1" && e.parentElement);
+        return null;
+      },
+      querySelectorAll: () => [],
+      getBoundingClientRect: () => ({ left: 100, top: 200, width: 80, height: 24, bottom: 224 }),
+      animate: () => {},
+    };
+    allElements.push(el);
+    return el;
+  };
+  const bodyEl = mkEl("body");
+  let macExists = true;
+  const macCalls = [];
+  const sb = {
+    document: {
+      readyState: "complete",
+      documentElement: bodyEl,
+      body: bodyEl,
+      head: bodyEl,
+      activeElement: null,
+      addEventListener() {},
+      removeEventListener() {},
+      createElement: mkEl,
+      querySelector: (sel) => bodyEl.querySelector(sel),
+      querySelectorAll: () => [],
+      createTreeWalker: () => ({ nextNode: () => null }),
+    },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    MutationObserver: class { observe() {} disconnect() {} },
+    fetch: async (url, opts = {}) => {
+      const u = String(url);
+      if (u.startsWith("agy-zhcn://settings")) {
+        return {
+          headers: { get: () => "application/json" },
+          json: async () => ({
+            ok: true, writable: true, platform: "darwin", hasHook: true,
+            uiMode: "zhcn", packAutoUpdate: "off", autoFollow: "auto", onlineTranslate: true, titleAutoTranslate: true,
+            macShortcut: { ok: true, supported: true, exists: macExists, managed: true, conflict: false, hasLauncher: true },
+          }),
+        };
+      }
+      if (u.startsWith("agy-zhcn://mac-shortcut") && opts.method === "POST") {
+        const body = JSON.parse(opts.body);
+        macCalls.push(body.action);
+        macExists = body.action === "create";
+        return {
+          headers: { get: () => "application/json" },
+          json: async () => ({ ok: true, supported: true, exists: macExists, managed: true, conflict: false, hasLauncher: true }),
+        };
+      }
+      return { headers: { get: () => "application/json" }, json: async () => ({ ok: true }) };
+    },
+    setTimeout, clearTimeout, setInterval, clearInterval, WeakMap, Map, Set, RegExp, URL, console,
+  };
+  sb.globalThis = sb;
+  sb.window = { document: sb.document, location: { href: "file:///", reload() {} }, addEventListener() {}, removeEventListener() {} };
+
+  vm.runInNewContext(overlay, sb);
+  await sb.__AGY_ZHCN_OPEN_PACK_PANEL__();
+
+  const btnAdd = allElements.find((e) => e.attrs["data-mac-shortcut"] === "create");
+  const btnRemove = allElements.find((e) => e.attrs["data-mac-shortcut"] === "remove");
+  const tipBox = allElements.find((e) => e.attrs["data-agy-zhcn-pack-tooltip"] === "1");
+  assert.ok(btnAdd && btnRemove && tipBox, "Mac 汉化中心应渲染放到桌面/不放桌面按钮与浮窗提示");
+  assert.equal(btnAdd.parentElement.parentElement.style.display, "flex", "Mac 端应显示桌面快捷入口行");
+
+  btnRemove.onmouseenter();
+  assert.equal(tipBox.style.display, "block");
+  assert.match(tipBox.textContent, /不会再强行放到桌面/);
+  btnRemove.onmouseleave();
+  assert.equal(tipBox.style.display, "none");
+
+  await btnRemove.onclick();
+  assert.deepEqual(macCalls, ["remove"]);
+  assert.match(allElements.map((e) => e.textContent).join("\n"), /已从桌面移除/);
+
+  await btnAdd.onclick();
+  assert.deepEqual(macCalls, ["remove", "create"]);
+  assert.match(allElements.map((e) => e.textContent).join("\n"), /已生成到桌面/);
+});

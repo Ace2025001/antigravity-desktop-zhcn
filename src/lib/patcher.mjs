@@ -442,8 +442,71 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
         const getZhcnSettings = async () => (await _zhReadSettingsState()).value;
         try {
             const reqUrl = new URL(request.url);
+            const _zhMacShortcutMarker = '# antigravity-zhcn managed shortcut v1';
+            const _zhResolveMacDesktopDir = async () => {
+                if (process.env.AGY_ZHCN_MAC_DESKTOP_DIR) return _zhPath.resolve(process.env.AGY_ZHCN_MAC_DESKTOP_DIR);
+                try {
+                    const out = await new Promise((resolve) => {
+                        _zhCp.execFile('/usr/bin/osascript', ['-e', 'POSIX path of (path to desktop folder)'], { encoding: 'utf8', timeout: 5000 }, (err, stdout) => resolve(err ? '' : String(stdout || '').trim()));
+                    });
+                    if (out) return out;
+                } catch (_dErr) {}
+                return _zhPath.join(_zhOs.homedir(), 'Desktop');
+            };
+            const _zhInspectMacShortcut = async (hook) => {
+                if (process.platform !== 'darwin') {
+                    return { ok: true, supported: false, exists: false, managed: false, conflict: false, hasLauncher: false };
+                }
+                const desktopDir = await _zhResolveMacDesktopDir();
+                const targetPath = _zhPath.join(desktopDir, 'Antigravity自动汉化.command');
+                let launcherPath = '';
+                let hasLauncher = false;
+                if (hook && hook.packRoot) {
+                    const cand = _zhPath.join(hook.packRoot, 'mac启动', '启动中文.command');
+                    try { await _zhFs.access(cand); launcherPath = cand; hasLauncher = true; } catch (_lErr) {}
+                }
+                let exists = false, managed = false, conflict = false;
+                try {
+                    const st = await _zhFs.lstat(targetPath);
+                    exists = true;
+                    if (st.isFile() && !st.isSymbolicLink()) {
+                        const raw = await _zhFs.readFile(targetPath, 'utf8');
+                        if (raw.split('\\n')[1] === _zhMacShortcutMarker) managed = true;
+                        else conflict = true;
+                    } else {
+                        conflict = true;
+                    }
+                } catch (e) {
+                    if (!e || e.code !== 'ENOENT') conflict = true;
+                }
+                return { ok: true, supported: true, exists, managed, conflict, hasLauncher, targetPath, launcherPath };
+            };
+            const _zhSetMacShortcut = async (action, hook) => {
+                const info = await _zhInspectMacShortcut(hook);
+                if (!info.supported) return { ...info, ok: false, reason: 'non-darwin' };
+                const stateDir = _zhGetStateDir();
+                if (action === 'remove') {
+                    if (info.conflict) return { ...info, ok: false, reason: 'conflict' };
+                    if (info.exists) await _zhFs.rm(info.targetPath, { force: true });
+                    await _zhWritePackState(stateDir, { macDesktopShortcutCreated: true }).catch(() => {});
+                    return { ...(await _zhInspectMacShortcut(hook)), ok: true, action: 'remove' };
+                }
+                if (!info.hasLauncher) return { ...info, ok: false, reason: 'missing-launcher' };
+                if (info.conflict) return { ...info, ok: false, reason: 'conflict' };
+                const qCh = String.fromCharCode(39), dqCh = String.fromCharCode(34);
+                const quoted = qCh + info.launcherPath.replaceAll(qCh, qCh + dqCh + qCh + dqCh + qCh) + qCh;
+                const content = '#!/bin/bash\\n' + _zhMacShortcutMarker + '\\nexec /bin/bash ' + quoted + '\\n\\n';
+                const tmpPath = info.targetPath + '.' + process.pid + '.tmp';
+                await _zhFs.mkdir(_zhPath.dirname(info.targetPath), { recursive: true });
+                await _zhFs.writeFile(tmpPath, content, { encoding: 'utf8', mode: 0o755 });
+                await _zhFs.chmod(tmpPath, 0o755).catch(() => {});
+                await _zhFs.rename(tmpPath, info.targetPath);
+                await _zhWritePackState(stateDir, { macDesktopShortcutCreated: true }).catch(() => {});
+                return { ...(await _zhInspectMacShortcut(hook)), ok: true, action: 'create' };
+            };
             if (reqUrl.hostname === 'settings') {
                 const hook = await _zhReadPackHook();
+                const macShortcut = process.platform === 'darwin' ? await _zhInspectMacShortcut(hook).catch(() => null) : null;
                 if (request.method === 'POST') {
                     const body = await request.json().catch(() => ({}));
                     const saved = await _zhWriteSettings(body, hook);
@@ -453,6 +516,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                         writable: true,
                         platform: process.platform,
                         hasHook: Boolean(hook),
+                        macShortcut,
                         ...saved
                     }), {
                         status: 200,
@@ -464,8 +528,26 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                     ...current,
                     writable: true,
                     platform: process.platform,
-                    hasHook: Boolean(hook)
+                    hasHook: Boolean(hook),
+                    macShortcut
                 }), {
+                    status: 200,
+                    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }
+                });
+            }
+            if (reqUrl.hostname === 'mac-shortcut') {
+                const hook = await _zhReadPackHook();
+                if (request.method === 'POST') {
+                    const body = await request.json().catch(() => ({}));
+                    const act = body && body.action === 'remove' ? 'remove' : 'create';
+                    const res = await _zhSetMacShortcut(act, hook);
+                    return new Response(JSON.stringify({ handled: true, ...res }), {
+                        status: 200,
+                        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }
+                    });
+                }
+                const info = await _zhInspectMacShortcut(hook);
+                return new Response(JSON.stringify({ handled: true, ...info }), {
                     status: 200,
                     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }
                 });
@@ -1022,7 +1104,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
         }
     } catch (_hookErr) {}
     electron_1.session.defaultSession.webRequest.onBeforeRequest(
-        { urls: ['https://127.0.0.1:*/main.js', 'http://127.0.0.1:*/main.js'] },
+        { urls: ['https://127.0.0.1:*/main.js', 'https://127.0.0.1:*/main.js?*', 'http://127.0.0.1:*/main.js', 'http://127.0.0.1:*/main.js?*'] },
         (_details, callback) => {
             if (_zhUiModeCached === 'original') {
                 callback({});
@@ -1485,13 +1567,25 @@ export function patchSshArgsSource(source) {
 
 export function patchRemoteManagerSource(source) {
   const normalized = source.replaceAll("\r\n", "\n");
-  if (normalized.includes("仍在运行旧版本 Antigravity 服务端")) {
+  if (
+    normalized.includes("仍在运行旧版本 Antigravity 服务端") &&
+    (!normalized.includes("Could not load ${label}") || normalized.includes("无法加载 ${label}"))
+  ) {
     return normalized;
   }
-  return normalized.replace(
-    "`${entry.label} is still running an older Antigravity server (${(0, types_1.sanitizeRemoteText)(running.version, 64)}) instead of ${sshSession.expectedVersion}.`",
-    "`${entry.label} 仍在运行旧版本 Antigravity 服务端（${(0, types_1.sanitizeRemoteText)(running.version, 64)}），未更新至 ${sshSession.expectedVersion}。`",
-  );
+  return normalized
+    .replace(
+      "`${entry.label} is still running an older Antigravity server (${(0, types_1.sanitizeRemoteText)(running.version, 64)}) instead of ${sshSession.expectedVersion}.`",
+      "`${entry.label} 仍在运行旧版本 Antigravity 服务端（${(0, types_1.sanitizeRemoteText)(running.version, 64)}），未更新至 ${sshSession.expectedVersion}。`",
+    )
+    .replace(
+      "`Could not load ${label} (${errorDescription || errorCode}).`",
+      "`无法加载 ${label} (${errorDescription || errorCode})。`",
+    )
+    .replace(
+      "`The window stopped unexpectedly (${reason}).`",
+      "`窗口意外停止 (${reason})。`",
+    );
 }
 
 function createArchiveStreams({

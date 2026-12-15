@@ -135,7 +135,12 @@ test("SSH 窗口通过 http://127.0.0.1 回环端口访问时也能注入隔离�
   await setImmediate();
   assert.equal(injected.length, 1);
   assert.equal(requestListeners.length, 1);
-  assert.deepEqual(Array.from(requestListeners[0][0].urls), ["https://127.0.0.1:*/main.js", "http://127.0.0.1:*/main.js"]);
+  assert.deepEqual(Array.from(requestListeners[0][0].urls), [
+    "https://127.0.0.1:*/main.js",
+    "https://127.0.0.1:*/main.js?*",
+    "http://127.0.0.1:*/main.js",
+    "http://127.0.0.1:*/main.js?*",
+  ]);
 });
 
 test("the SSH overlay translates controls, preserves user content and makes no pack requests", async () => {

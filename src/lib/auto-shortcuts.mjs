@@ -4,7 +4,7 @@ import {readFile,writeFile,chmod,access,lstat,rename,unlink} from "node:fs/promi
 import path from "node:path";
 import {projectRoot} from "./paths.mjs";
 import {applyAutoFollowSetting} from "./auto-follow-task.mjs";
-import {writePackHookMetadata} from "./self-update.mjs";
+import {readPackUpdateState, writePackHookMetadata, writePackUpdateState} from "./self-update.mjs";
 import {readUserSettings} from "./user-settings.mjs";
 const exec=promisify(execFile);
 const marker="# antigravity-zhcn managed shortcut v1";
@@ -58,14 +58,21 @@ export async function ensureAutoShortcuts(selectedClient) {
   const entry=path.join(root,"mac启动");
   const launcher=path.join(entry,"启动中文.command");
   await access(launcher);
+  const packState=await readPackUpdateState().catch(()=>({}));
   const locations=[{folder:entry,relative:true}];
-  try {
-    const {stdout}=await exec("/usr/bin/osascript",["-e","POSIX path of (path to desktop folder)"],{timeout:10000});
-    if(stdout.trim())locations.push({folder:stdout.trim(),relative:false});
-  } catch {console.log("无法获取桌面位置，将只创建 mac启动 文件夹内的快捷入口。");}
+  let includesDesktop=false;
+  if (!packState?.macDesktopShortcutCreated) {
+    try {
+      const {stdout}=await exec("/usr/bin/osascript",["-e","POSIX path of (path to desktop folder)"],{timeout:10000});
+      if(stdout.trim()){locations.push({folder:stdout.trim(),relative:false});includesDesktop=true;}
+    } catch {console.log("无法获取桌面位置，将只创建 mac启动 文件夹内的快捷入口。");}
+  }
   for(const location of locations) {
     const target=path.join(location.folder,"Antigravity自动汉化.command");
     try {if(await writeMacShortcut(target,launcher,location.relative))console.log(`自更新快捷入口已就绪：${target}`);}
     catch(error){console.log(`快捷入口创建失败：${error.message}。仍可使用启动中文。`);}
+  }
+  if (includesDesktop) {
+    await writePackUpdateState({macDesktopShortcutCreated:true}).catch(()=>{});
   }
 }

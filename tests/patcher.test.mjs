@@ -206,9 +206,12 @@ test("patchCustomSchemeSource 的 Sidecar 子框架放行列表同时兼容 plug
   assert.equal(allowRe.test("file:///C:/test.html"), false);
 });
 
-test("patchCustomSchemeSource 同时拦截 https:// 与 http://127.0.0.1:*/main.js（兼容 2.40.0+）", () => {
+test("patchCustomSchemeSource 同时拦截 https:// 与 http://127.0.0.1:*/main.js 及带 ?* 参数请求（兼容 2.40.0+ 与 2.41.1+）", () => {
   const patched = patchCustomSchemeSource(fixture);
-  assert.match(patched, /urls:\s*\[\s*'https:\/\/127\.0\.0\.1:\*\/main\.js',\s*'http:\/\/127\.0\.0\.1:\*\/main\.js'\s*\]/);
+  assert.match(
+    patched,
+    /urls:\s*\[\s*'https:\/\/127\.0\.0\.1:\*\/main\.js',\s*'https:\/\/127\.0\.0\.1:\*\/main\.js\?\*',\s*'http:\/\/127\.0\.0\.1:\*\/main\.js',\s*'http:\/\/127\.0\.0\.1:\*\/main\.js\?\*'\s*\]/,
+  );
 });
 
 test("patchCustomSchemeSource 包含全员一次性交流群/点赞引导弹窗标记且弹窗不设自动关闭超时", () => {
@@ -241,9 +244,11 @@ test("2.40.0 主进程窗口控件、SSH 断连页及 SERVER_TOO_OLD 报错模�
   assert.match(sshPatched, /连接已取消/);
   assert.equal(patchSshArgsSource(sshPatched), sshPatched);
 
-  const rmSrc = `throw new types_1.RemoteError('SERVER_TOO_OLD', \`\${entry.label} is still running an older Antigravity server (\${(0, types_1.sanitizeRemoteText)(running.version, 64)}) instead of \${sshSession.expectedVersion}.\`);`;
+  const rmSrc = `throw new types_1.RemoteError('SERVER_TOO_OLD', \`\${entry.label} is still running an older Antigravity server (\${(0, types_1.sanitizeRemoteText)(running.version, 64)}) instead of \${sshSession.expectedVersion}.\`);\ndetail: \`Could not load \${label} (\${errorDescription || errorCode}).\`;\ndetail: \`The window stopped unexpectedly (\${reason}).\`;`;
   const rmPatched = patchRemoteManagerSource(rmSrc);
   assert.match(rmPatched, /仍在运行旧版本 Antigravity 服务端/);
+  assert.match(rmPatched, /无法加载 \$\{label\}/);
+  assert.match(rmPatched, /窗口意外停止 \(\$\{reason\}\)/);
   assert.equal(patchRemoteManagerSource(rmPatched), rmPatched);
 });
 
@@ -376,5 +381,91 @@ test("macOS 顶部系统菜单「汉化中心」优先查找 WebContentsView 子
 
   assert.equal(openedInHubView, "update", "应通过 WebContentsView 子视图呼出汉化中心面板");
   assert.equal(dialogCalled, false, "命中前端汉化中心面板后不得回退弹出旧检查框");
+});
+
+test("macOS 桌面快捷入口路由 agy-zhcn://mac-shortcut 支持创建、删除并阻止覆盖用户同名文件", async () => {
+  const vm = await import("node:vm");
+  const { createRequire } = await import("node:module");
+  const { mkdir } = await import("node:fs/promises");
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "agy-mac-sc-"));
+  try {
+    const userDataDir = path.join(tmpDir, "userData");
+    const stateDir = path.join(tmpDir, "state");
+    const desktopDir = path.join(tmpDir, "Desktop");
+    const packRoot = path.join(tmpDir, "pack");
+    await mkdir(userDataDir, { recursive: true });
+    await mkdir(stateDir, { recursive: true });
+    await mkdir(desktopDir, { recursive: true });
+    await mkdir(path.join(packRoot, "mac启动"), { recursive: true });
+    await writeFile(path.join(packRoot, "mac启动", "启动中文.command"), "#!/bin/bash\n", "utf8");
+    const selfUpdateScript = path.join(tmpDir, "self-update.mjs");
+    await writeFile(selfUpdateScript, "// noop\n", "utf8");
+    await writeFile(
+      path.join(userDataDir, "agy_zhcn_pack_hook.json"),
+      JSON.stringify({ packRoot, coreRoot: tmpDir, nodePath: process.execPath, selfUpdateScript, currentVersion: "3.2.2" }),
+      "utf8",
+    );
+
+    const patched = patchCustomSchemeSource(fixture);
+    const routeHandlers = new Map();
+    const sandbox = {
+      require: createRequire(import.meta.url),
+      process: {
+        ...process,
+        platform: "darwin",
+        env: { ...process.env, AGY_ZHCN_STATE_DIR: stateDir, AGY_ZHCN_MAC_DESKTOP_DIR: desktopDir },
+      },
+      console, Buffer, URL, Response, Promise, Set, Array, Map, JSON, setTimeout, clearTimeout,
+      protocol: { registerSchemesAsPrivileged() {}, handle() {} },
+      electron_1: {
+        app: { getPath: (k) => (k === "userData" ? userDataDir : tmpDir), on() {}, whenReady: () => new Promise(() => {}) },
+        protocol: { handle: (scheme, fn) => routeHandlers.set(scheme, fn) },
+        session: { defaultSession: { clearCache: async () => {}, webRequest: { onBeforeRequest() {} } } },
+        BrowserWindow: { getAllWindows: () => [], getFocusedWindow: () => null },
+        dialog: { showMessageBox: async () => ({ response: 0 }) },
+        shell: { openExternal: async () => {} },
+      },
+    };
+    sandbox.globalThis = sandbox;
+    vm.runInNewContext(`${patched}\nregisterCustomSchemeHandlers();`, sandbox);
+
+    const handleAgy = routeHandlers.get("agy-zhcn");
+    assert.ok(handleAgy, "应注册 agy-zhcn 协议处理器");
+
+    const getRes = await (await handleAgy({ url: "agy-zhcn://mac-shortcut", method: "GET" })).json();
+    assert.equal(getRes.supported, true);
+    assert.equal(getRes.exists, false);
+    assert.equal(getRes.hasLauncher, true);
+
+    const createRes = await (
+      await handleAgy({ url: "agy-zhcn://mac-shortcut", method: "POST", json: async () => ({ action: "create" }) })
+    ).json();
+    assert.equal(createRes.ok, true);
+    assert.equal(createRes.exists, true);
+    assert.equal(createRes.managed, true);
+    const shortcutPath = path.join(desktopDir, "Antigravity自动汉化.command");
+    const scBody = await readFile(shortcutPath, "utf8");
+    assert.match(scBody, /# antigravity-zhcn managed shortcut v1/);
+
+    const stateAfterCreate = JSON.parse(await readFile(path.join(stateDir, "pack-update-state.json"), "utf8"));
+    assert.equal(stateAfterCreate.macDesktopShortcutCreated, true, "创建后应记录状态防止启动脚本强行重建");
+
+    const removeRes = await (
+      await handleAgy({ url: "agy-zhcn://mac-shortcut", method: "POST", json: async () => ({ action: "remove" }) })
+    ).json();
+    assert.equal(removeRes.ok, true);
+    assert.equal(removeRes.exists, false);
+
+    // 用户自建同名文件不得被覆盖或移除
+    await writeFile(shortcutPath, "#!/bin/bash\necho user-custom\n", "utf8");
+    const conflictRes = await (
+      await handleAgy({ url: "agy-zhcn://mac-shortcut", method: "POST", json: async () => ({ action: "remove" }) })
+    ).json();
+    assert.equal(conflictRes.ok, false);
+    assert.equal(conflictRes.reason, "conflict");
+    assert.match(await readFile(shortcutPath, "utf8"), /user-custom/);
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
 });
 
