@@ -3686,7 +3686,9 @@ export function createRuntimeOverlay(dictionary) {
             const sTxt = sNode ? String(sNode.nodeValue || "") : "";
             const combined = pTxt + slotTxt + sTxt;
             const trimmedCombined = combined.trim();
+            const isAdjacentBadge = !sNode && Boolean(pNode) && !/\\s$/.test(pTxt) && !/^\\s/.test(slotTxt) && Boolean(translateValue(pTxt));
             if (
+              !isAdjacentBadge &&
               slotTxt.trim().length > 0 &&
               slotTxt.length <= 80 &&
               !slotTxt.includes("\\n") &&

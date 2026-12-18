@@ -6319,4 +6319,61 @@ test("覆盖新版 antigravity-guide、theme 及内置技能截断描述", async
   );
   assert.equal(translateDictionaryValue("Toggle Overview Panel Ctrl+Alt+O", current), "切换总览面板 Ctrl+Alt+O");
   assert.equal(translateDictionaryValue("Toggle Overview Panel", current), "切换总览面板");
+
+  // Tooltip with adjacent shortcut span (no whitespace separator) must not merge into "切换 Overview Panel"
+  const mkTooltipEl = (tag, children = []) => {
+    const el = {
+      nodeType: 1,
+      tagName: tag.toUpperCase(),
+      parentElement: null,
+      childNodes: [],
+      children: [],
+      attributes: new Map(),
+      getAttribute(k) { return this.attributes.get(k) ?? null; },
+      hasAttribute(k) { return this.attributes.has(k); },
+      setAttribute(k, v) { this.attributes.set(k, v); },
+      get textContent() { return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join(""); },
+      closest() { return null; },
+      matches() { return false; },
+      querySelector() { return null; },
+    };
+    for (const ch of children) {
+      ch.parentElement = el;
+      el.childNodes.push(ch);
+      if (ch.nodeType === 1) el.children.push(ch);
+    }
+    return el;
+  };
+  const ttText = { nodeType: 3, nodeValue: "Toggle Overview Panel", parentElement: null };
+  const scText = { nodeType: 3, nodeValue: "Ctrl+Alt+O", parentElement: null };
+  const scSpan = mkTooltipEl("span", [scText]);
+  const ttRoot = mkTooltipEl("div", [ttText, scSpan]);
+  const ttNodes = [ttText, scText];
+  const ttSb = {
+    document: {
+      readyState: "complete",
+      documentElement: ttRoot,
+      body: ttRoot,
+      head: ttRoot,
+      addEventListener() {},
+      removeEventListener() {},
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      getElementById: () => null,
+      createElement: (t) => mkTooltipEl(t),
+      createTreeWalker: () => {
+        let i = 0;
+        return { nextNode: () => (i < ttNodes.length ? ttNodes[i++] : null) };
+      },
+    },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout, clearTimeout, setInterval, clearInterval, WeakMap, Map, Set, RegExp, URL, console,
+  };
+  ttSb.globalThis = ttSb;
+  ttSb.window = { document: ttSb.document, location: { href: "file:///" }, addEventListener() {}, removeEventListener() {} };
+  vm.runInNewContext(createRuntimeOverlay(current), ttSb);
+  assert.equal(ttText.nodeValue, "切换总览面板");
+  assert.equal(scText.nodeValue, "Ctrl+Alt+O");
 });
