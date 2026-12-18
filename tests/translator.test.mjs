@@ -6278,3 +6278,45 @@ test("baseline quota 多句拼接、Resume 规则优先级、2.41.1 增量词条
   assert.deepEqual(macCalls, ["remove", "create"]);
   assert.match(allElements.map((e) => e.textContent).join("\n"), /已生成到桌面/);
 });
+
+test("覆盖新版 antigravity-guide、theme 及内置技能截断描述", async () => {
+  const current = await loadDomTranslations();
+  assert.ok(
+    translateDictionaryValue(
+      'Guide and live docs workflow for Google Antigravity (AGY, `agy` CLI, App, IDE, extensions, Python SDK). Activate for questions on Antigravity features, models, sign-in, plans, Google Workspace, Gemini for business (Team Standard and Team Premium), pay-as-you-go (PAYG), pricing, billing, quotas, AI credits, upgrades, releases, or customizations—including short names ("Neon", "Carbon", "Hydrogen", "Orchestrator") when asking about models or plans, not unrelated products like Neon Postgres.',
+      current,
+    )?.startsWith("Google Antigravity（AGY、`agy` CLI"),
+  );
+  assert.ok(
+    translateDictionaryValue(
+      "Guide and live docs workflow for Google Antigravity (AGY, `agy` CLI, App, IDE, extensions, Python SDK). Activate for questions on Antigravity features, models, sign-in, plans, Google Workspace,...",
+      current,
+    )?.endsWith("…"),
+  );
+  assert.ok(
+    translateDictionaryValue(
+      "Create, customize, and package UI theme plugins (color palettes, syntax highlighting, and optional Home and Chat wallpapers). Use when the user types /theme or asks to create, make, customize, change, tune, or fix a UI theme, restyle how the app looks, pick custom colors, or add a Home or Chat wallpaper. Don't use for general plugin lifecycle (use plugin) or styling standalone web apps.",
+      current,
+    )?.startsWith("创建、定制并打包界面主题插件"),
+  );
+  assert.ok(
+    translateDictionaryValue(
+      "Create, customize, and package UI theme plugins (color palettes, syntax highlighting, and optional Home and Chat wallpapers)...",
+      current,
+    )?.endsWith("…"),
+  );
+  assert.ok(
+    translateDictionaryValue(
+      "Produces and verifies spreadsheets (.xlsx), documents (.docx), slide decks (.pptx), and PDFs (.pdf). Use when creating, editing, or filling...",
+      current,
+    )?.includes("电子表格"),
+  );
+  assert.ok(
+    translateDictionaryValue(
+      "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts...",
+      current,
+    )?.includes("旁白员"),
+  );
+  assert.equal(translateDictionaryValue("Toggle Overview Panel Ctrl+Alt+O", current), "切换总览面板 Ctrl+Alt+O");
+  assert.equal(translateDictionaryValue("Toggle Overview Panel", current), "切换总览面板");
+});

@@ -17846,7 +17846,9 @@
     "Local chats": "本地对话",
     "Start fresh or import settings from another IDE": "全新开始或从其他 IDE 导入设置",
     "by Organization": "由组织提供",
-    "Add a page element to chat": "将页面元素添加到对话"
+    "Add a page element to chat": "将页面元素添加到对话",
+    "Guide and live docs workflow for Google Antigravity (AGY, `agy` CLI, App, IDE, extensions, Python SDK). Activate for questions on Antigravity features, models, sign-in, plans, Google Workspace, Gemini for business (Team Standard and Team Premium), pay-as-you-go (PAYG), pricing, billing, quotas, AI credits, upgrades, releases, or customizations—including short names (\"Neon\", \"Carbon\", \"Hydrogen\", \"Orchestrator\") when asking about models or plans, not unrelated products like Neon Postgres.": "Google Antigravity（AGY、`agy` CLI、桌面应用、IDE、扩展与 Python SDK）官方指南与实时文档工作流。当询问 Antigravity 功能、模型、登录、订阅方案、Google Workspace、Gemini 商业版（Team Standard / Team Premium）、按量付费（PAYG）、定价、计费、配额、AI 积分、升级、版本发布或自定义配置时激活——包括询问模型或方案时提及的简称（“Neon”“Carbon”“Hydrogen”“Orchestrator”），但不包括 Neon Postgres 等无关产品。",
+    "Create, customize, and package UI theme plugins (color palettes, syntax highlighting, and optional Home and Chat wallpapers). Use when the user types /theme or asks to create, make, customize, change, tune, or fix a UI theme, restyle how the app looks, pick custom colors, or add a Home or Chat wallpaper. Don't use for general plugin lifecycle (use plugin) or styling standalone web apps.": "创建、定制并打包界面主题插件（配色方案、语法高亮以及可选的主页和对话壁纸）。当用户输入 /theme，或要求创建、制作、定制、更改、微调、修复界面主题、重设应用外观、挑选自定义配色或添加主页/对话壁纸时使用。请勿用于常规插件生命周期管理（请改用 plugin）或独立 Web 应用样式调整。"
   },
   "patterns": [
     {
@@ -40220,6 +40222,11 @@
       "flags": "u"
     },
     {
+      "source": "^Toggle Overview Panel(\\s+.+)$",
+      "target": "切换总览面板$1",
+      "flags": "u"
+    },
+    {
       "source": "^Toggle (.+)$",
       "target": "切换 $1",
       "flags": "u"
@@ -40377,6 +40384,26 @@
     {
       "source": "^(\\d+) results?$",
       "target": "$1 条结果",
+      "flags": "u"
+    },
+    {
+      "source": "^Guide and live docs workflow for Google Antigravity.*(?:\\.\\.\\.|…)$",
+      "target": "Google Antigravity（AGY、`agy` CLI、桌面应用、IDE、扩展与 Python SDK）官方指南与实时文档工作流。当询问 Antigravity 功能、模型、登录、订阅方案、Google Workspace…",
+      "flags": "u"
+    },
+    {
+      "source": "^Create, customize, and package UI theme plugins.*(?:\\.\\.\\.|…)$",
+      "target": "创建、定制并打包界面主题插件（配色方案、语法高亮以及可选的主页和对话壁纸）。当用户输入 /theme，或要求创建、制作、定制界面主题时使用…",
+      "flags": "u"
+    },
+    {
+      "source": "^Produces and verifies spreadsheets \\(\\.xlsx\\),.*(?:\\.\\.\\.|…)$",
+      "target": "生成并校验电子表格 (.xlsx)、文档 (.docx)、演示文稿 (.pptx) 与 PDF (.pdf)。在创建、编辑或填写…",
+      "flags": "u"
+    },
+    {
+      "source": "^ONLY for the native-swarm worker whose brief says it is the narrator\\..*(?:\\.\\.\\.|…)$",
+      "target": "仅供任务说明中指定为旁白员的原生蜂群成员使用。它关注留言板，让用户“概览”（view.json）背后的信息保持最新…",
       "flags": "u"
     }
   ],
