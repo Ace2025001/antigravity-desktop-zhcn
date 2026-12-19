@@ -2608,6 +2608,8 @@ test("Case 145: 3-tier funnel anti-MT auto-translation, persistent auto-learned 
     assert.equal(tv("Install monday.com"), "安装 monday.com");
     assert.equal(tv("Install the CLI to continue"), null);
     assert.equal(tv("Fixing bugs, 14 turns"), "修复错误，14 轮对话");
+    assert.equal(tv("12月12日周六, 19:20 – 22:41 · 17 turns"), "12月12日周六, 19:20 – 22:41 · 17 轮对话");
+    assert.equal(tv("Today, 10:00 – 11:00 · 1 turn"), "Today, 10:00 – 11:00 · 1 轮对话");
     assert.equal(tv("Add shortcut for Open Settings"), "为“打开设置”添加快捷键");
     assert.equal(tv("Add shortcut for Unknown Action"), null);
     assert.equal(tv("Waiting for 30s timer, 1 task running"), "正在等待 30 秒定时器，1 个任务运行中");

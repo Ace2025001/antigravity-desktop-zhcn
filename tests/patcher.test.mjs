@@ -469,3 +469,23 @@ test("macOS 桌面快捷入口路由 agy-zhcn://mac-shortcut 支持创建、删�
   }
 });
 
+test("Windows 原生右键菜单项（Copy/Cut/Paste/Select All 等）应走通用映射而非仅限 darwin", () => {
+  const patched = patchCustomSchemeSource(fixture);
+  const commonIdx = patched.indexOf("const commonMenuLabels = {");
+  const darwinIdx = patched.indexOf("if (process.platform === 'darwin') {", commonIdx);
+  assert.ok(commonIdx > 0, "应定义通用右键菜单映射 commonMenuLabels");
+  assert.ok(darwinIdx > commonIdx, "commonMenuLabels 应在 darwin 分支之前执行");
+  const commonBlock = patched.slice(commonIdx, darwinIdx);
+  for (const [en, zh] of [
+    ["Copy", "复制"],
+    ["Cut", "剪切"],
+    ["Paste", "粘贴"],
+    ["Select All", "全选"],
+    ["Undo", "撤销"],
+    ["Redo", "重做"],
+    ["Delete", "删除"],
+  ]) {
+    assert.ok(commonBlock.includes(`'${en}': '${zh}'`), `通用菜单映射应包含 ${en} -> ${zh}`);
+  }
+});
+

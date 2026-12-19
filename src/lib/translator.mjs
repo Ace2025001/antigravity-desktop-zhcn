@@ -2408,6 +2408,8 @@ export function createRuntimeOverlay(dictionary) {
     if (m) return leading + m[1] + " 条进度更新" + trailing;
     m = normalizedCore.match(/^(\\d+)\\s*turns?$/i);
     if (m) return leading + m[1] + " 轮对话" + trailing;
+    m = normalizedCore.match(/^(.+?)\\s*·\\s*(\\d+)\\s*turns?$/i);
+    if (m) return leading + m[1] + " · " + m[2] + " 轮对话" + trailing;
     m = normalizedCore.match(/^Turn\\s+(\\d+)$/i);
     if (m) return leading + "第 " + m[1] + " 轮" + trailing;
     m = normalizedCore.match(/^Turns\\s+(\\d+)[\\u2013-](\\d+)$/i);
@@ -4373,7 +4375,7 @@ export function createRuntimeOverlay(dictionary) {
       childList: true,
       characterData: true,
       attributes: true,
-      attributeFilter: translatedAttributes
+      attributeFilter: [...translatedAttributes, "data-titled"]
     });
     globalThis.__AGY_ZHCN_COLLECTOR__ = collector;
     globalThis.__AGY_ZHCN__ = Object.freeze({

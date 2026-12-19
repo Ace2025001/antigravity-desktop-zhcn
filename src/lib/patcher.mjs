@@ -1164,6 +1164,11 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
         const translateNativeMenuText = (text) => {
             if (_zhUiModeCached === 'original' || typeof text !== 'string') return text;
             const trimmed = text.trim();
+            const commonMenuLabels = {
+                'Undo': '撤销', 'Redo': '重做', 'Cut': '剪切', 'Copy': '复制', 'Paste': '粘贴',
+                'Paste and Match Style': '粘贴并匹配样式', 'Delete': '删除', 'Select All': '全选'
+            };
+            if (commonMenuLabels[trimmed]) return commonMenuLabels[trimmed];
             if (process.platform === 'darwin') {
                 // The official updater dispatches actions by the visible label.
                 // Preserve these action keys; translating them would break updates.
@@ -1173,8 +1178,6 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                     'About Antigravity': '关于 Antigravity', 'Services': '服务',
                     'Hide Antigravity': '隐藏 Antigravity', 'Hide Others': '隐藏其他', 'Show All': '显示全部',
                     'Quit Antigravity': '退出 Antigravity', 'Close Window': '关闭窗口', 'Close': '关闭',
-                    'Undo': '撤销', 'Redo': '重做', 'Cut': '剪切', 'Copy': '复制', 'Paste': '粘贴',
-                    'Paste and Match Style': '粘贴并匹配样式', 'Delete': '删除', 'Select All': '全选',
                     'Reload': '重新加载', 'Force Reload': '强制重新加载', 'Toggle Developer Tools': '切换开发者工具',
                     'Actual Size': '实际大小', 'Zoom In': '放大', 'Zoom Out': '缩小',
                     'Toggle Full Screen': '切换全屏', 'Minimize': '最小化', 'Zoom': '缩放',
