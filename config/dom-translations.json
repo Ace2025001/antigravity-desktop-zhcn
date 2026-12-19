@@ -18434,7 +18434,10 @@
     "Draft client-ready legal documents through natural conversation. Every document is generated deterministically from your firm's approved precedents in Smarter Drafter.": "通过自然对话起草可直接交付客户的法律文书。每份文书均基于律所在 Smarter Drafter 中审核通过的范本确定性生成。",
     "Ask questions across your contracts and get answers quoted from the clause text, find provisions, and redline documents in your Syntheia workspace.": "跨合同提问并获取直接引用条款原文的回答，在你的 Syntheia 工作区中查找条款并审校修订文档。",
     "Reliable Polish, Lithuanian and EU legal sources – legal acts and court rulings, including ECJ rulings, plus ECHR case law. Every result has a link your agent can cite.": "可靠的波兰、立陶宛及欧盟法律来源——涵盖法令、法院判决（含欧盟法院 ECJ 判决）及欧洲人权法院判例，每条结果均附可供引用的链接。",
-    "Build and manage Whenever workflow automations from Antigravity: write and save workflows, turn them on, and read the results of past runs.": "在 Antigravity 中构建并管理 Whenever 工作流自动化：编写与保存工作流、启用运行，并查看历史执行结果。"
+    "Build and manage Whenever workflow automations from Antigravity: write and save workflows, turn them on, and read the results of past runs.": "在 Antigravity 中构建并管理 Whenever 工作流自动化：编写与保存工作流、启用运行，并查看历史执行结果。",
+    "Build 3D CAD models, PCBs & physics sims with a live 3D viewer — parametric parts, 2D DXF/DWG, schematics, FEA/CFD/SPICE, 3D printing & renders. Runs free local open-source tools or connects to licensed workstation & cloud CAD/ECAD/CAE/BIM.": "使用实时 3D 视口构建 3D CAD 模型、PCB 与物理仿真——涵盖参数化零件、2D DXF/DWG、原理图、FEA/CFD/SPICE、3D 打印与渲染。可免费运行本地开源工具，也可连接已授权的工作站与云端 CAD/ECAD/CAE/BIM。",
+    "Build parametric 3D CAD parts and assemblies, 2D DXF/DWG drawings, PCBs and schematics, real FEA/CFD/SPICE simulations, and photorealistic studio renders — backed by real engineering kernels and a live offline 3D viewer.": "构建参数化 3D CAD 零件与装配体、2D DXF/DWG 图纸、PCB 与原理图、真实的 FEA/CFD/SPICE 仿真及照片级棚拍渲染——由真实工程内核与实时离线 3D 视口驱动。",
+    "Inspect in 3D/2D directly inside chat": "直接在对话内以 3D/2D 形式检查"
   },
   "patterns": [
     {
@@ -39318,7 +39321,7 @@
       "target": "已导出 $1（$2）"
     },
     {
-      "source": "^Download (.+)$",
+      "source": "^Download ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "flags": "u",
       "target": "下载 $1"
     },
@@ -40153,7 +40156,7 @@
       "flags": "u"
     },
     {
-      "source": "^Message (.+)$",
+      "source": "^Message ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "给 $1 发消息",
       "flags": "u"
     },
@@ -40768,12 +40771,12 @@
       "flags": "u"
     },
     {
-      "source": "^Trust (.+)$",
+      "source": "^Trust ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "信任 $1",
       "flags": "u"
     },
     {
-      "source": "^Untrust (.+)$",
+      "source": "^Untrust ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "取消信任 $1",
       "flags": "u"
     },
@@ -40788,7 +40791,7 @@
       "flags": "u"
     },
     {
-      "source": "^Closed (.+)$",
+      "source": "^Closed ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "已关闭 $1",
       "flags": "u"
     },
@@ -40803,7 +40806,7 @@
       "flags": "u"
     },
     {
-      "source": "^Applied (.+)$",
+      "source": "^Applied ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "已应用 $1",
       "flags": "u"
     },
@@ -40818,37 +40821,37 @@
       "flags": "u"
     },
     {
-      "source": "^Mute (.+)$",
+      "source": "^Mute ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "静音 $1",
       "flags": "u"
     },
     {
-      "source": "^Unmute (.+)$",
+      "source": "^Unmute ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "取消静音 $1",
       "flags": "u"
     },
     {
-      "source": "^Focus (.+)$",
+      "source": "^Focus ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "聚焦 $1",
       "flags": "u"
     },
     {
-      "source": "^Inspect (.+)$",
+      "source": "^Inspect ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "检查 $1",
       "flags": "u"
     },
     {
-      "source": "^Capture (.+)$",
+      "source": "^Capture ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "截取 $1",
       "flags": "u"
     },
     {
-      "source": "^Press (.+)$",
+      "source": "^Press ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "按下 $1",
       "flags": "u"
     },
     {
-      "source": "^Listing (.+)$",
+      "source": "^Listing ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "正在列出 $1",
       "flags": "u"
     },
@@ -40868,7 +40871,7 @@
       "flags": "u"
     },
     {
-      "source": "^Using (.+)$",
+      "source": "^Using ([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "正在使用 $1",
       "flags": "u"
     },

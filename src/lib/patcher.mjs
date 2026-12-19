@@ -653,7 +653,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                     return new Response(JSON.stringify({ ok: false, disabled: true }), { status: 403, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
                 }
                 const q = reqUrl.searchParams.get('q') || '';
-                if (!q.trim() || q.trim().length > 200) {
+                if (!q.trim() || q.trim().length > 600) {
                     return new Response(JSON.stringify({ ok: false }), { status: 400, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' } });
                 }
                 const targetUrl = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=' + encodeURIComponent(q);

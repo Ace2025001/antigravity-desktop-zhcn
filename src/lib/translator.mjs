@@ -2938,8 +2938,8 @@ export function createRuntimeOverlay(dictionary) {
   function __isEligibleForAutoTranslate(core, parentEl, isTitle, isAttribute = false) {
     if (isTitle === true) return __isEligibleTitleForAutoTranslate(core, parentEl);
     if (typeof core !== "string") return false;
-    // The main-process proxy rejects queries over 200 characters.
-    if (core.trim().length > 200) return false;
+    // The main-process proxy rejects queries over 600 characters.
+    if (core.trim().length > 600) return false;
     const t = core.trim();
     if (t.length < 6 || t.length > 600) return false;
     if (!/[A-Za-z]/.test(t) || /[\\u4e00-\\u9fff]/.test(t)) return false;

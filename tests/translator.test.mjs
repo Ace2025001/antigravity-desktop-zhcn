@@ -6442,3 +6442,41 @@ test("2.42.0 设置子页副标题、Floating chat input、Robotics 插件市场
   assert.ok(translateDictionaryValue("Search what LegalQuants members know about...", current)?.includes("LegalQuants"));
   assert.ok(translateDictionaryValue("Search legislation, regulation, hearings and...", current)?.includes("PolicyMate"));
 });
+
+test("放宽在线翻译长度至 600 字符、收紧宽泛动词正则防半中半英，并覆盖 CAD 详情文案", async () => {
+  const current = await loadDomTranslations();
+
+  // 1. 宽泛动词正则不再劫持长英文句子
+  assert.equal(translateDictionaryValue("Inspect the live model output in browser window", current), null);
+  assert.equal(translateDictionaryValue("Inspect sidebar", current), "检查 sidebar");
+  assert.equal(translateDictionaryValue("Inspect in 3D/2D directly inside chat", current), "直接在对话内以 3D/2D 形式检查");
+
+  // 2. CAD and Simulation 详情页长简介（240 与 220 字符）离线命中
+  assert.ok(
+    translateDictionaryValue(
+      "Build 3D CAD models, PCBs & physics sims with a live 3D viewer — parametric parts, 2D DXF/DWG, schematics, FEA/CFD/SPICE, 3D printing & renders. Runs free local open-source tools or connects to licensed workstation & cloud CAD/ECAD/CAE/BIM.",
+      current,
+    )?.startsWith("使用实时 3D 视口构建 3D CAD 模型"),
+  );
+  assert.ok(
+    translateDictionaryValue(
+      "Build parametric 3D CAD parts and assemblies, 2D DXF/DWG drawings, PCBs and schematics, real FEA/CFD/SPICE simulations, and photorealistic studio renders — backed by real engineering kernels and a live offline 3D viewer.",
+      current,
+    )?.startsWith("构建参数化 3D CAD 零件与装配体"),
+  );
+
+  // 3. 在线翻译前置门禁放宽至 600 字符
+  const sb = {
+    document: { readyState: "loading", addEventListener() {} },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout, clearTimeout, setInterval, clearInterval, WeakMap, Map, Set, RegExp, URL, console,
+  };
+  sb.globalThis = sb;
+  sb.window = { document: sb.document, location: { href: "file:///" }, addEventListener() {}, removeEventListener() {} };
+  vm.runInNewContext(createRuntimeOverlay(current), sb);
+  const longUiText = "This is a brand new plugin description that exceeds the previous two hundred character cap so future marketplace plugins and detail subtitles can automatically be translated without needing manual one-off patches every single time a plugin updates.";
+  assert.ok(longUiText.length > 200 && longUiText.length < 600);
+  assert.equal(sb.__AGY_ZHCN_IS_ONLINE_ELIGIBLE__(longUiText, null, false), true);
+});
