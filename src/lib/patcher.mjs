@@ -504,6 +504,51 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                 await _zhWritePackState(stateDir, { macDesktopShortcutCreated: true }).catch(() => {});
                 return { ...(await _zhInspectMacShortcut(hook)), ok: true, action: 'create' };
             };
+            if (reqUrl.hostname === 'farewell') {
+                // 官方中文版预告/告别卡片（src/lib/farewell-notice.mjs）：记录每种卡片是否已出现，并按需打开汉化包自带的卸载程序。
+                const fwHeaders = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
+                const fwReply = (obj) => new Response(JSON.stringify(obj), { status: 200, headers: fwHeaders });
+                const fwStateDir = _zhGetStateDir();
+                const fwState = await _zhReadPackState(fwStateDir);
+                if (request.method !== 'POST') {
+                    return fwReply({
+                        ok: true,
+                        handled: true,
+                        platform: process.platform,
+                        noticeShownAt: fwState.officialNoticeShownAt || '',
+                        farewellShownAt: fwState.officialFarewellShownAt || ''
+                    });
+                }
+                const fwBody = await request.json().catch(() => ({}));
+                if (fwBody && fwBody.action === 'mark') {
+                    const fwField = fwBody.key === 'farewell' ? 'officialFarewellShownAt' : (fwBody.key === 'notice' ? 'officialNoticeShownAt' : '');
+                    if (!fwField) return fwReply({ ok: false, reason: 'bad-key' });
+                    if (fwState[fwField]) return fwReply({ ok: false, reason: 'already-shown' });
+                    await _zhWritePackState(fwStateDir, { [fwField]: new Date().toISOString() });
+                    return fwReply({ ok: true });
+                }
+                if (fwBody && fwBody.action === 'uninstall') {
+                    const fwHook = await _zhReadPackHook();
+                    const fwRoot = fwHook && fwHook.packRoot ? fwHook.packRoot : '';
+                    const fwCandidates = !fwRoot ? [] : (process.platform === 'darwin'
+                        ? [_zhPath.join(fwRoot, 'mac启动', '卸载汉化.command'), _zhPath.join(fwRoot, '卸载汉化.command')]
+                        : [_zhPath.join(fwRoot, 'win启动', '卸载汉化.bat'), _zhPath.join(fwRoot, '卸载汉化.bat')]);
+                    for (const fwScript of fwCandidates) {
+                        try {
+                            await _zhFs.access(fwScript);
+                        } catch (_fwMiss) {
+                            continue;
+                        }
+                        const fwErr = electron_1.shell && typeof electron_1.shell.openPath === 'function'
+                            ? await electron_1.shell.openPath(fwScript).catch((e) => String((e && e.message) || e || 'open-failed'))
+                            : 'no-shell';
+                        if (!fwErr) return fwReply({ ok: true, script: fwScript });
+                        return fwReply({ ok: false, reason: fwErr });
+                    }
+                    return fwReply({ ok: false, reason: 'not-found' });
+                }
+                return fwReply({ ok: false, reason: 'bad-action' });
+            }
             if (reqUrl.hostname === 'settings') {
                 const hook = await _zhReadPackHook();
                 const macShortcut = process.platform === 'darwin' ? await _zhInspectMacShortcut(hook).catch(() => null) : null;

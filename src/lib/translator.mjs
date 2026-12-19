@@ -6,6 +6,7 @@ import { sha256Buffer } from "./hash.mjs";
 import { languageFile } from "./language-pack.mjs";
 import { KEEP_ORIGINAL_NAMES } from "./auto-learned-dict.mjs";
 import { readMaxCompatibleAppVersion } from "./self-update.mjs";
+import { createFarewellNoticeScript } from "./farewell-notice.mjs";
 
 const DEFAULT_PACK_VERSION = (() => {
   try {
@@ -4389,7 +4390,7 @@ export function createRuntimeOverlay(dictionary) {
     start();
   }
 })();
-`;
+${createFarewellNoticeScript()}`;
 }
 
 export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage = false } = {}) {
