@@ -6377,3 +6377,61 @@ test("覆盖新版 antigravity-guide、theme 及内置技能截断描述", async
   assert.equal(ttText.nodeValue, "切换总览面板");
   assert.equal(scText.nodeValue, "Ctrl+Alt+O");
 });
+
+test("2.42.0 设置子页副标题、Floating chat input、Robotics 插件市场与通用变量公式覆盖", async () => {
+  const current = await loadDomTranslations();
+
+  // 设置页与子页副标题（含动态变量）
+  assert.equal(
+    translateDictionaryValue("Configure remote control, network secrets, environment variables, and runtime settings for your local and remote environments.", current),
+    "配置本地和远程环境的远程控制、网络密钥、环境变量与运行时设置。"
+  );
+  assert.equal(
+    translateDictionaryValue("Configure remote control, network secrets, environment variables, and runtime settings for your local and cloud environments.", current),
+    "配置本地和 cloud 环境的远程控制、网络密钥、环境变量与运行时设置。"
+  );
+  assert.equal(
+    translateDictionaryValue("Control what the agent can access and run without asking for approval.", current),
+    "控制智能体无需请求批准即可访问和执行的内容。"
+  );
+  assert.equal(
+    translateDictionaryValue("Configure voice mode and speech dictation preferences.", current),
+    "配置语音模式与语音听写偏好设置。"
+  );
+  assert.equal(translateDictionaryValue("Floating chat input", current), "悬浮对话输入框");
+  assert.equal(
+    translateDictionaryValue("Show a floating input bar at the bottom when the side panel is maximized.", current),
+    "侧面板最大化时，在底部显示悬浮输入栏。"
+  );
+
+  // 插件市场 Robotics & Hardware Engineering 分类与 6 个插件截断卡片
+  assert.equal(translateDictionaryValue("Robotics & Hardware Engineering", current), "机器人与硬件工程");
+  assert.equal(
+    translateDictionaryValue("Robot simulation, planning and control, human-robot interaction, and hardware engineering.", current),
+    "机器人仿真、规划与控制、人机交互与硬件工程。"
+  );
+  assert.ok(translateDictionaryValue("Build 3D CAD models, PCBs & physics sims wi...", current)?.includes("3D CAD"));
+  assert.ok(translateDictionaryValue("Overview and routing guide for the Antigravit...", current)?.includes("机器人插件套件"));
+  assert.ok(translateDictionaryValue("Design, verify, and build 3D-printable robot to...", current)?.includes("3D 打印"));
+  assert.ok(translateDictionaryValue("Human-robot interaction (HRI) skills for expre...", current)?.includes("人机交互"));
+  assert.ok(translateDictionaryValue("Build and inspect live MuJoCo Studio simulati...", current)?.includes("MuJoCo"));
+  assert.ok(translateDictionaryValue("Bring up, calibrate, perceive, plan, and control ...", current)?.includes("机器人"));
+
+  // 新模型公告与通用变量公式
+  assert.equal(
+    translateDictionaryValue("The next evolution of Gemini models for efficient, fast tasks.", current),
+    "面向高效、快速任务的下一代 Gemini 模型。"
+  );
+  assert.equal(
+    translateDictionaryValue("The next evolution of Argon models for complex coding.", current),
+    "面向 complex coding 的下一代 Argon 模型。"
+  );
+  assert.equal(
+    translateDictionaryValue("Imported 3 cookies from Chrome Work and reloaded example.com.", current),
+    "已从 Chrome（Work）导入 3 个 Cookie，并已重新加载 example.com。"
+  );
+  assert.equal(translateDictionaryValue("Allow for 15 minutes", current), "允许 15 分钟");
+  assert.equal(translateDictionaryValue("Remote active (2)", current), "远程活跃（2）");
+  assert.equal(translateDictionaryValue("Zoom 125%, reset to fit", current), "缩放 125%，点击重置为适合窗口");
+  assert.equal(translateDictionaryValue("Resuming environment to load media", current), "正在恢复环境以加载媒体");
+});

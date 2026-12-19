@@ -3787,7 +3787,7 @@
     "Build Wix app extensions: dashboard pages and modals, site widgets and plugins, backend APIs and events, service plugins (shipping, tax, discounts), embedded scripts, and data collections.": "构建 Wix 应用扩展： 控制面板页面与模态框、站点微件与插件、后端 API 与事件、服务插件（配送、税费、折扣）、嵌入式脚本以及数据集合。",
     "Build Wix apps and headless sites, and manage Wix stores, bookings, CMS and more, with Wix CLI skills and the official Wix MCP server.": "借助 Wix CLI 技能和官方 Wix MCP 服务器，构建 Wix 应用和无头站点 (Headless Site)，并管理 Wix 商店、预约、内容管理系统 (CMS) 等。",
     "Build Wix apps and headless websites, and manage your Wix business, from Antigravity. The plugin connects the agent to your Wix account through the official Wix MCP server and adds skills for the Wix CLI, Wix Headless, and the Wix business APIs.": "在 Antigravity 中构建 Wix 应用和无头（Headless）网站，并管理你的 Wix 业务。此插件通过官方 Wix MCP 服务器将智能体连接到你的 Wix 账户，并添加了适用于 Wix CLI、Wix Headless 以及 Wix 业务 API 的技能。",
-    "Build a Chrome Extension with a side panel using Manifest V3 best practices": "遵循 Manifest V3 最佳实践构建一个带侧边栏面板的 Chrome 扩展程序",
+    "Build a Chrome Extension with a side panel using Manifest V3 best practices": "遵循 Manifest V3 最佳实践构建一个带侧面板面板的 Chrome 扩展程序",
     "Build a GraphRAG pipeline with Neo4j vector indexes": "使用 Neo4j 向量索引构建 GraphRAG 流水线",
     "Build a Wix Headless site fast by wiring SHIPPED, verified @wix/sdk code instead of authoring the integration from recipes. Each Wix business vertical ships a typed, framework-agnostic React core (data layer returning plain DTOs, hooks, headless components) plus an Astro overlay (SSR pages with owner-editable SEO pre-wired) and a build-time REST seed script — the agent scaffolds via the Wix CLI, deploys the shipped code, seeds the backend, designs the presentation layer itself on the shipped hooks (product card/grid, PDP, home, theme), and releases to Wix hosting. Works on Wix-managed Astro (ambient auth, the default) and on any React-based project (Vite, non-Astro) over the public OAuth client id. Verticals: stores/storefront (products, categories, variants, cart, hosted checkout), bookings (services, appointment/class time slots, staff, booking form, checkout-or-place), rentals (rooms, vehicles, gear by the hour or the day: resources, customer-picked length, priced quote, checkout), blog (posts, categories/tags, rich content), cms (structured content collections), forms (schema-driven visitor forms: render, validate, submit), events (listing, RSVP, ticket sales), members (login, gated pages, account), portfolio (project collections, media galleries), pricing-plans (plan grid, hosted purchase), restaurants (menus, online ordering, table reservations), faq (categorized questions and answers, search, a link per question), donations (campaign pages, goal progress, one-time and recurring donations via hosted checkout). Triggers: build me a store/blog/booking/rental/event/restaurant/portfolio/FAQ/donation site fast, take appointments fast, rent out rooms/cars/equipment headless, sell tickets or membership plans headless, collect donations headless, wix headless kit, connect a Wix business app with ready-made SDK code.": "通过直接接入随附且经过验证的现成 @wix/sdk 代码（而非照着配方从头手写集成代码），快速构建 Wix Headless 无头站点。每个 Wix 业务垂直领域都附带了一套类型完备、与框架无关的 React 核心层（返回纯 DTO 的数据层、React Hooks、无头组件）、一套 Astro 视图层封装（预置了站点所有者可编辑 SEO 的 SSR 页面）以及一个构建期 REST 初始数据填充（seed）脚本——智能体可通过 Wix CLI 生成项目脚手架、部署随附代码、填充后端初始数据、基于随附的 Hooks（商品卡片/网格、商品详情页 PDP、首页、主题）自行设计展示层，并直接发布到 Wix 托管环境。既支持 Wix 托管的 Astro 项目（默认使用环境上下文自动认证 ambient auth），也支持通过公共 OAuth 客户端 ID 运行在任何基于 React 的项目（如 Vite、非 Astro 项目）中。支持的业务垂直领域包括：stores/storefront（电商铺面：商品、分类、规格变体、购物车、托管结账）、bookings（预约服务：服务项目、预约/课程时间段、员工、预约表单、结账或下单）、rentals（租赁服务：按小时或按天租赁房间、车辆、设备；涵盖资源管理、客户自选时长、含价报价单、结账）、blog（博客：文章、分类/标签、富文本内容）、cms（内容管理：结构化内容集合）、forms（表单：模式驱动的访客表单，支持渲染、验证、提交）、events（活动：活动列表、RSVP 报名、门票销售）、members（会员：登录、受限访问页面、会员账户）、portfolio（作品集：项目集合、媒体画廊）、pricing-plans（定价套餐：套餐网格、托管购买）、restaurants（餐饮：菜单、在线点餐、餐桌预订）、faq（常见问题：分类问答、搜索、单问题独立链接）、donations（募捐：筹款活动页面、目标进度条、通过托管结账进行单次或定期捐款）。触发词：快速帮我搭建一个商店/博客/预约/租赁/活动/餐厅/作品集/FAQ/募捐网站、快速接入预约功能、以无头模式出租房间/汽车/设备、以无头模式销售门票或会员套餐、以无头模式募集捐款、wix headless kit、使用现成的 SDK 代码连接 Wix 业务应用。",
     "Build a card component that adapts its presentation to its own available space and contents.": "构建能够根据自身可用空间和内容自适应调整呈现方式的卡片组件。",
@@ -17848,7 +17848,584 @@
     "by Organization": "由组织提供",
     "Add a page element to chat": "将页面元素添加到对话",
     "Guide and live docs workflow for Google Antigravity (AGY, `agy` CLI, App, IDE, extensions, Python SDK). Activate for questions on Antigravity features, models, sign-in, plans, Google Workspace, Gemini for business (Team Standard and Team Premium), pay-as-you-go (PAYG), pricing, billing, quotas, AI credits, upgrades, releases, or customizations—including short names (\"Neon\", \"Carbon\", \"Hydrogen\", \"Orchestrator\") when asking about models or plans, not unrelated products like Neon Postgres.": "Google Antigravity（AGY、`agy` CLI、桌面应用、IDE、扩展与 Python SDK）官方指南与实时文档工作流。当询问 Antigravity 功能、模型、登录、订阅方案、Google Workspace、Gemini 商业版（Team Standard / Team Premium）、按量付费（PAYG）、定价、计费、配额、AI 积分、升级、版本发布或自定义配置时激活——包括询问模型或方案时提及的简称（“Neon”“Carbon”“Hydrogen”“Orchestrator”），但不包括 Neon Postgres 等无关产品。",
-    "Create, customize, and package UI theme plugins (color palettes, syntax highlighting, and optional Home and Chat wallpapers). Use when the user types /theme or asks to create, make, customize, change, tune, or fix a UI theme, restyle how the app looks, pick custom colors, or add a Home or Chat wallpaper. Don't use for general plugin lifecycle (use plugin) or styling standalone web apps.": "创建、定制并打包界面主题插件（配色方案、语法高亮以及可选的主页和对话壁纸）。当用户输入 /theme，或要求创建、制作、定制、更改、微调、修复界面主题、重设应用外观、挑选自定义配色或添加主页/对话壁纸时使用。请勿用于常规插件生命周期管理（请改用 plugin）或独立 Web 应用样式调整。"
+    "Create, customize, and package UI theme plugins (color palettes, syntax highlighting, and optional Home and Chat wallpapers). Use when the user types /theme or asks to create, make, customize, change, tune, or fix a UI theme, restyle how the app looks, pick custom colors, or add a Home or Chat wallpaper. Don't use for general plugin lifecycle (use plugin) or styling standalone web apps.": "创建、定制并打包界面主题插件（配色方案、语法高亮以及可选的主页和对话壁纸）。当用户输入 /theme，或要求创建、制作、定制、更改、微调、修复界面主题、重设应用外观、挑选自定义配色或添加主页/对话壁纸时使用。请勿用于常规插件生命周期管理（请改用 plugin）或独立 Web 应用样式调整。",
+    "Expand table": "展开表格",
+    "MCP error": "MCP 错误",
+    "Couldn't return conversation to Inbox": "无法将对话移回收件箱",
+    "Try attaching fewer files at once or splitting large folders into smaller uploads.": "请尝试一次附加更少的文件，或将大型文件夹拆分为多次上传。",
+    "Hooks run local commands automatically during agent lifecycle events with access to conversation context.": "Hook 会在智能体生命周期事件发生时自动运行本地命令，并可访问对话上下文。",
+    "Sending…": "正在发送…",
+    "Service temporarily unavailable. Please try again.": "服务暂时不可用。请重试。",
+    "Choose setup flow": "选择设置流程",
+    "Waiting for folders to finish zipping…": "正在等待文件夹压缩完成…",
+    "Pull request numbers": "Pull Request 编号",
+    "Relaunch": "重新启动",
+    "Added plugins are available in new conversations and sync with Antigravity app.": "已添加的插件将在新对话中可用，并与 Antigravity 应用同步。",
+    "hourly, daily, or weekly schedule": "每小时、每天或每周时间表",
+    "Scrolling": "正在滚动",
+    "Declining…": "正在拒绝…",
+    "Importing…": "正在导入…",
+    "Artifact": "产物",
+    "Queued message loaded into editor": "已将排队消息加载到编辑器",
+    "Pushing...": "正在推送…",
+    "Plan selection is not configured.": "未配置方案选择功能。",
+    "example:\nnpm ci && npm run build": "示例：\nnpm ci && npm run build",
+    "AI Credits are used when you've exceeded your model quota.": "当你超出模型配额时，系统会使用 AI 点数。",
+    "Enter a valid public https:// server URL without credentials, backslashes, or \"..\" path segments (for example, https://server.example.com/mcp).": "请输入有效的公开 https:// 服务器 URL，不要包含凭据、反斜杠或“..”路径段（例如 https://server.example.com/mcp）。",
+    "Add an optional message, ⏎ to submit comments": "添加可选消息，按 ⏎ 键提交评论",
+    "GitHub: not signed in": "GitHub：未登录",
+    "Rewinds the conversation in a new sandbox from the repository state.": "在新沙箱中根据代码库状态回溯对话。",
+    "File attachments are not supported in this conversation. Remove attached files to send.": "此对话不支持文件附件。请移除附加的文件后再发送。",
+    "This environment is unavailable.": "此环境不可用。",
+    "Snooze": "延后",
+    "Processing...": "正在处理…",
+    "<1K users": "<1,000 位用户",
+    "Loading workspace plugins...": "正在加载工作区插件…",
+    "New: Gemini can listen to your voice directly. Turn this on to attach your recording so the model hears it natively, not just the transcript.": "新功能：Gemini 可以直接聆听你的语音。开启此功能即可附加你的录音，让模型原生听取音频，而不仅是读取转录文本。",
+    "Issue numbers": "Issue 编号",
+    "Pick →": "选择 →",
+    "Browsing…": "正在浏览…",
+    "Add custom MCP server": "添加自定义 MCP 服务器",
+    "Last": "上次",
+    "Dismiss attachment error": "关闭附件错误提示",
+    "Dismissed": "已关闭",
+    "Run command step not found": "未找到运行命令步骤",
+    "Site": "网站",
+    "Web browsers can't be controlled by Computer Use. Browser Use is disabled by your organization's administrator.": "计算机使用无法控制网页浏览器。你的组织管理员已停用浏览器使用。",
+    "This skill was force disabled.": "此 skill 已被强制停用。",
+    "High-stakes browser action": "高风险浏览器操作",
+    "Could not verify update status after bundle update. Retry to update.": "组合包更新后无法验证更新状态。请重试更新。",
+    "All plugins in this bundle are blocked by organization policy.": "此组合包中的所有插件均已被组织政策阻止。",
+    "Settings → Browser → Browser Subagent": "设置 → 浏览器 → 浏览器子智能体",
+    "Out of range": "超出范围",
+    "Couldn’t verify this app with the host. Allow stays disabled — deny this request.": "无法通过宿主应用验证此应用。“允许”选项将保持停用状态，请拒绝此请求。",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available in new conversations. Open an app to see the account it uses or to disconnect it.": "只需登录一次应用，你的智能体即可在任意设备上使用该应用。新连接的应用将在新对话中可用。打开应用即可查看其使用的账号或断开连接。",
+    "Browser Use suggestion": "浏览器使用建议",
+    "Update required": "需要更新",
+    "QR code": "二维码",
+    "Updates also apply automatically on next restart.": "更新也会在下次重启时自动应用。",
+    "Approve & proceed": "批准并继续",
+    "Clear category": "清除类别",
+    "Runs before tool calls": "在工具调用前运行",
+    "Canceling": "正在取消",
+    "Each header name can be used only once.": "每个标头名称只能使用一次。",
+    "Remaining plugins in this bundle are blocked by organization policy.": "此组合包中的其余插件均已被组织政策阻止。",
+    "from CLI": "来自 CLI",
+    "Unimplemented": "未实现",
+    "Google Doc · Design Doc": "Google 文档 · 设计文档",
+    "e.g. main,dev or *": "例如 main,dev 或 *",
+    "Server did not return a valid authorization URL.": "服务器未返回有效的授权 URL。",
+    "(skipped)": "（已跳过）",
+    "Deleted environment variables cannot be recovered.": "环境变量删除后无法恢复。",
+    "Uses standalone Antigravity chords (e.g. ⌘I Focus Input, ⌘⇧O New Conversation, ⌘K Picker in chat, ⌘, Settings, ⌘[/] History). Replaces Go to Symbol (⌘⇧O) and Trigger Suggest (⌘I), and rebinds VS Code Settings to ⌘⌥,.": "使用独立的 Antigravity 组合键（例如 ⌘I 聚焦输入框、⌘⇧O 新建对话、⌘K 对话内选择器、⌘, 设置、⌘[/] 历史记录）。这会替换“转到符号”(⌘⇧O) 和“触发建议”(⌘I)，并将 VS Code 设置重新绑定为 ⌘⌥,。",
+    "Invalid tool call": "无效的工具调用",
+    "The browser has not started yet": "浏览器尚未启动",
+    "Honors standard VS Code shortcuts without collisions (e.g. ⌘L Focus Input, ⌘⇧L New Conversation, ⌘⇧A Picker, ⌘⇧, Settings).": "遵循标准 VS Code 快捷键且无冲突（例如 ⌘L 聚焦输入框、⌘⇧L 新建对话、⌘⇧A 选择器、⌘⇧, 设置）。",
+    "File name cannot contain control characters": "文件名不能包含控制字符",
+    "Branch actions": "分支操作",
+    "image for comment": "评论的图片",
+    "Value": "值",
+    "Configure your editor settings below.": "请在下方配置编辑器设置。",
+    "FILE": "文件",
+    "Message": "消息",
+    "Command Shift A": "Command 键加 Shift 键加 A",
+    "Tomorrow": "明天",
+    "Put large folders or batches of files in Google Drive, then sign in to your Google Drive account to reference them directly with @drive.": "将大型文件夹或批量文件放入 Google Drive，然后登录你的 Google Drive 账号，即可通过 @drive 直接引用它们。",
+    "Your own OAuth client": "你自己的 OAuth 客户端",
+    "Approved — continuing": "已批准，正在继续",
+    "Local agents are disabled by your organization administrator.": "本地智能体已被你的组织管理员停用。",
+    "from IDE": "来自 IDE",
+    "Looks good": "看起来不错",
+    "No remote devices are currently connected.": "当前没有已连接的远程设备。",
+    "MCP servers are unavailable until your organization's policy loads.": "在你的组织政策加载完成前，MCP 服务器暂不可用。",
+    "Explore other marketplace plugins": "探索插件市场中的其他插件",
+    "Move": "移动",
+    "Access app": "访问应用",
+    "Working…": "正在处理…",
+    "Re-upload the folder if you want it back.": "如需恢复，请重新上传该文件夹。",
+    "Expand media (i)": "展开媒体 (i)",
+    "Videos must be at least 1 second long": "视频时长必须至少为 1 秒",
+    "Click an element to add it to the chat. Press Esc to cancel.": "点击元素即可将其添加到对话。按 Esc 键取消。",
+    "Connection is secure": "连接是安全的",
+    "<100 users": "<100 位用户",
+    "Workspace Agent": "工作区智能体",
+    "Skills & MCP": "Skill 与 MCP",
+    "Reorder": "调整顺序",
+    "Configure workspace-specific permissions, resources, and plugins.": "配置工作区特定的权限、资源和插件。",
+    "No environment variables saved for this project yet.": "尚未为此项目保存任何环境变量。",
+    "Third-party": "第三方",
+    "Clear auto-updated plugins": "清除已自动更新的插件",
+    "available run location": "可用的运行位置",
+    "Voice engine address": "语音引擎地址",
+    "Branch names": "分支名称",
+    "Must be positive": "必须为正数",
+    "Already answered — nothing was performed.": "已回答，未执行任何操作。",
+    "Respond": "回复",
+    "Accumulated State": "累积状态",
+    "Annotate": "标注",
+    "Enter a valid public domain name without wildcards (for example, company.example.com).": "请输入不含通配符的有效公开域名（例如 company.example.com）。",
+    "Remove this conversation from its workspace?": "要从其工作区中移除此对话吗？",
+    "Unread message": "未读消息",
+    "Cloud automation credentials expire soon — renew to keep runs going.": "云自动化凭据即将过期，请续订以保持运行。",
+    "Server URL is too long. Enter a shorter https:// URL.": "服务器 URL 过长。请输入较短的 https:// URL。",
+    "Typing": "正在键入",
+    "Subagent needs approval": "子智能体需要批准",
+    "Paused: review changes to re-enable.": "已暂停：需要检查更改才能重新启用。",
+    "Expand final result screenshot": "展开最终结果屏幕截图",
+    "Breadcrumb": "面包屑导航",
+    "unique name": "唯一名称",
+    "Runs when a session ends": "在会话结束时运行",
+    "Starts a new sandbox, copying artifacts and uncommitted edits when the current sandbox is running.": "启动新沙箱，在当前沙箱正在运行时复制产物和未提交的编辑。",
+    "+ Add secret": "+ 添加密钥",
+    "Dismiss app": "关闭应用",
+    "No open threads": "暂无未关闭的线程",
+    "Floating chat input": "悬浮对话输入框",
+    "Relaunching...": "正在重新启动…",
+    "Drag": "拖动",
+    "review comments": "审查评论",
+    "Kept in the cloud with your account": "随你的账号保存在云端",
+    "Query": "查询参数",
+    "Agent will always be able to run terminal commands locally and will never request for a review when making changes.": "智能体始终可以在本地运行终端命令，且在进行更改时绝不会请求审查。",
+    "Some sites block embedding (via X-Frame-Options or CSP) and will show a fallback message. Blocked-page detection is best-effort (based on a load timeout), so it may occasionally be wrong. Use \"Open in new tab\" if a page doesn't load.": "部分网站会阻止嵌入（通过 X-Frame-Options 或 CSP）并显示备用消息。对被阻止网页的检测仅为尽力尝试（基于加载超时），因此偶尔可能会误判。如果网页无法加载，请使用“在新标签页中打开”。",
+    "Done.": "已完成。",
+    "Previously used in this run": "本次运行中曾使用",
+    "Save to": "保存到",
+    "Upload large folders or batches of files to Google Drive, then reference them directly in your prompt with @drive.": "将大型文件夹或批量文件上传到 Google Drive，然后在提示词中通过 @drive 直接引用它们。",
+    "Server URL must not include query parameters or fragments.": "服务器 URL 不得包含查询参数或片段。",
+    "Plugin contents updated": "插件内容已更新",
+    "Stage": "舞台",
+    "Trust": "信任",
+    "Import complete": "导入完成",
+    "The agent will never request for review.": "智能体绝不会请求审查。",
+    "Header": "标头",
+    "Enter a public domain name. IP addresses, localhost, and internal hostnames are not supported.": "请输入公开域名。不支持 IP 地址、localhost 和内部主机名。",
+    "No MCP servers are currently allowed by your organization.": "你的组织目前未允许任何 MCP 服务器。",
+    "managed by application menu": "由应用菜单管理",
+    "Connected just now": "刚刚连接",
+    "prompt": "提示词",
+    "Double-clicking": "正在双击",
+    "Connection lost. Showing the last loaded version while reconnecting…": "连接已断开。正在重新连接，当前显示上次加载的版本…",
+    "Hooks run local commands automatically during agent lifecycle events with access to conversation context. Review commands before installing.": "Hook 会在智能体生命周期事件发生时自动运行本地命令，并可访问对话上下文。请在安装前检查命令。",
+    "Merge": "合并",
+    "Google Doc · PRD": "Google 文档 · PRD",
+    "Write": "写入",
+    "Your organization's allowlist controls which MCP servers can be installed.": "你的组织允许列表控制可安装哪些 MCP 服务器。",
+    "Deliverable": "产物",
+    "Recording...": "正在录音…",
+    "Plugins are packaged collections of skills and MCPs to help the Agent work with Google developer products. You can always change your choices in Settings.": "插件是打包整合的 skill 和 MCP 集合，可帮助智能体配合使用 Google 开发者产品。你随时可以在“设置”中更改选择。",
+    "Rewind": "回溯",
+    "Redirected from": "重定向自",
+    "Final result screenshot": "最终结果屏幕截图",
+    "Deleted secrets cannot be recovered.": "密钥删除后无法恢复。",
+    "Your MCP servers": "你的 MCP 服务器",
+    "Remove file": "移除文件",
+    "Non-admin": "非管理员",
+    "browser": "浏览器",
+    "Page was short enough to be read as a single document.": "该网页较短，已作为单个文档读取。",
+    "+ Add variable": "+ 添加变量",
+    "Hook commands could not be loaded for preview.": "无法加载 Hook 命令以供预览。",
+    "Expired · Action not taken": "已过期 · 未执行操作",
+    "Question waiting": "有问题待回复",
+    "Failed to resolve conversation": "未能解决对话",
+    "List Network Requests": "网络请求列表",
+    "MCP App": "MCP 应用",
+    "Checkpoint": "检查点",
+    "daemon": "守护进程",
+    "Could not load the app view. Try again.": "无法加载应用视图。请重试。",
+    "terminal": "终端",
+    "If you add multiple accounts, MCP servers use the one marked Default.": "如果你添加了多个账号，MCP 服务器会使用标记为“默认”的账号。",
+    "Couldn't snooze conversation": "无法延后对话",
+    "Arguments": "参数",
+    "background work": "后台任务",
+    "Checkpoint (Intent Only)": "检查点（仅意图）",
+    "Install or enable the Google Drive plugin in Plugins to search files with @drive: or paste Drive links": "在“插件”中安装或启用 Google Drive 插件，以便使用 @drive: 搜索文件或粘贴 Drive 链接",
+    "Plugins views": "插件视图",
+    "Unable to load sandboxed HTML preview.": "无法加载沙箱 HTML 预览。",
+    "Runs when a session starts": "在会话开始时运行",
+    "Right-click": "右键点击",
+    "Display language for the application interface": "应用界面的显示语言",
+    "Guided model selection": "引导式模型选择",
+    "Unknown Server": "未知服务器",
+    "image for artifact level comment": "产物级评论的图片",
+    "Couldn't load older messages — retry": "无法加载较早的消息 · 重试",
+    "Custom configuration": "自定义配置",
+    "Rules and customization token budgets exceeded. Large rules are demoted to path pointers and large customizations are excluded from context.": "已超出规则和自定义项 token 预算。大型规则将降级为路径指针，大型自定义项将被从上下文中排除。",
+    "Normal": "标准",
+    "e.g. google or *": "例如 google 或 *",
+    "Approve & run": "批准并运行",
+    "Added plugins sync with Antigravity remote.": "已添加的插件会与 Antigravity 远程版同步。",
+    "Try Knowledge Work": "试用 Knowledge Work",
+    "Choose your preferred terminal and review policies.": "选择你偏好的终端和审查策略。",
+    "Hide tools": "隐藏工具",
+    "MCP config file already exists. Try again.": "MCP 配置文件已存在。请重试。",
+    "username:password": "用户名:密码",
+    "Control": "控件",
+    "Context window indicator": "上下文窗口指示器",
+    "Cannot continue a subagent's side question as a new conversation": "无法将子智能体的支线提问作为新对话继续",
+    "References": "引用",
+    "Remote device": "远程设备",
+    "Default Plugins": "默认插件",
+    "Configuration parameters are required before this server can be started": "必须先填写配置参数，才能启动此服务器",
+    "Previous completed app": "上一个已完成的应用",
+    "Cannot continue as a new conversation during Battle Mode — end the battle first": "对战模式期间无法作为新对话继续，请先结束对战",
+    "Approximate; may start a few minutes later": "大致时间；可能会晚几分钟启动",
+    "Dictation": "听写",
+    "Couldn't resolve conversation": "无法解决对话",
+    "A bash script run in your cloud environment after cloning repositories.": "克隆代码库后在你的云端环境中运行的 bash 脚本。",
+    "Reconnect this machine to view or manage its plugins, skills, and servers.": "请重新连接此机器，以查看或管理其插件、Skill 和服务器。",
+    "Hovering": "正在悬停",
+    "Import more": "导入更多",
+    "Trusted": "受信任",
+    "Choose plugins environment": "选择插件环境",
+    "forced off": "强制关闭",
+    "Text": "文本",
+    "This site’s server IP address could not be found.": "找不到此网站的服务器 IP 地址。",
+    "Register this redirect URI on your OAuth client:": "请在你的 OAuth 客户端上注册此重定向 URI：",
+    "Bundle contents updated": "组合包内容已更新",
+    "Invalid argument": "参数无效",
+    "Accurate": "准确无误",
+    "Why did you choose this response?": "你为什么选择此回答？",
+    "Client secret (optional)": "客户端密钥（可选）",
+    "Scroll to view more files": "滚动即可查看更多文件",
+    "Days": "星期",
+    "Send the recorded audio clip alongside unedited dictated text for Gemini models.": "为 Gemini 模型同时发送录制的音频片段和未经编辑的听写文本。",
+    "Malformed data:image URL": "data:image URL 格式错误",
+    "Scrolled": "已滚动",
+    "Uses standalone Antigravity chords (e.g. Ctrl+I Focus Input, Ctrl+Shift+O New Conversation, Ctrl+K Picker in chat, Ctrl+, Settings, Ctrl+[/] History). Replaces Go to Symbol (Ctrl+Shift+O) and Trigger Suggest (Ctrl+I), and rebinds VS Code Settings to Ctrl+Alt+,.": "使用独立的 Antigravity 组合键（例如 Ctrl+I 聚焦输入框、Ctrl+Shift+O 新建对话、Ctrl+K 对话内选择器、Ctrl+, 设置、Ctrl+[/] 历史记录）。这会替换“转到符号”(Ctrl+Shift+O) 和“触发建议”(Ctrl+I)，并将 VS Code 设置重新绑定为 Ctrl+Alt+,。",
+    "Signed in on this computer": "已在此计算机上登录",
+    "Couldn’t read that element. Try again.": "无法读取该元素。请重试。",
+    "Only use MCP servers from developers you trust. Google does not control which tools developers make available and cannot verify that they will work as intended or that they won't change.": "请仅使用你信任的开发者提供的 MCP 服务器。Google 无法控制开发者提供哪些工具，也无法验证这些工具是否能按预期运行或不会发生变化。",
+    "Link": "链接",
+    "Waiting for approval": "正在等待批准",
+    "instructions": "指令",
+    "People": "人员",
+    "Show a floating input bar at the bottom when the side panel is maximized.": "侧面板最大化时，在底部显示悬浮输入栏。",
+    "Active now": "当前正在使用",
+    "Mentioned": "被提及",
+    "Notebook cell output": "笔记本单元格输出",
+    "Saved in unavailable projects": "保存在不可用项目中",
+    "Runs before every agent turn": "在每个智能体轮次前运行",
+    "Staged": "已暂存",
+    "Joining…": "正在加入…",
+    "You're viewing a local or shared file": "你正在查看一个本地文件或共享文件",
+    "Foreground action": "前台操作",
+    "Resolve": "标记为已处理",
+    "Workspace URI to switch to": "要切换到的工作区 URI",
+    "Open Browser Settings": "打开浏览器设置",
+    "Error occurred": "出现错误",
+    "Desktop": "桌面",
+    "Expanded table": "已展开的表格",
+    "Review details": "查看详情",
+    "Exit split": "退出分屏",
+    "Pull request actions": "Pull Request 操作",
+    "Workspace General": "工作区常规",
+    "Rule": "规则",
+    "Double-click": "双击",
+    "Language": "语言",
+    "I’ll enter it": "我来输入",
+    "e.g. Api-Token": "例如：Api-Token",
+    "Show how full the context window is next to the send button. Click it for a breakdown.": "在发送按钮旁显示上下文窗口的占用情况。点击即可查看明细。",
+    "e.g. Service API Key": "例如：服务 API 密钥",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available on your next message. Open an app to see the account it uses or to disconnect it.": "只需登录一次应用，你的智能体即可在任意设备上使用该应用。新连接的应用将在你的下一条消息中可用。打开应用即可查看其使用的账号或断开连接。",
+    "This project was created for an automation.": "此项目是为自动化任务创建的。",
+    "Web browsers can't be controlled by Computer Use. Browser Use isn't available to handle web pages right now.": "计算机使用无法控制网页浏览器。浏览器使用目前无法处理网页。",
+    "Applied": "已应用",
+    "Cannot revert messages from before this conversation was forked": "无法还原此对话 Fork 之前的消息",
+    "context": "上下文",
+    "Runs after every agent turn": "在每个智能体轮次后运行",
+    "Purchase": "购买",
+    "Always": "始终",
+    "Terminal execution policy": "终端执行策略",
+    "Click": "点击",
+    "Cloud automation credentials expired — re-authorize to resume scheduled runs.": "云自动化凭据已过期，请重新授权以恢复定时运行。",
+    "Google Slides": "Google 幻灯片",
+    "Enter value": "输入值",
+    "Scroll left": "向左滚动",
+    "API key reset.": "API 密钥已重置。",
+    "Next completed app": "下一个已完成的应用",
+    "Exit side-by-side mode and restore layout": "退出并排模式并恢复布局",
+    "Computer screenshot": "电脑屏幕截图",
+    "Update all": "全部更新",
+    "Each run continues this automation’s latest unarchived conversation, or starts one if there is none.": "每次运行都会继续此自动化任务的最新未归档对话；如果尚无此类对话，则会发起新对话。",
+    "Snoozed": "已延后",
+    "Unverified": "未验证",
+    "empty message": "空消息",
+    "Merged": "已合并",
+    "Dragging": "正在拖动",
+    "Deadline exceeded": "已超时",
+    "(no title)": "（无标题）",
+    "Scan again": "重新扫描",
+    "Token rejected": "令牌已被拒绝",
+    "Create CitC Workspace": "创建 CitC 工作区",
+    "valid schedule": "有效的时间表",
+    "Put large folders or batches of files in Google Drive, then set up the Google Drive plugin to reference them directly with @drive.": "将大型文件夹或批量文件放入 Google Drive，然后配置 Google Drive 插件，即可通过 @drive 直接引用它们。",
+    "not available, opens in your browser": "不可用，在浏览器中打开",
+    "The Hub sent an unexpected response.": "Hub 返回了意外的响应。",
+    "Add custom server": "添加自定义服务器",
+    "Wait for the current response to finish before sending a message.": "请等待当前回复完成后再发送消息。",
+    "Failed to load threads": "未能加载线程",
+    "Bring rules, skills, MCP servers, and recent local chats from other coding apps into Antigravity.": "将其他编程应用中的规则、skill、MCP 服务器和近期本地对话导入 Antigravity。",
+    "DevTools port is still closed. Please make sure Chrome is running with remote debugging enabled.": "DevTools 端口仍处于关闭状态。请确保 Chrome 正在运行且已启用远程调试。",
+    "Cannot revert a message that is still being sent": "无法还原仍在发送中的消息",
+    "Selected region": "所选区域",
+    "API key deleted.": "API 密钥已删除。",
+    ", from a plugin": "，来自插件",
+    "Install popular language extensions. Language extensions are required for some Agent features. Other extensions can be found on the marketplace in the editor.": "安装热门语言扩展程序。部分智能体功能需要使用语言扩展程序。你可以在编辑器的插件市场中找到其他扩展程序。",
+    "Scanning for other coding apps…": "正在扫描其他编程应用…",
+    "The agent will frequently ask for review.": "智能体会频繁请求审查。",
+    "Other options": "其他选项",
+    "Failed to load token from ~/.env": "未能从 ~/.env 加载令牌",
+    "Failed to acquire a 2D canvas context": "未能获取 2D 画布上下文",
+    "UI Plugin (SidePanel)": "UI 插件（侧边栏）",
+    "Paused: setup required to re-enable.": "已暂停：需要完成设置才能重新启用。",
+    "Needs your approval": "需要你的批准",
+    "Could not find the MCP config file.": "无法找到 MCP 配置文件。",
+    "HTML viewer": "HTML 查看器",
+    "account connection": "账号连接",
+    "Your plan (ADC)": "你的方案 (ADC)",
+    "Table": "表格",
+    "Show tool arguments": "显示工具参数",
+    "JavaScript execution policy": "JavaScript 执行策略",
+    "This project is in Restricted Mode because it contains an untrusted folder. Customizations from this project (MCP servers, hooks, agents, plugins, environment variables) are blocked until all of its folders are trusted.": "由于此项目包含不受信任的文件夹，因此正处于受限模式。在信任其所有文件夹之前，系统会阻止此项目中的自定义项（MCP 服务器、Hook、智能体、插件、环境变量）。",
+    "A remote device connected to this computer.": "有一台远程设备已连接到此计算机。",
+    "Scroll up": "向上滚动",
+    "Failed to encode image as PNG": "未能将图片编码为 PNG",
+    "Automatic": "自动",
+    "Import could not be completed. Review your selection and try again.": "无法完成导入。请检查你的选择并重试。",
+    "Use Browser Use for web pages": "使用“浏览器使用”处理网页",
+    "Folders cannot be attached": "无法附加文件夹",
+    "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "克隆代码库后在你的云端环境中运行的 bash 脚本（或在对话中使用 /env-setup 进行交互式配置）。",
+    "Browser Use unavailable": "浏览器使用不可用",
+    "You can always change this in Settings.": "你随时可以在“设置”中更改此设置。",
+    "Web browsers can't be controlled by Computer Use. Set up Browser Use in Browser Settings to handle web pages.": "计算机使用无法控制网页浏览器。请在“浏览器设置”中设置浏览器使用，以处理网页。",
+    "builtin": "内置",
+    "5-hour usage limit reached": "已达到 5 小时用量限额",
+    "Failed to return conversation to Inbox": "未能将对话移回收件箱",
+    "No KEY=VALUE entries found in .env text.": "在 .env 文本中未找到任何 KEY=VALUE 条目。",
+    "Close split view": "关闭分屏视图",
+    "Draft": "草稿",
+    "Prototype": "原型",
+    "You can view or manage plugins, skills, and servers once this machine is connected and available.": "此机器连接并可用后，你即可查看或管理插件、Skill 和服务器。",
+    "Readme": "自述文件",
+    "Muted": "已静音",
+    "Failed to load your plugins. Please try again.": "未能加载你的插件。请重试。",
+    "Grid": "网格",
+    "Couldn't load older messages · Retry": "无法加载较早的消息 · 重试",
+    "How to reconnect.": "如何重新连接",
+    "File name is required": "文件名不能为空",
+    "Experimental": "实验性",
+    "Select element": "选择元素",
+    "Customization": "自定义项",
+    "File changes before the fork point can't be reverted because they belong to the original conversation.": "无法还原 Fork 点之前的文件更改，因为它们属于原对话。",
+    "Show details (i)": "显示详情 (i)",
+    "Close invitations popover": "关闭邀请弹窗",
+    "Granted": "已授予",
+    "Blocked external navigation": "已阻止外部导航",
+    "Input": "输入",
+    "Google Search": "Google 搜索",
+    "Starting...": "正在启动…",
+    "Added plugins are available on your next message and sync with Antigravity app.": "已添加的插件将在你的下一条消息中可用，并与 Antigravity 应用同步。",
+    "API key saved.": "API 密钥已保存。",
+    "Run commands in sandbox; ask before sensitive operations.": "在沙箱中运行命令；执行敏感操作前先询问。",
+    "Refresh models": "刷新模型",
+    "Uploading...": "正在上传…",
+    "Configure your keybindings.": "配置按键绑定。",
+    "Confirmation": "确认",
+    "Agent-driven development": "智能体驱动开发",
+    "Issue actions": "Issue 操作",
+    "Enter a name for each header.": "请为每个标头输入名称。",
+    "Task completed": "任务已完成",
+    "Accept an invitation to add the shared agent to your sidebar.": "接受邀请，即可将共享智能体添加到边栏。",
+    "Pressing Space": "正在按下空格键",
+    "Keybindings": "按键绑定",
+    "Select one of the options below.": "请从下方选择一个选项。",
+    "Search conversations, commands, and settings...": "搜索对话、命令和设置…",
+    "default": "默认账号",
+    "e.g. ci.yml,deploy.yml or *": "例如 ci.yml,deploy.yml 或 *",
+    "Earlier": "更早",
+    "Review-driven development": "审查驱动开发",
+    "OAuth client": "OAuth 客户端",
+    "Aborted": "已中止",
+    "download": "下载文件",
+    "A workspace with this name already exists.": "已存在使用此名称的工作区。",
+    "Native audio dictation": "原生音频听写",
+    "PDF viewer": "PDF 查看器",
+    "Something else (optional)": "其他（可选）",
+    "Untrust": "取消信任",
+    "Connect a tool that isn't in the store, like your company's own software or a server you're building.": "连接商店中没有的工具，例如你公司的自有软件或你正在构建的服务器。",
+    "Bookmarking": "正在添加书签：",
+    "Enter a valid URL that starts with https://": "请输入以 https:// 开头的有效 URL",
+    "You're all caught up": "已全部处理完毕",
+    "Enter [user@]host[:port], or pick a host from your SSH config. Then create the project in its window.": "输入 [user@]host[:port]，或从 SSH 配置中选择主机，然后在该主机的窗口中创建项目。",
+    "Give each Best of N fork its own clone of your Git repository instead of a copy-on-write overlay. Each fork is then a real repository, so commits it makes are kept when you choose it as the winner. Forks take longer to create, and the wait grows with the size of your repository.": "为每个 Best of N Fork 提供独立的 Git 代码库克隆，而不是写时复制叠加层。这样一来，每个 Fork 都是真正的代码库，因此当你将其选为胜出方案时，其中所做的提交都会保留下来。创建 Fork 耗时更长，且等待时间会随着代码库大小的增加而延长。",
+    "Agent: unnamed": "智能体：未命名",
+    "High": "高",
+    "Fewer than 100 users": "少于 100 位用户",
+    "Feeds": "动态",
+    "All agents": "所有智能体",
+    "This action can’t be allowed.": "无法允许此操作。",
+    "Preparing tool calls": "正在准备工具调用",
+    "Stopping...": "正在停止…",
+    "Added plugins are available in new conversations": "已添加的插件将在新对话中可用",
+    "Could not scan local configurations. Try again.": "无法扫描本地配置。请重试。",
+    "Image dimensions exceed the maximum transcode limit": "图片尺寸超出最大转码限制",
+    "Commit message cannot be empty": "提交消息不能为空",
+    "Workspace Folders": "工作区文件夹",
+    "Used as this server's ID in mcp_config.json, in lowercase with hyphens (for example, \"My Server\" becomes \"my-server\").": "在 mcp_config.json 中用作此服务器的 ID，采用带连字符的小写格式（例如，“My Server”会变为“my-server”）。",
+    "Fork in New Sandbox": "在新沙箱中 Fork",
+    "Server URL must start with https:// (for example, https://server.example.com/mcp).": "服务器 URL 必须以 https:// 开头（例如 https://server.example.com/mcp）。",
+    "All plugins updated": "所有插件均已更新",
+    "Zoom final result": "放大最终结果",
+    "Medium": "中",
+    "new worktree": "新工作树",
+    "Search conversations, commands, settings, and code...": "搜索对话、命令、设置和代码…",
+    "Auto-Captured": "自动捕获",
+    "This request requires approval in the desktop app.": "此请求需要在桌面应用中批准。",
+    "Microphone off in System Settings > Privacy & Security > Microphone.": "“系统设置 > 隐私与安全性 > 麦克风”中的麦克风权限已关闭。",
+    "project": "项目",
+    "You’re in control": "由你控制",
+    "File name must be valid UTF-8": "文件名必须是有效的 UTF-8",
+    "Client ID": "客户端 ID",
+    "Auto-updated": "已自动更新",
+    "The environment is not running": "环境未运行",
+    "Browser allowlist begins with localhost and can be updated through the settings page.": "浏览器允许列表最初包含 localhost，你可以通过设置页面进行更新。",
+    "Clicking element in Browser": "正在浏览器中点击元素",
+    "The browser view is not available for this conversation": "此对话无法使用浏览器视图",
+    "Media details": "媒体详情",
+    "Cache": "缓存",
+    "Failed precondition": "未满足前提条件",
+    "Plugin configuration is missing a server URL variable.": "插件配置缺少服务器 URL 变量。",
+    "Added plugins sync with Antigravity app.": "已添加的插件会与 Antigravity 应用同步。",
+    "Describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "描述要运行的内容和时间，智能体会提出后续问题并为你配置时间表。",
+    "Microphone off in Settings > Privacy & security > Microphone.": "“设置 > 隐私和安全性 > 麦克风”中的麦克风权限已关闭。",
+    "e.g. App Environment": "例如：应用环境",
+    "Added plugins are available on your next message": "已添加的插件将在你的下一条消息中可用",
+    "Cannot continue as a new conversation while side question is running": "支线提问正在运行时无法作为新对话继续",
+    "A password or secure field is on screen": "屏幕上包含密码或安全字段",
+    "Resetting...": "正在重置…",
+    "Admin": "管理员",
+    "You're viewing a blank page": "你正在查看空白页",
+    "No commit message was generated": "未生成提交消息",
+    "Pick a page element. Arrow keys move the pointer, Enter adds the element under it to the chat, and Escape cancels.": "选择页面元素。使用箭头键移动指针，按 Enter 键将指针下的元素添加到对话，按 Esc 键取消。",
+    "Extra": "极高",
+    "Server URL must use the default HTTPS port (443).": "服务器 URL 必须使用默认 HTTPS 端口 (443)。",
+    "Finalizing…": "正在完成…",
+    "Commits": "提交",
+    "Scroll down": "向下滚动",
+    "No arguments.": "暂无参数。",
+    "Header names can't contain spaces or characters like : ( ) or @.": "标头名称不能包含空格或 : ( ) 或 @ 等字符。",
+    "Can't import cookies from this Chrome profile while it isn't the active, most recently used profile or while a work or managed profile is open. Close any work or managed Chrome windows, switch to this profile in Chrome, then try again.": "当此 Chrome 配置文件不是当前活跃且最近使用的配置文件，或者有工作或受管理的配置文件处于打开状态时，无法从中导入 Cookie。请关闭所有工作或受管理的 Chrome 窗口，在 Chrome 中切换到此配置文件，然后重试。",
+    "This removes it from your remote personal skills.": "此操作会将其从你的远程个人 skill 中移除。",
+    "Data loss": "数据丢失",
+    "Runs after tool calls": "在工具调用后运行",
+    "Search conversations and commands...": "搜索对话和命令…",
+    "MCP config file contains invalid JSON. Fix the file and try again.": "MCP 配置文件包含无效的 JSON。请修复该文件并重试。",
+    "reserved for sidebar switching": "保留用于切换边栏",
+    "Chosen": "已选择",
+    "Closed": "已关闭",
+    "Updating all plugins": "正在更新所有插件",
+    "Scroll right": "向右滚动",
+    "Resource exhausted": "资源已耗尽",
+    "Plugin configuration is missing an allowed host.": "插件配置缺少允许的主机。",
+    "Scroll": "滚动",
+    "Remote Control settings": "远程控制设置",
+    "Close expanded screenshot": "关闭已展开的屏幕截图",
+    "Paste a single KEY=VALUE line or fill fields below": "粘贴单行 KEY=VALUE，或填写下方字段",
+    "Worked": "处理完成",
+    "Member": "成员",
+    "Enter only the domain name without https://, a port, a path, or query parameters (for example, company.example.com).": "请仅输入域名，不要包含 https://、端口、路径或查询参数（例如 company.example.com）。",
+    "Open computer screenshot": "打开电脑屏幕截图",
+    "forced on": "强制开启",
+    "Sign-in method": "登录方式",
+    "Agent will always ask for your permission before running terminal commands locally and will always request for a review when making changes.": "智能体在本地运行终端命令前始终会征求你的许可，并在进行更改时始终请求审查。",
+    "Failed to snooze conversation": "未能延后对话",
+    "Sections": "分段",
+    "Internal": "内部错误",
+    "Conflict": "冲突",
+    "Attach terminal output": "附加终端输出",
+    "Pay-as-you-go selection is not configured.": "未配置随用随付选择功能。",
+    "How this server appears in your list of MCP servers. You can change the suggested name.": "此服务器在你的 MCP 服务器列表中的显示方式。你可以更改建议的名称。",
+    "Amending...": "正在修正…",
+    "No local Claude Code, OpenAI Codex, or Cursor configurations were found on this machine.": "本机未找到 Claude Code、OpenAI Codex 或 Cursor 的本地配置。",
+    "Signed in to Gemini Enterprise": "已登录到 Gemini Enterprise",
+    "Checks": "检查",
+    "#1 Primary": "#1 首选",
+    "unique title": "唯一标题",
+    "MCP servers are disabled by your organization's administrator.": "MCP 服务器已被你的组织管理员停用。",
+    "Selecting": "正在选择",
+    "Runs a command, always on.": "运行命令，始终开启。",
+    "Waiting…": "正在等待…",
+    "This host cannot create a workspace there.": "此主机无法在该位置创建工作区。",
+    "Checking Remote Control…": "正在检查远程控制…",
+    "Control what the agent can access and run without asking for approval.": "控制智能体无需请求批准即可访问和执行的内容。",
+    "Remote Control is still starting up. Try again in a moment.": "远程控制仍在启动中，请稍后再试。",
+    "Couldn't start signing in. Try again.": "无法启动登录流程，请重试。",
+    "Stop current turn and send now": "停止当前轮次并立即发送",
+    "This chat's environment is paused. Click to resume and load media.": "此对话的环境已暂停，点击即可恢复并加载媒体。",
+    "Access denied: couldn't load your conversations. Check that your account has an active Gemini Enterprise license for this project, or contact your organization administrator.": "访问被拒绝：无法加载你的对话。请确认账号拥有该项目的有效 Gemini Enterprise 许可证，或联系组织管理员。",
+    "Include Jetski default plugins": "包含 Jetski 默认插件",
+    "One-time Remote Control pairing link": "一次性远程控制配对链接",
+    "Your browser blocked the sign-in page. Select Sign in on the bundle's page to try again.": "浏览器拦截了登录页面。请在组合包页面上点击“登录”重试。",
+    "Resuming…": "正在恢复…",
+    "Unverified signature (may be unsigned or ad-hoc)": "未验证的签名（可能未签名或为临时签名）",
+    "Resuming this chat's environment to load media.": "正在恢复此对话的环境以加载媒体。",
+    "This plugin view runs inside a conversation. Start a new conversation, then open it again.": "此插件视图需在对话内运行。请先新建对话后再重新打开。",
+    "This chat's environment is paused. Close this preview and click a tile to resume.": "此对话的环境已暂停。请关闭此预览并点击磁贴以恢复。",
+    "Unpair this device? It will be disconnected and will need to pair again to connect.": "确定取消配对这台设备？断开后需要重新配对才能连接。",
+    "Settings → Permissions": "设置 → 权限",
+    "Disabled until you review and enable this plugin.": "在你审查并启用此插件之前保持禁用。",
+    "Couldn't unpair the device. Try again, or turn off Remote Control in Settings.": "无法取消配对设备。请重试，或在“设置”中关闭远程控制。",
+    "Remote devices connected": "已连接远程设备",
+    "Remote device connected": "已连接远程设备",
+    "Review hooks before enabling": "启用前请先审查钩子",
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as Permissions). Browser subagent requires Google Chrome.": "允许、询问或阻止智能体在浏览器中访问或直接读取的网站（与“权限”共用同一列表）。浏览器子智能体需要 Google Chrome。",
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as Permissions). Browser subagent runs in the built-in browser, so no separate browser install is needed.": "允许、询问或阻止智能体在浏览器中访问或直接读取的网站（与“权限”共用同一列表）。浏览器子智能体运行在内置浏览器中，无需单独安装浏览器。",
+    "Voice dictation is busy right now. Try again in a few minutes.": "语音听写服务当前繁忙，请几分钟后再试。",
+    "Pair a new device": "配对新设备",
+    "Couldn't generate a new pairing code. Try again.": "无法生成新的配对码，请重试。",
+    "Configure your interface layout, chat input, application behavior, and workspace defaults.": "配置界面布局、对话输入、应用行为与工作区默认值。",
+    "Your organization's AI spending limit was reached. Ask your admin to raise it.": "已达到组织的 AI 消费上限，请联系管理员提高额度。",
+    "Single-use for one device; using either the code or QR link expires both. Requests without a valid code or link are automatically denied.": "仅限单台设备一次性使用；使用配对码或二维码链接中的任一方式后，两者都会同时失效。没有有效配对码或链接的请求会被自动拒绝。",
+    "Scan the QR code or enter the one-time code on your other device to pair automatically.": "在另一台设备上扫描二维码或输入一次性配对码即可自动配对。",
+    "Failed to cancel task": "取消任务失败",
+    "Device unpaired.": "设备已取消配对。",
+    "Configure voice mode and speech dictation preferences.": "配置语音模式与语音听写偏好设置。",
+    "Permissions & domains": "权限与域名",
+    "Unpair": "取消配对",
+    "Marketplace installs aren't available remotely. Open this chat on the paired computer to add this plugin.": "远程模式下不支持从插件市场安装。请在已配对的电脑上打开此对话以添加该插件。",
+    "Pairing code expired": "配对码已过期",
+    "When enabled, the agent will include default plugins, including default skills.": "启用后，智能体将包含默认插件（含默认技能）。",
+    "Voice dictation isn't available for this account. If your organization manages your account, ask your admin to check your license.": "此账号不可用语音听写。如果账号由组织管理，请联系管理员检查许可证。",
+    "This chat's environment is paused. Click to resume and load this image.": "此对话的环境已暂停，点击即可恢复并加载此图片。",
+    "Start a conversation to open this view": "请先开始一个对话以打开此视图",
+    "Billing for voice dictation needs attention. Ask your admin to check your organization's billing settings.": "语音听写的计费需要处理，请联系管理员检查组织的计费设置。",
+    "Stop & send": "停止并发送",
+    "One list for all websites the agent can visit or read. Accessible from both Permissions and Browser.": "统一管理智能体可访问或读取的全部网站，“权限”和“浏览器”共用此列表。",
+    "Generate a one-time pairing code or QR link to connect another device.": "生成一次性配对码或二维码链接以连接其他设备。",
+    "Accept suggestion (Tab)": "接受建议（Tab）",
+    "The voice dictation quota for this account is used up. Try again later.": "此账号的语音听写配额已用尽，请稍后再试。",
+    "The list of remote devices is not available right now. Devices may still be connected.": "当前无法获取远程设备列表，设备可能仍处于连接状态。",
+    "Needs review": "待审查",
+    "One-time link — don't share in chat": "一次性链接 — 请勿在群聊或对话中分享",
+    "Path unavailable": "路径不可用",
+    "This plugin may be uninstalled, disabled, or unavailable in your current conversation.": "此插件可能已卸载、已禁用，或在当前对话中不可用。",
+    "Previous 10-digit code was replaced. Earlier unused QR links stay valid until they expire.": "先前的 10 位配对码已被替换；之前尚未使用的二维码链接在过期前依然有效。",
+    "Notebook": "笔记本",
+    "Resuming environment to load media": "正在恢复环境以加载媒体",
+    "10-digit pairing code": "10 位配对码",
+    "Preparing pairing code…": "正在准备配对码…",
+    "New code": "新配对码",
+    "Generate new code": "生成新配对码",
+    "Click to resume": "点击恢复",
+    "Include default plugins, such as default skills.": "包含默认插件（如默认技能）。",
+    "Unpairing…": "正在取消配对…",
+    "Plugin view unavailable": "插件视图不可用",
+    "Couldn't prepare a pairing code. Try again.": "无法准备配对码，请重试。",
+    "Your network blocked voice dictation. Ask your admin to allow HTTP/2 to the voice dictation service and exempt it from TLS inspection.": "你的网络拦截了语音听写。请联系管理员允许访问语音听写服务的 HTTP/2 并将其加入 TLS 检查例外。",
+    "Configure remote control, network secrets, environment variables, and runtime settings for your local and remote environments.": "配置本地和远程环境的远程控制、网络密钥、环境变量与运行时设置。",
+    "Robotics & Hardware Engineering": "机器人与硬件工程",
+    "Robot simulation, planning and control, human-robot interaction, and hardware engineering.": "机器人仿真、规划与控制、人机交互与硬件工程。",
+    "The next evolution of Gemini models for efficient, fast tasks.": "面向高效、快速任务的下一代 Gemini 模型。"
   },
   "patterns": [
     {
@@ -40404,6 +40981,1251 @@
     {
       "source": "^ONLY for the native-swarm worker whose brief says it is the narrator\\..*(?:\\.\\.\\.|…)$",
       "target": "仅供任务说明中指定为旁白员的原生蜂群成员使用。它关注留言板，让用户“概览”（view.json）背后的信息保持最新…",
+      "flags": "u"
+    },
+    {
+      "source": "^Configure remote control, network secrets, environment variables, and runtime settings for your local and (.+?) environments\\.$",
+      "target": "配置本地和 $1 环境的远程控制、网络密钥、环境变量与运行时设置。",
+      "flags": "u"
+    },
+    {
+      "source": "^Bring rules, skills, MCP servers, and recent local chats from other coding apps into (.+?)\\.$",
+      "target": "从其他编程应用将规则、技能、MCP 服务器和近期本地对话导入到 $1。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your network blocked voice dictation\\. Ask your admin to allow HTTP/2 to (.+?) and exempt it from TLS inspection\\.$",
+      "target": "你的网络拦截了语音听写。请联系管理员允许访问 $1 的 HTTP/2 并将其加入 TLS 检查例外。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your network blocked voice dictation\\. Ask your admin to exempt (.+?) from TLS inspection\\.$",
+      "target": "你的网络拦截了语音听写。请联系管理员将 $1 加入 TLS 检查例外。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your network blocked voice dictation\\. Ask your admin to allow HTTP/2 to (.+?)\\.$",
+      "target": "你的网络拦截了语音听写。请联系管理员允许访问 $1 的 HTTP/2。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your network's proxy blocked voice dictation\\. Ask your admin to allow connections to (.+?)\\.$",
+      "target": "你的网络代理拦截了语音听写。请联系管理员允许连接到 $1。",
+      "flags": "u"
+    },
+    {
+      "source": "^Couldn't import cookies for (\\d+) sites?\\. Try again\\.$",
+      "target": "无法导入 $1 个站点的 Cookie，请重试。",
+      "flags": "u"
+    },
+    {
+      "source": "^Couldn't import cookies for (.+?)\\. Try again\\.$",
+      "target": "无法导入 $1 的 Cookie，请重试。",
+      "flags": "u"
+    },
+    {
+      "source": "^Imported (\\d+) cookies? from Chrome (.+?) and reloaded (.+?)\\.$",
+      "target": "已从 Chrome（$2）导入 $1 个 Cookie，并已重新加载 $3。",
+      "flags": "u"
+    },
+    {
+      "source": "^Imported (\\d+) cookies? from Chrome and reloaded (.+?)\\.$",
+      "target": "已从 Chrome 导入 $1 个 Cookie，并已重新加载 $2。",
+      "flags": "u"
+    },
+    {
+      "source": "^Imported (\\d+) cookies? for (.+?) from Chrome (.+?)\\. No cookies found for (.+?) in Chrome\\.$",
+      "target": "已从 Chrome（$3）为 $2 导入 $1 个 Cookie；未在 Chrome 中找到 $4 的 Cookie。",
+      "flags": "u"
+    },
+    {
+      "source": "^Imported (\\d+) cookies? for (.+?) from Chrome\\. No cookies found for (.+?) in Chrome\\.$",
+      "target": "已从 Chrome 为 $2 导入 $1 个 Cookie；未在 Chrome 中找到 $3 的 Cookie。",
+      "flags": "u"
+    },
+    {
+      "source": "^Imported (\\d+) cookies? for (.+?) from Chrome (.+?)\\.$",
+      "target": "已从 Chrome（$3）为 $2 导入 $1 个 Cookie。",
+      "flags": "u"
+    },
+    {
+      "source": "^Imported (\\d+) cookies? for (.+?) from Chrome\\.$",
+      "target": "已从 Chrome 为 $2 导入 $1 个 Cookie。",
+      "flags": "u"
+    },
+    {
+      "source": "^Imported (\\d+) cookies? from Chrome (.+?)\\.$",
+      "target": "已从 Chrome（$2）导入 $1 个 Cookie。",
+      "flags": "u"
+    },
+    {
+      "source": "^Imported (\\d+) cookies? from Chrome\\.$",
+      "target": "已从 Chrome 导入 $1 个 Cookie。",
+      "flags": "u"
+    },
+    {
+      "source": "^Imported (\\d+) cookies?\\.$",
+      "target": "已导入 $1 个 Cookie。",
+      "flags": "u"
+    },
+    {
+      "source": "^Updated (\\d+) sites?; couldn't import (.+?)\\.$",
+      "target": "已更新 $1 个站点；无法导入 $2。",
+      "flags": "u"
+    },
+    {
+      "source": "^Updated (\\d+) sites?\\. No cookies found for (.+?) in Chrome\\.$",
+      "target": "已更新 $1 个站点；未在 Chrome 中找到 $2 的 Cookie。",
+      "flags": "u"
+    },
+    {
+      "source": "^Updated (\\d+) sites?\\.$",
+      "target": "已更新 $1 个站点。",
+      "flags": "u"
+    },
+    {
+      "source": "^Allow for (\\d+) minutes?$",
+      "target": "允许 $1 分钟",
+      "flags": "u"
+    },
+    {
+      "source": "^Allow for (\\d+) hours?$",
+      "target": "允许 $1 小时",
+      "flags": "u"
+    },
+    {
+      "source": "^Resuming environment to load (.+)$",
+      "target": "正在恢复环境以加载 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Zoom (\\d+%), reset to fit$",
+      "target": "缩放 $1，重置为适应窗口",
+      "flags": "u"
+    },
+    {
+      "source": "^Remote active \\((\\d+)\\)$",
+      "target": "远程活跃（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Unpair (.+?) \\((.+?)\\)$",
+      "target": "取消配对 $1（$2）",
+      "flags": "u"
+    },
+    {
+      "source": "^Always isn't offered for (.+?): it runs as a standalone executable without an app bundle\\.$",
+      "target": "$1 不支持“始终允许”：它作为独立可执行文件运行，没有应用包。",
+      "flags": "u"
+    },
+    {
+      "source": "^Signed by (.+)$",
+      "target": "签名者：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Open (.+?) automation details$",
+      "target": "打开 $1 自动化详情",
+      "flags": "u"
+    },
+    {
+      "source": "^Unable to load image: (.+)$",
+      "target": "无法加载图片：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Include (.+?) in bundle$",
+      "target": "在组合包中包含 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Always allow '(.+)'$",
+      "target": "始终允许“$1”",
+      "flags": "u"
+    },
+    {
+      "source": "^Automatically create new (.+?) and (.+?) workspaces when the conversation starts, and reuse (.+)$",
+      "target": "对话开始时自动创建新的 $1 和 $2 工作区，并复用 $3",
+      "flags": "u"
+    },
+    {
+      "source": "^Automatically create new (.+?) and (.+?) workspaces when the conversation starts$",
+      "target": "对话开始时自动创建新的 $1 和 $2 工作区",
+      "flags": "u"
+    },
+    {
+      "source": "^Automatically create a new (.+?) workspace when the conversation starts$",
+      "target": "对话开始时自动创建新的 $1 工作区",
+      "flags": "u"
+    },
+    {
+      "source": "^Allow, ask, or block websites the agent can visit in the browser or read directly \\(same list as Permissions\\)\\. Browser subagent requires (.+?)\\.$",
+      "target": "允许、询问或阻止智能体在浏览器中访问或直接读取的网站（与“权限”共用同一列表）。浏览器子智能体需要 $1。",
+      "flags": "u"
+    },
+    {
+      "source": "^Configure allowed and denied URLs for the browser subagent \\(invoked with /browser\\)\\. Requires (.+?)\\.$",
+      "target": "配置浏览器子智能体（通过 /browser 调用）允许和拒绝访问的 URL。需要 $1。",
+      "flags": "u"
+    },
+    {
+      "source": "^Resuming (.+?)…$",
+      "target": "正在恢复 $1…",
+      "flags": "u"
+    },
+    {
+      "source": "^The next evolution of (.+?) models for (.+?)\\.$",
+      "target": "面向 $2 的下一代 $1 模型。",
+      "flags": "u"
+    },
+    {
+      "source": "^Build 3D CAD models, PCBs & physics sims.*(?:\\.\\.\\.|…)$",
+      "target": "构建 3D CAD 模型、PCB 与物理仿真…",
+      "flags": "u"
+    },
+    {
+      "source": "^Overview and routing guide for the Antigravit.*(?:\\.\\.\\.|…)$",
+      "target": "Antigravity 机器人插件套件总览与引导指南…",
+      "flags": "u"
+    },
+    {
+      "source": "^Design, verify, and build 3D-printable robot.*(?:\\.\\.\\.|…)$",
+      "target": "设计、验证并构建可 3D 打印的机器人…",
+      "flags": "u"
+    },
+    {
+      "source": "^Human-robot interaction \\(HRI\\) skills for.*(?:\\.\\.\\.|…)$",
+      "target": "面向表达与协作的人机交互（HRI）技能…",
+      "flags": "u"
+    },
+    {
+      "source": "^Build and inspect live MuJoCo Studio simulati.*(?:\\.\\.\\.|…)$",
+      "target": "构建并检查实时 MuJoCo Studio 仿真…",
+      "flags": "u"
+    },
+    {
+      "source": "^Bring up, calibrate, perceive, plan, and control.*(?:\\.\\.\\.|…)$",
+      "target": "启动、校准、感知、规划并控制机器人…",
+      "flags": "u"
+    },
+    {
+      "source": "^Build and inspect live MuJoCo Studio simulations?.*$",
+      "target": "构建并检查实时 MuJoCo Studio 仿真工具。",
+      "flags": "u"
+    },
+    {
+      "source": "^Moved queued message to position (.+?) of (.+?)$",
+      "target": "已将排队消息移至第 $1 位（共 $2 条）",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) can't be controlled by Computer Use\\. Browser Use is disabled by your organization's administrator\\.$",
+      "target": "计算机使用无法控制 $1。你的组织管理员已停用浏览器使用。",
+      "flags": "u"
+    },
+    {
+      "source": "^Zoom final result of (.+?)$",
+      "target": "放大 $1 的最终结果",
+      "flags": "u"
+    },
+    {
+      "source": "^Intended primarily for previewing local development servers \\(e\\.g\\., (.+?)\\)\\.$",
+      "target": "主要用于预览本地开发服务器（例如 $1）。",
+      "flags": "u"
+    },
+    {
+      "source": "^Open image (.+?) of (.+?), (.+?) more$",
+      "target": "打开第 $1 张图片，共 $2 张，还有 $3 张",
+      "flags": "u"
+    },
+    {
+      "source": "^Enable (.+?)\"Allow remote debugging for this browser instance\"(.+?)\\.$",
+      "target": "启用$1“允许对此浏览器实例进行远程调试”$2。",
+      "flags": "u"
+    },
+    {
+      "source": "^No hosts in (.+?) yet\\. Type one above\\.$",
+      "target": "$1 中尚无主机。请在上方输入。",
+      "flags": "u"
+    },
+    {
+      "source": "^Added (.+?), but it failed to start$",
+      "target": "已添加“$1”，但未能启动",
+      "flags": "u"
+    },
+    {
+      "source": "^@(.+?) is currently unavailable$",
+      "target": "@$1 目前不可用",
+      "flags": "u"
+    },
+    {
+      "source": "^Combined attachments can't exceed (.+?) per message\\.$",
+      "target": "每条消息的附件总大小不能超过 $1。",
+      "flags": "u"
+    },
+    {
+      "source": "^File name must be at most (.+?) characters$",
+      "target": "文件名不得超过 $1 个字符",
+      "flags": "u"
+    },
+    {
+      "source": "^File name \"(.+?)\" is not allowed$",
+      "target": "不允许使用文件名“$1”",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) is no longer open$",
+      "target": "$1 已不再处于打开状态",
+      "flags": "u"
+    },
+    {
+      "source": "^Opened from (.+?) — edits here update the single shared list\\.$",
+      "target": "从 $1 打开，此处的修改会更新同一个共享列表。",
+      "flags": "u"
+    },
+    {
+      "source": "^Open image (.+?) of (.+?), (.+?)$",
+      "target": "打开第 $1 张图片，共 $2 张，“$3”",
+      "flags": "u"
+    },
+    {
+      "source": "^No sites match “(.+?)”\\.$",
+      "target": "未找到与“$1”匹配的网站。",
+      "flags": "u"
+    },
+    {
+      "source": "^No more older messages, showing (.+?) of (.+?)$",
+      "target": "没有更多较早的消息，已显示 $1 条，共 $2 条",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) Pick a model to change it\\.$",
+      "target": "$1请选择模型进行更改。",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to save cloud permission settings: (.+?)$",
+      "target": "未能保存云端权限设置：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^No app found for (.+?)\\.$",
+      "target": "未找到 $1 对应的应用。",
+      "flags": "u"
+    },
+    {
+      "source": "^Plugins environment: (.+?) \\(Offline\\)$",
+      "target": "插件环境：$1（离线）",
+      "flags": "u"
+    },
+    {
+      "source": "^Folder is nested deeper than (.+?)$",
+      "target": "文件夹嵌套深度超过 $1 层",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to unarchive project: (.+?)$",
+      "target": "未能取消归档项目：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to save project: (.+?)$",
+      "target": "未能保存项目：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) \\(disabled by admin\\)$",
+      "target": "$1（已被管理员停用）",
+      "flags": "u"
+    },
+    {
+      "source": "^\"(.+?)\" exceeds the (.+?) MB file size limit$",
+      "target": "“$1”超过 $2 MB 的文件大小上限",
+      "flags": "u"
+    },
+    {
+      "source": "^Hook will only trigger if the tool name matches (.+?)\\.$",
+      "target": "仅当工具名称与 $1 匹配时才会触发 Hook。",
+      "flags": "u"
+    },
+    {
+      "source": "^Select the latest snapshot from the (.+?)quick pick(.+?)\\.$",
+      "target": "从$1快速选择器$2中选择最新快照。",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to save project settings: (.+?)$",
+      "target": "未能保存项目设置：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Error refreshing MCP servers: (.+?)$",
+      "target": "刷新 MCP 服务器时出错：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Started from “(.+?)”\\. Show in main conversation$",
+      "target": "从“$1”发起。在主对话中查看",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to send interaction: (.+?)$",
+      "target": "发送交互失败：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Could not open folder: (.+?)$",
+      "target": "无法打开文件夹：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Couldn't load saved credentials: (.+?)$",
+      "target": "无法加载已保存的凭据：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Remove (.+?) from Recent$",
+      "target": "将 $1 从最近使用中移除",
+      "flags": "u"
+    },
+    {
+      "source": "^How do you want to use the (.+?) Agent\\?$",
+      "target": "你想如何使用 $1 智能体？",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to load trajectory: (.+?)$",
+      "target": "未能加载轨迹：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Environment variable name can only use letters, numbers, and underscores, and cannot start with a number or (.+?)\\.$",
+      "target": "环境变量名称只能包含字母、数字和下划线，且不能以数字或 $1 开头。",
+      "flags": "u"
+    },
+    {
+      "source": "^Hold (.+?) to add to Agent$",
+      "target": "按住 $1 键添加到智能体",
+      "flags": "u"
+    },
+    {
+      "source": "^Remaining plugins in this bundle are blocked by organization policy: (.+?)$",
+      "target": "此组合包中的其余插件均已被组织政策阻止：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Folder is larger than (.+?)MB$",
+      "target": "文件夹大小超过 $1 MB",
+      "flags": "u"
+    },
+    {
+      "source": "^Open (.+?)Google Chrome(.+?)$",
+      "target": "打开 $1Google Chrome$2",
+      "flags": "u"
+    },
+    {
+      "source": "^GitHub token validation failed \\(status (.+?)\\)\\.$",
+      "target": "GitHub 令牌验证失败（状态码：$1）。",
+      "flags": "u"
+    },
+    {
+      "source": "^Final result screenshot of (.+?) — (.+?)$",
+      "target": "$1 的最终结果屏幕截图 - $2",
+      "flags": "u"
+    },
+    {
+      "source": "^Expand threads for (.+?)$",
+      "target": "展开“$1”的线程",
+      "flags": "u"
+    },
+    {
+      "source": "^Error updating agent: (.+?)$",
+      "target": "更新智能体时出错：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Server domain is not allowed for this plugin\\. Allowed domains: (.+?)\\.$",
+      "target": "此插件不允许使用该服务器域名。允许的域名：$1。",
+      "flags": "u"
+    },
+    {
+      "source": "^Started from “(.+?)”\\. Show in subagent conversation$",
+      "target": "从“$1”发起。在子智能体对话中查看",
+      "flags": "u"
+    },
+    {
+      "source": "^Error submitting auth code: (.+?)$",
+      "target": "提交授权码时出错：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Review setup for (.+?)$",
+      "target": "检查“$1”的设置",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to update \"(.+?)\"$",
+      "target": "未能更新“$1”",
+      "flags": "u"
+    },
+    {
+      "source": "^Enter a valid public https:// URL for (.+?) with only a hostname \\(no path, port, query, or IP address\\)\\.$",
+      "target": "请为 $1 输入仅包含主机名的有效公开 https:// URL（不含路径、端口、查询参数或 IP 地址）。",
+      "flags": "u"
+    },
+    {
+      "source": "^Are you sure you want to delete (.+?)\\?$",
+      "target": "确定要删除“$1”吗？",
+      "flags": "u"
+    },
+    {
+      "source": "^Exited with code (.+?)\\.$",
+      "target": "已退出，退出代码为 $1。",
+      "flags": "u"
+    },
+    {
+      "source": "^Setup required to finish updating (.+?)$",
+      "target": "需要设置才能完成“$1”的更新",
+      "flags": "u"
+    },
+    {
+      "source": "^Select all in (.+?)$",
+      "target": "全选“$1”中的所有项",
+      "flags": "u"
+    },
+    {
+      "source": "^Attackers might be trying to steal your information from (.+?) \\(for example, passwords, messages, or credit cards\\)\\.$",
+      "target": "攻击者可能会尝试从 $1 盗取你的信息（例如密码、消息或信用卡）。",
+      "flags": "u"
+    },
+    {
+      "source": "^This project was created for the (.+?) automation\\.$",
+      "target": "此项目是为自动化任务“$1”创建的。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?), review agent invitations$",
+      "target": "$1，查看智能体邀请",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) blocked by organization policy$",
+      "target": "“$1”已被组织政策阻止",
+      "flags": "u"
+    },
+    {
+      "source": "^Go to (.+?)Workspace > Restore to Snapshot(.+?) in the top menu\\.$",
+      "target": "在顶部菜单中前往$1工作区 > 恢复到快照$2。",
+      "flags": "u"
+    },
+    {
+      "source": "^Text file size exceeds (.+?)MB limit$",
+      "target": "文本文件大小超过 $1 MB 上限",
+      "flags": "u"
+    },
+    {
+      "source": "^Audio file size exceeds (.+?)MB limit$",
+      "target": "音频文件大小超过 $1 MB 上限",
+      "flags": "u"
+    },
+    {
+      "source": "^Couldn't switch accounts: (.+?)$",
+      "target": "无法切换账号：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) can't be controlled by Computer Use\\. Set up Browser Use in Browser Settings to handle web pages\\.$",
+      "target": "计算机使用无法控制 $1。请在“浏览器设置”中设置浏览器使用，以处理网页。",
+      "flags": "u"
+    },
+    {
+      "source": "^AI Credits are used when you've exceeded your model quota\\. Keep track of your current AI Credits in the (.+?)Models Tab(.+?)\\.$",
+      "target": "当你超出模型配额时，系统会使用 AI 点数。你可以在$1“模型”标签页$2中查看你当前的 AI 点数。",
+      "flags": "u"
+    },
+    {
+      "source": "^Please fill in all required fields: (.+?)$",
+      "target": "请填写所有必填字段：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\. Click to retry\\.$",
+      "target": "$1。点击即可重试。",
+      "flags": "u"
+    },
+    {
+      "source": "^Always open (.+?) links without asking$",
+      "target": "始终打开 $1 链接，不再询问",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) in (.+?), always on\\.$",
+      "target": "$1（在 $2 中），始终开启。",
+      "flags": "u"
+    },
+    {
+      "source": "^Task completed in (.+?)$",
+      "target": "已在 $1 中完成任务",
+      "flags": "u"
+    },
+    {
+      "source": "^Removed with update in (.+?)$",
+      "target": "已在更新 $1 时移除",
+      "flags": "u"
+    },
+    {
+      "source": "^A personal skill named (.+?) already exists\\. Replace it with the selected folder\\?$",
+      "target": "已存在名为“$1”的个人 skill。要使用所选文件夹将其替换吗？",
+      "flags": "u"
+    },
+    {
+      "source": "^Attackers might be trying to steal your information from (.+?)this site(.+?) \\(for example, passwords, messages, or credit cards\\)\\.$",
+      "target": "攻击者可能会尝试从$1此网站$2盗取你的信息（例如密码、消息或信用卡）。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) agents are busy$",
+      "target": "$1 智能体正忙",
+      "flags": "u"
+    },
+    {
+      "source": "^“(.+?)” isn’t a valid folder name\\.$",
+      "target": "“$1”不是有效的文件夹名称。",
+      "flags": "u"
+    },
+    {
+      "source": "^Could not attach image: (.+?)$",
+      "target": "无法附加图片：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^A project's private resources must all belong to one owner \\((.+?)\\)\\.$",
+      "target": "项目的私有资源必须全部属于同一个所有者（$1）。",
+      "flags": "u"
+    },
+    {
+      "source": "^Always isn't offered for (.+?): it can reach your messages, files, or the web\\.$",
+      "target": "未针对 $1 提供“始终允许”选项：该应用可访问你的消息、文件或网页。",
+      "flags": "u"
+    },
+    {
+      "source": "^There was an error determining the code changes that this undo action will make: (.+?)$",
+      "target": "确定此撤销操作将产生的代码更改时出错：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Hook will only trigger if the tool name matches (.+?) or (.+?)\\.$",
+      "target": "仅当工具名称与 $1 或 $2 匹配时才会触发 Hook。",
+      "flags": "u"
+    },
+    {
+      "source": "^Expand final result screenshot of (.+?)$",
+      "target": "展开 $1 的最终结果屏幕截图",
+      "flags": "u"
+    },
+    {
+      "source": "^Get Anything Done with (.+?)$",
+      "target": "借助 $1 轻松完成一切",
+      "flags": "u"
+    },
+    {
+      "source": "^Fix with Agent: (.+?)$",
+      "target": "使用智能体修复：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Error installing MCP server: (.+?)$",
+      "target": "安装 MCP 服务器时出错：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Not referenced by any feature \\((.+?)\\)$",
+      "target": "未被任何功能引用（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Found (.+?) on this computer\\.$",
+      "target": "在此计算机上检测到 $1。",
+      "flags": "u"
+    },
+    {
+      "source": "^Checkpoint \\(Steps (.+?)–(.+?)\\) \\(Intent Only\\)$",
+      "target": "检查点（步骤 $1-$2）（仅意图）",
+      "flags": "u"
+    },
+    {
+      "source": "^Are you sure you want to delete the workspace (.+?)\\?$",
+      "target": "确定要删除工作区 $1 吗？",
+      "flags": "u"
+    },
+    {
+      "source": "^Started during “(.+?)”\\. Show in main conversation$",
+      "target": "在“$1”期间发起。在主对话中查看",
+      "flags": "u"
+    },
+    {
+      "source": "^Invalid notebook JSON: (.+?)$",
+      "target": "Notebook JSON 无效：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Signed in as (.+?)\\. To add another account, go to the (.+?)Accounts tab(.+?)\\.$",
+      "target": "当前登录账号：$1。如要添加其他账号，请前往$2“账号”标签页$3。",
+      "flags": "u"
+    },
+    {
+      "source": "^You are now on (.+?)$",
+      "target": "你的方案现为 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Many external websites \\(such as Google Search, GitHub, or Wikipedia\\) restrict iframe embedding via (.+?) or (.+?)\\. If a page fails to load, use the (.+?) icon in the URL bar\\.$",
+      "target": "许多外部网站（例如 Google 搜索、GitHub 或维基百科）会通过 $1 或 $2 限制 iframe 嵌入。如果网页加载失败，请使用 URL 栏中的$3图标。",
+      "flags": "u"
+    },
+    {
+      "source": "^Unable to read \"(.+?)\"$",
+      "target": "无法读取“$1”",
+      "flags": "u"
+    },
+    {
+      "source": "^You have (.+?) — use it now to restore 100%\\.$",
+      "target": "你有 $1，立即使用即可恢复至 100%。",
+      "flags": "u"
+    },
+    {
+      "source": "^Reset (.+?) to default$",
+      "target": "将“$1”重置为默认设置",
+      "flags": "u"
+    },
+    {
+      "source": "^Total media size exceeds (.+?)MB limit$",
+      "target": "媒体总大小超过 $1 MB 上限",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) — restore split view$",
+      "target": "$1：恢复分屏视图",
+      "flags": "u"
+    },
+    {
+      "source": "^Chrome blocked cookie access while running\\. Open (.+?) in Chrome, turn on remote debugging, then try again\\.$",
+      "target": "Chrome 在运行期间阻止了 Cookie 访问。请在 Chrome 中打开 $1，启用远程调试，然后重试。",
+      "flags": "u"
+    },
+    {
+      "source": "^Environment variable \"(.+?)\" is reserved by the system and cannot be used\\. Choose a different key\\.$",
+      "target": "环境变量“$1”已被系统保留，无法使用。请选择其他键。",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to save project permissions: (.+?)$",
+      "target": "未能保存项目权限：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^\"(.+?)\" must be a valid UTF-8 text file$",
+      "target": "“$1”必须是有效的 UTF-8 文本文件",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to save settings: (.+?)$",
+      "target": "未能保存设置：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Step at index (.+?) not found$",
+      "target": "未找到索引为 $1 的步骤",
+      "flags": "u"
+    },
+    {
+      "source": "^Work locally on (.+?)$",
+      "target": "在本地 $1 中工作",
+      "flags": "u"
+    },
+    {
+      "source": "^Unsupported image content type: (.+?)$",
+      "target": "不支持的图片内容类型：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^An automation with the ID “(.+?)” already exists\\.$",
+      "target": "已存在 ID 为“$1”的自动化任务。",
+      "flags": "u"
+    },
+    {
+      "source": "^Zip file size exceeds (.+?)MB limit$",
+      "target": "Zip 文件大小超过 $1 MB 上限",
+      "flags": "u"
+    },
+    {
+      "source": "^The folder “(.+?)” does not exist\\. Would you like to create it\\?$",
+      "target": "文件夹“$1”不存在。要创建该文件夹吗？",
+      "flags": "u"
+    },
+    {
+      "source": "^⚠️ Failed to render LaTeX: (.+?)$",
+      "target": "⚠️ 未能渲染 LaTeX：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)’s server IP address could not be found\\.$",
+      "target": "找不到 $1 的服务器 IP 地址。",
+      "flags": "u"
+    },
+    {
+      "source": "^Load older messages, showing (.+?) of (.+?)$",
+      "target": "加载较早的消息，已显示 $1 条，共 $2 条",
+      "flags": "u"
+    },
+    {
+      "source": "^Loading older messages…, showing (.+?) of (.+?)$",
+      "target": "正在加载较早的消息…已显示 $1 条，共 $2 条",
+      "flags": "u"
+    },
+    {
+      "source": "^PDF file size exceeds (.+?)MB limit$",
+      "target": "PDF 文件大小超过 $1 MB 上限",
+      "flags": "u"
+    },
+    {
+      "source": "^Project (.+?) already exists for this folder\\. Would you like to continue using it or make a new one\\?$",
+      "target": "此文件夹已存在项目“$1”。你想继续使用该项目，还是新建一个？",
+      "flags": "u"
+    },
+    {
+      "source": "^Error signing in to MCP server: (.+?)$",
+      "target": "登录 MCP 服务器时出错：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Available AI credits: (.+?)$",
+      "target": "可用 AI 点数：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Couldn't load apps: (.+?)$",
+      "target": "无法加载应用：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Runs (.+?) with (.+?) on this computer\\.$",
+      "target": "$1 在此计算机上使用 $2 运行。",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to resolve folder: (.+?) \\((.+?)\\)$",
+      "target": "未能解析文件夹：$1（$2）",
+      "flags": "u"
+    },
+    {
+      "source": "^File name \"(.+?)\" cannot contain path separators$",
+      "target": "文件名“$1”不能包含路径分隔符",
+      "flags": "u"
+    },
+    {
+      "source": "^See our (.+?)troubleshooting guide(.+?) for more help\\.$",
+      "target": "请参阅我们的$1问题排查指南$2以获取更多帮助。",
+      "flags": "u"
+    },
+    {
+      "source": "^Final result screenshot of (.+?)$",
+      "target": "$1 的最终结果屏幕截图",
+      "flags": "u"
+    },
+    {
+      "source": "^Successfully imported project: (.+?) from AI Studio$",
+      "target": "已成功从 AI Studio 导入项目：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to save (.+?): (.+?)$",
+      "target": "未能保存 $1：$2",
+      "flags": "u"
+    },
+    {
+      "source": "^An MCP server with this URL is already configured: (.+?)\\.$",
+      "target": "已配置使用此 URL 的 MCP 服务器：$1。",
+      "flags": "u"
+    },
+    {
+      "source": "^This will permanently delete (.+?) within it\\.$",
+      "target": "这将永久删除其中的 $1。",
+      "flags": "u"
+    },
+    {
+      "source": "^Started during “(.+?)”\\. Show in subagent conversation$",
+      "target": "在“$1”期间发起。在子智能体对话中查看",
+      "flags": "u"
+    },
+    {
+      "source": "^Started voice chat · (.+?)$",
+      "target": "已开始语音对话 · $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Open video (.+?) of (.+?)$",
+      "target": "打开第 $1 个视频，共 $2 个",
+      "flags": "u"
+    },
+    {
+      "source": "^Scan the code to open this device in Remote Control, or (.+?)copy link(.+?)\\.$",
+      "target": "扫描二维码即可在远程控制中打开此设备，或$1复制链接$2。",
+      "flags": "u"
+    },
+    {
+      "source": "^Can't access \"(.+?)\"\\. macOS privacy settings are blocking Antigravity from this location\\. Allow Antigravity in System Settings > Privacy & Security > Files and Folders \\(or Full Disk Access\\)\\.$",
+      "target": "无法访问“$1”。macOS 隐私设置正在阻止 Antigravity 访问此位置。请在“系统设置 > 隐私与安全性 > 文件和文件夹”（或“完全磁盘访问权限”）中允许 Antigravity 访问。",
+      "flags": "u"
+    },
+    {
+      "source": "^Plugins are packaged collections of skills and MCPs to help the Agent in (.+?) work with Google developer products\\. You can always change your choices in Settings\\.$",
+      "target": "插件是包含技能和 MCP 的打包集合，可帮助 $1 中的智能体配合 Google 开发者产品进行工作。你随时可以在设置中更改你的选择。",
+      "flags": "u"
+    },
+    {
+      "source": "^Key can only use letters, numbers, and underscores, and cannot start with a number or (.+?)\\.$",
+      "target": "键只能包含字母、数字和下划线，且不能以数字或 $1 开头。",
+      "flags": "u"
+    },
+    {
+      "source": "^Remove from history \\((.+?)\\)$",
+      "target": "从历史记录中移除 ($1)",
+      "flags": "u"
+    },
+    {
+      "source": "^Error toggling MCP server: (.+?)$",
+      "target": "启用或停用 MCP 服务器时出错：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Runs (.+?) on this computer\\.$",
+      "target": "$1 在此计算机上运行。",
+      "flags": "u"
+    },
+    {
+      "source": "^Added with update in (.+?)$",
+      "target": "已在更新 $1 时添加",
+      "flags": "u"
+    },
+    {
+      "source": "^Runs a command in (.+?), always on\\.$",
+      "target": "在 $1 中运行命令，始终开启。",
+      "flags": "u"
+    },
+    {
+      "source": "^There are currently no Build with (.+?) plugins available\\.$",
+      "target": "当前没有可用的 Build with $1 插件。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\. View site information$",
+      "target": "$1。查看网站信息",
+      "flags": "u"
+    },
+    {
+      "source": "^No bundle found for (.+?)\\.$",
+      "target": "未找到 $1 对应的组合包。",
+      "flags": "u"
+    },
+    {
+      "source": "^Unable to load PDF: (.+?)$",
+      "target": "无法加载 PDF：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^File size exceeds (.+?)MB limit$",
+      "target": "文件大小超过 $1 MB 上限",
+      "flags": "u"
+    },
+    {
+      "source": "^Captured DOM tree for (.+?)\\.$",
+      "target": "已捕获 $1 的 DOM 树。",
+      "flags": "u"
+    },
+    {
+      "source": "^Agent can (.+?) for (.+?)$",
+      "target": "智能体可对 $2 执行 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Couldn't start the coordinator: (.+?)$",
+      "target": "无法启动协调器：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Hook will only trigger if the tool name starts with (.+?)\\.$",
+      "target": "仅当工具名称以 $1 开头时才会触发 Hook。",
+      "flags": "u"
+    },
+    {
+      "source": "^Filter skills and rules: (.+?)$",
+      "target": "筛选 skill 和规则：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Sign-in failed: (.+?)$",
+      "target": "登录失败：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Signed in as (.+?)\\. To use another account, add it in the (.+?)Accounts tab(.+?) and make it the default\\.$",
+      "target": "当前登录账号：$1。如要使用其他账号，请在$2“账号”标签页$3中添加并将其设为默认。",
+      "flags": "u"
+    },
+    {
+      "source": "^Image fetch failed \\(status (.+?)\\)$",
+      "target": "图片获取失败（状态码：$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Are you sure you want to delete the project (.+?)\\?$",
+      "target": "确定要删除项目 $1 吗？",
+      "flags": "u"
+    },
+    {
+      "source": "^Use (.+?) on its own to open the feedback form$",
+      "target": "请单独使用 $1 打开反馈表单",
+      "flags": "u"
+    },
+    {
+      "source": "^Error while running (.+?)$",
+      "target": "运行 $1 时出错",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to send response: (.+?)$",
+      "target": "未能发送回复：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^For Antigravity Business consumption options, see (.+?)documentation(.+?)\\.$",
+      "target": "有关 Antigravity Business 的消耗选项，请参阅$1文档$2。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) connected to this computer\\.$",
+      "target": "$1 已连接到此计算机。",
+      "flags": "u"
+    },
+    {
+      "source": "^Couldn’t verify this app with (.+?)\\. Allow stays disabled — deny this request\\.$",
+      "target": "无法通过 $1 验证此应用。“允许”选项将保持停用状态，请拒绝此请求。",
+      "flags": "u"
+    },
+    {
+      "source": "^Also saved in (.+?)$",
+      "target": "也已保存在 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^No connectors match “(.+?)”$",
+      "target": "未找到与“$1”匹配的连接器",
+      "flags": "u"
+    },
+    {
+      "source": "^Project (.+?) already exists for this combination of folders\\. Would you like to continue using it or make a new one\\?$",
+      "target": "这组文件夹已存在项目“$1”。你想继续使用该项目，还是新建一个？",
+      "flags": "u"
+    },
+    {
+      "source": "^Pages load without iframe restrictions\\. Take control at any time to pause the agent, or open a (.+?) tab when a site needs your personal sign-in or security key\\.$",
+      "target": "页面加载不受 iframe 限制。你可以随时接管控制以暂停智能体，或在网站需要你登录个人账号或使用安全密钥时打开 $1 标签页。",
+      "flags": "u"
+    },
+    {
+      "source": "^Are you sure you want to delete (.+?)\\? This action cannot be undone\\.$",
+      "target": "确定要删除“$1”吗？此操作无法撤销。",
+      "flags": "u"
+    },
+    {
+      "source": "^Collapse threads for (.+?)$",
+      "target": "收起“$1”的线程",
+      "flags": "u"
+    },
+    {
+      "source": "^The folder \"(.+?)\" exceeds the (.+?) upload limit\\.$",
+      "target": "文件夹“$1”超过 $2 的上传上限。",
+      "flags": "u"
+    },
+    {
+      "source": "^Cannot add folder: \"(.+?)\" is not a valid folder location\\.$",
+      "target": "无法添加文件夹：“$1”不是有效的文件夹位置。",
+      "flags": "u"
+    },
+    {
+      "source": "^Error starting sign-in: (.+?)$",
+      "target": "发起登录时出错：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Open video (.+?) of (.+?), (.+?) more$",
+      "target": "打开第 $1 个视频，共 $2 个，还有 $3 个",
+      "flags": "u"
+    },
+    {
+      "source": "^Powered by Gemini Live · You can change this in (.+?)Settings(.+?) later\\.$",
+      "target": "由 Gemini Live 提供支持 · 你可以稍后在$1设置$2中更改。",
+      "flags": "u"
+    },
+    {
+      "source": "^Environment variable \"(.+?)\" is reserved by the system and cannot be used\\. Choose a different name\\.$",
+      "target": "环境变量“$1”已被系统保留，无法使用。请选择其他名称。",
+      "flags": "u"
+    },
+    {
+      "source": "^Start Best-of-(.+?)$",
+      "target": "启动 Best-of-$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)px horizontally,(.+?)px vertically$",
+      "target": "水平 $1px，垂直 $2px",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?) can't be controlled by Computer Use\\. Browser Use isn't available to handle web pages right now\\.$",
+      "target": "计算机使用无法控制 $1。浏览器使用目前无法处理网页。",
+      "flags": "u"
+    },
+    {
+      "source": "^Use this option if your administrator has provided you with a Google Cloud (.+?)Workforce Identity Federation(.+?) URL$",
+      "target": "如果你的管理员向你提供了 Google Cloud $1Workforce Identity Federation$2 URL，请使用此选项",
+      "flags": "u"
+    },
+    {
+      "source": "^Remote Control isn't active on this instance\\. Enable it in (.+?)Settings(.+?), then reopen this dialog\\.$",
+      "target": "此实例尚未启用远程控制。请在$1设置$2中启用该功能，然后重新打开此对话框。",
+      "flags": "u"
+    },
+    {
+      "source": "^\"(.+?)\" is corrupted or not a valid file$",
+      "target": "“$1”已损坏或不是有效文件",
+      "flags": "u"
+    },
+    {
+      "source": "^Edit side question title: (.+?)$",
+      "target": "编辑支线提问标题：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Runs (.+?) in (.+?) with (.+?) on this computer\\.$",
+      "target": "$1 在此计算机上的 $2 中使用 $3 运行。",
+      "flags": "u"
+    },
+    {
+      "source": "^Side question failed: (.+?)$",
+      "target": "支线提问失败：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Foreground action in (.+?)$",
+      "target": "$1 中的前台操作",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)Tip:(.+?) Press (.+?) to switch to the Gemini app\\. Your agents keep working in the background\\.$",
+      "target": "$1提示：$2按 $3 切换到 Gemini 应用。你的智能体会继续在后台工作。",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to write MCP config: (.+?)$",
+      "target": "未能写入 MCP 配置：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Folder has more than (.+?) files$",
+      "target": "文件夹中的文件超过 $1 个",
+      "flags": "u"
+    },
+    {
+      "source": "^Could not apply the selected permissions: (.+?)$",
+      "target": "无法应用所选权限：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Take control of (.+?)$",
+      "target": "接管 $1 的控制权",
+      "flags": "u"
+    },
+    {
+      "source": "^Open video (.+?) of (.+?), (.+?)$",
+      "target": "打开第 $1 个视频，共 $2 个，“$3”",
+      "flags": "u"
+    },
+    {
+      "source": "^Your plan: (.+?) \\(ADC\\)$",
+      "target": "你的方案：$1 (ADC)",
+      "flags": "u"
+    },
+    {
+      "source": "^This file exceeds the (.+?) upload limit\\.$",
+      "target": "此文件超过 $1 的上传上限。",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to load instances: (.+?)$",
+      "target": "未能加载实例：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^No plugin found for (.+?)\\.$",
+      "target": "未找到 $1 对应的插件。",
+      "flags": "u"
+    },
+    {
+      "source": "^Messages now send immediately\\. Configure in (.+?)settings(.+?)\\.$",
+      "target": "消息现在会立即发送。可在$1设置$2中进行配置。",
+      "flags": "u"
+    },
+    {
+      "source": "^Maximum length is (.+?)$",
+      "target": "最大长度为 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^Agent can run (.+?) at ref (.+?)$",
+      "target": "智能体可在 ref $2 上运行 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^All plugins in this bundle are blocked by organization policy: (.+?)$",
+      "target": "此组合包中的所有插件均已被组织政策阻止：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Give each Best of N fork its own clone of your Git repository instead of a copy-on-write overlay\\. Each fork is then a real repository, so commits it makes are kept when you choose it as the winner\\. Forks take longer to create, and the wait grows with the size of your repository\\. See (.+?)\\.$",
+      "target": "为每个 Best of N Fork 提供独立的 Git 代码库克隆，而不是写时复制叠加层。这样一来，每个 Fork 都是真正的代码库，因此当你将其选为胜出方案时，其中所做的提交都会保留下来。创建 Fork 耗时更长，且等待时间会随着代码库大小的增加而延长。请参阅 $1。",
+      "flags": "u"
+    },
+    {
+      "source": "^Failed to load (.+?): (.+?)$",
+      "target": "未能加载 $1：$2",
+      "flags": "u"
+    },
+    {
+      "source": "^Please verify your account, then sign in again to continue\\. Learn more by visiting our (.+?)FAQ(.+?)\\.$",
+      "target": "请先验证你的账号，然后重新登录以继续。如需了解详情，请访问我们的$1常见问题解答$2。",
+      "flags": "u"
+    },
+    {
+      "source": "^Error disconnecting MCP server: (.+?)$",
+      "target": "断开 MCP 服务器连接时出错：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Out of quota · resets in (.+?)$",
+      "target": "配额已用完 · $1后重置",
+      "flags": "u"
+    },
+    {
+      "source": "^Runs (.+?) in (.+?) on this computer\\.$",
+      "target": "$1 在此计算机上的 $2 中运行。",
+      "flags": "u"
+    },
+    {
+      "source": "^Document file size exceeds (.+?)MB limit$",
+      "target": "文档文件大小超过 $1 MB 上限",
       "flags": "u"
     }
   ],
