@@ -18425,7 +18425,16 @@
     "Configure remote control, network secrets, environment variables, and runtime settings for your local and remote environments.": "配置本地和远程环境的远程控制、网络密钥、环境变量与运行时设置。",
     "Robotics & Hardware Engineering": "机器人与硬件工程",
     "Robot simulation, planning and control, human-robot interaction, and hardware engineering.": "机器人仿真、规划与控制、人机交互与硬件工程。",
-    "The next evolution of Gemini models for efficient, fast tasks.": "面向高效、快速任务的下一代 Gemini 模型。"
+    "The next evolution of Gemini models for efficient, fast tasks.": "面向高效、快速任务的下一代 Gemini 模型。",
+    "General guidance for licensed professionals facing licensing-board complaints, investigations, CE audits, deadlines and next steps. Not legal advice.": "面向持证专业人士应对执业委员会投诉、调查、继续教育审核、截止日期及后续步骤的一般性指导（不构成法律意见）。",
+    "Legal research over national and EU law for lawyers: legislation, case law and regulatory decisions, every result linked to its source.": "面向律师的各国与欧盟法律检索：涵盖法规、判例与监管决定，每条结果均附原始出处链接。",
+    "Develop, verify, deploy, and monitor mobile apps with Expo and React Native, from Expo docs to EAS builds, TestFlight, and app stores.": "使用 Expo 和 React Native 开发、验证、部署并监控移动应用，涵盖 Expo 文档、EAS 构建、TestFlight 与应用商店发布。",
+    "Work with your Ideals virtual data rooms: find and read documents, manage rooms, folders, users and permissions, and handle Q&A for due diligence.": "操作你的 Ideals 虚拟数据室：查找与阅读文档，管理数据室、文件夹、用户与权限，并处理尽职调查问答。",
+    "Research and note up New Zealand case law and legislation, read judgment text, and search persuasive England & Wales authority. A Res Ipsa account is required.": "检索并核查新西兰判例法与成文法、阅读判决正文，并检索具参考价值的英格兰及威尔士判例（需 Res Ipsa 账号）。",
+    "Draft client-ready legal documents through natural conversation. Every document is generated deterministically from your firm's approved precedents in Smarter Drafter.": "通过自然对话起草可直接交付客户的法律文书。每份文书均基于律所在 Smarter Drafter 中审核通过的范本确定性生成。",
+    "Ask questions across your contracts and get answers quoted from the clause text, find provisions, and redline documents in your Syntheia workspace.": "跨合同提问并获取直接引用条款原文的回答，在你的 Syntheia 工作区中查找条款并审校修订文档。",
+    "Reliable Polish, Lithuanian and EU legal sources – legal acts and court rulings, including ECJ rulings, plus ECHR case law. Every result has a link your agent can cite.": "可靠的波兰、立陶宛及欧盟法律来源——涵盖法令、法院判决（含欧盟法院 ECJ 判决）及欧洲人权法院判例，每条结果均附可供引用的链接。",
+    "Build and manage Whenever workflow automations from Antigravity: write and save workflows, turn them on, and read the results of past runs.": "在 Antigravity 中构建并管理 Whenever 工作流自动化：编写与保存工作流、启用运行，并查看历史执行结果。"
   },
   "patterns": [
     {
@@ -34734,7 +34743,7 @@
       "flags": "u"
     },
     {
-      "source": "^Search and retrieve official Google Health API.*(?:\\.\\.\\.|…)$",
+      "source": "^Search and retrieve official Google Health.*(?:\\.\\.\\.|…)$",
       "target": "通过 Google Health Developer MCP 服务器搜索和获取 Google Health API 官方文档…",
       "flags": "u"
     },
@@ -42226,6 +42235,156 @@
     {
       "source": "^Document file size exceeds (.+?)MB limit$",
       "target": "文档文件大小超过 $1 MB 上限",
+      "flags": "u"
+    },
+    {
+      "source": "^General guidance for licensed professionals.*(?:\\.\\.\\.|…)$",
+      "target": "面向持证专业人士应对执业委员会投诉、调查与后续步骤的指导…",
+      "flags": "u"
+    },
+    {
+      "source": "^Legal research over national and EU law.*(?:\\.\\.\\.|…)$",
+      "target": "面向律师的各国与欧盟法律检索：涵盖法规、判例与监管决定…",
+      "flags": "u"
+    },
+    {
+      "source": "^Develop, verify, deploy, and monitor mobile.*(?:\\.\\.\\.|…)$",
+      "target": "使用 Expo 和 React Native 开发、验证、部署并监控移动应用…",
+      "flags": "u"
+    },
+    {
+      "source": "^Work with your Ideals virtual data rooms.*(?:\\.\\.\\.|…)$",
+      "target": "操作你的 Ideals 虚拟数据室：查找与阅读文档、管理权限…",
+      "flags": "u"
+    },
+    {
+      "source": "^Research and note up New Zealand case law.*(?:\\.\\.\\.|…)$",
+      "target": "检索并核查新西兰判例法与成文法、阅读判决正文…",
+      "flags": "u"
+    },
+    {
+      "source": "^Draft client-ready legal documents through.*(?:\\.\\.\\.|…)$",
+      "target": "通过自然对话起草可直接交付客户的法律文书…",
+      "flags": "u"
+    },
+    {
+      "source": "^Ask questions across your contracts and get.*(?:\\.\\.\\.|…)$",
+      "target": "跨合同提问并获取引用条款原文的回答、审校修订文档…",
+      "flags": "u"
+    },
+    {
+      "source": "^Reliable Polish, Lithuanian and EU legal.*(?:\\.\\.\\.|…)$",
+      "target": "可靠的波兰、立陶宛及欧盟法律来源——法令与法院判决…",
+      "flags": "u"
+    },
+    {
+      "source": "^Build and manage Whenever workflow.*(?:\\.\\.\\.|…)$",
+      "target": "在 Antigravity 中构建并管理 Whenever 工作流自动化…",
+      "flags": "u"
+    },
+    {
+      "source": "^Search what LegalQuants members know.*(?:\\.\\.\\.|…)$",
+      "target": "检索 LegalQuants 成员关于法律 AI 的讨论、笔记与个人资料…",
+      "flags": "u"
+    },
+    {
+      "source": "^Search legislation, regulation, hearings and.*(?:\\.\\.\\.|…)$",
+      "target": "检索法规、条例、听证会与文字记录，浏览 PolicyMate 动态…",
+      "flags": "u"
+    },
+    {
+      "source": "^Search, read, draft, and send emails in Gmail.*(?:\\.\\.\\.|…)$",
+      "target": "在 Gmail 中搜索、阅读、起草并发送邮件…",
+      "flags": "u"
+    },
+    {
+      "source": "^Collection of tools for tandem mass spectrom.*(?:\\.\\.\\.|…)$",
+      "target": "串联质谱（MS/MS）分析工具集，含谱图预处理与谱库检索…",
+      "flags": "u"
+    },
+    {
+      "source": "^Search, synthesize, and review scientific.*(?:\\.\\.\\.|…)$",
+      "target": "搜索、综合并评述科学文献、临床试验与预印本…",
+      "flags": "u"
+    },
+    {
+      "source": "^Tools to analyze protein sequence, structure,.*(?:\\.\\.\\.|…)$",
+      "target": "分析蛋白质序列、结构、功能、相互作用与通路的工具…",
+      "flags": "u"
+    },
+    {
+      "source": "^Connect Harvey's legal AI to Antigravity.*(?:\\.\\.\\.|…)$",
+      "target": "将 Harvey 法律 AI 连接到 Antigravity 进行问答与文档分析…",
+      "flags": "u"
+    },
+    {
+      "source": "^Query Arize AX projects, traces, datasets.*(?:\\.\\.\\.|…)$",
+      "target": "在 Antigravity 中查询 Arize AX 项目、链路追踪与数据集…",
+      "flags": "u"
+    },
+    {
+      "source": "^CodeRabbit is the governance and control.*(?:\\.\\.\\.|…)$",
+      "target": "CodeRabbit 为智能体软件开发提供治理与质量控制层…",
+      "flags": "u"
+    },
+    {
+      "source": "^Search U\\.S\\. case law, federal dockets.*(?:\\.\\.\\.|…)$",
+      "target": "从 CourtListener 检索美国判例、联邦案卷并核验法律引用…",
+      "flags": "u"
+    },
+    {
+      "source": "^Civil legal guidance for people handling.*(?:\\.\\.\\.|…)$",
+      "target": "为自行处理美国民事诉讼的人员提供案件评估与后续指引…",
+      "flags": "u"
+    },
+    {
+      "source": "^Export Google Antigravity agent, model, tool.*(?:\\.\\.\\.|…)$",
+      "target": "通过 CoreWeave Forge SDK 导出 Antigravity 智能体与调用链路…",
+      "flags": "u"
+    },
+    {
+      "source": "^Create and edit images with Kling Image.*(?:\\.\\.\\.|…)$",
+      "target": "使用 Kling Image 4.0 创建编辑图片、生成视频并追踪任务…",
+      "flags": "u"
+    },
+    {
+      "source": "^Use legal methods and guidance shared by.*(?:\\.\\.\\.|…)$",
+      "target": "在 Antigravity 中直接使用执业者分享的法律方法与指引…",
+      "flags": "u"
+    },
+    {
+      "source": "^Search and resolve primary legal sources.*(?:\\.\\.\\.|…)$",
+      "target": "通过 Legal Data Hunter MCP 检索 230+ 法域一手法律文献…",
+      "flags": "u"
+    },
+    {
+      "source": "^Research US case law, statutes, and regul.*(?:\\.\\.\\.|…)$",
+      "target": "检索美国判例、成文法、法规及联邦/州法院实时案卷…",
+      "flags": "u"
+    },
+    {
+      "source": "^Bring Claude, GPT, Muse, Kimi & more into.*(?:\\.\\.\\.|…)$",
+      "target": "将 Claude、GPT、Muse、Kimi 等多模型接入 Antigravity…",
+      "flags": "u"
+    },
+    {
+      "source": "^Investigate cloud risk from your IDE: query.*(?:\\.\\.\\.|…)$",
+      "target": "在 IDE 中排查云风险：查询 Orca 告警、资产与攻击路径…",
+      "flags": "u"
+    },
+    {
+      "source": "^Skills for integrating the Scandit Data.*(?:\\.\\.\\.|…)$",
+      "target": "集成 Scandit 数据采集 SDK 的技能：条码、证件与标签识别…",
+      "flags": "u"
+    },
+    {
+      "source": "^Turn an idea into a website, dashboard, repo.*(?:\\.\\.\\.|…)$",
+      "target": "将想法转化为可分享的网站、仪表板或报告并用 Spacefast 发布…",
+      "flags": "u"
+    },
+    {
+      "source": "^Web search, content extraction, website craw.*(?:\\.\\.\\.|…)$",
+      "target": "通过 Tavily 托管 MCP 提供网页搜索、内容提取与深度研究…",
       "flags": "u"
     }
   ],

@@ -6434,4 +6434,11 @@ test("2.42.0 设置子页副标题、Floating chat input、Robotics 插件市场
   assert.equal(translateDictionaryValue("Remote active (2)", current), "远程活跃（2）");
   assert.equal(translateDictionaryValue("Zoom 125%, reset to fit", current), "缩放 125%，点击重置为适合窗口");
   assert.equal(translateDictionaryValue("Resuming environment to load media", current), "正在恢复环境以加载媒体");
+
+  // 新增 9 个合作方插件与短截断覆盖验证
+  assert.ok(translateDictionaryValue("Develop, verify, deploy, and monitor mobile apps with Expo and React Native, from Expo docs to EAS builds, TestFlight, and app stores.", current)?.includes("Expo"));
+  assert.ok(translateDictionaryValue("Develop, verify, deploy, and monitor mobile...", current)?.includes("Expo"));
+  assert.ok(translateDictionaryValue("Build and manage Whenever workflow automations from Antigravity: write and save workflows, turn them on, and read the results of past runs.", current)?.includes("Whenever"));
+  assert.ok(translateDictionaryValue("Search what LegalQuants members know about...", current)?.includes("LegalQuants"));
+  assert.ok(translateDictionaryValue("Search legislation, regulation, hearings and...", current)?.includes("PolicyMate"));
 });
