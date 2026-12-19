@@ -6448,10 +6448,29 @@ test("2.42.0 设置子页副标题、Floating chat input、Robotics 插件市场
 test("放宽在线翻译长度至 600 字符、收紧宽泛动词正则防半中半英，并覆盖 CAD 详情文案", async () => {
   const current = await loadDomTranslations();
 
-  // 1. 宽泛动词正则不再劫持长英文句子
+  // 1. 宽泛动词正则不再劫持长英文句子或纯英文标题
   assert.equal(translateDictionaryValue("Inspect the live model output in browser window", current), null);
   assert.equal(translateDictionaryValue("Inspect sidebar", current), "检查 sidebar");
   assert.equal(translateDictionaryValue("Inspect in 3D/2D directly inside chat", current), "直接在对话内以 3D/2D 形式检查");
+  assert.equal(translateDictionaryValue("Analyzing software download statistics", current), null);
+  assert.equal(translateDictionaryValue("Exploring user growth strategy", current), null);
+  assert.equal(translateDictionaryValue("Analyzing main.js", current), "正在分析 main.js");
+  assert.equal(translateDictionaryValue("Exploring src/", current), "正在探索 src/");
+  assert.equal(translateDictionaryValue("Explored project architecture overview", current), null);
+  assert.equal(translateDictionaryValue("Analyzed download conversion funnel", current), null);
+  assert.equal(translateDictionaryValue("Location: global", current), "位置：global");
+  assert.equal(translateDictionaryValue("Managed by your organization.", current), "由你的组织托管。");
+  assert.equal(translateDictionaryValue("Telemetry is disabled for enterprise and Google Cloud plans.", current), "企业版和 Google Cloud 方案已禁用遥测。");
+  assert.ok(
+    translateDictionaryValue(
+      "Telemetry is disabled for enterprise and Google Cloud plans. MyProduct does not collect any of your prompts, content, or model responses, but still collects general usage patterns (e.g., feature adoption, active user counts).",
+      current,
+    )?.includes("MyProduct 不会收集你的任何提示词"),
+  );
+  assert.equal(
+    translateDictionaryValue("When toggled on, MyProduct collects usage data to help Google enhance performance and features.", current),
+    "开启后，MyProduct 会收集使用数据，以帮助 Google 改进性能和功能。",
+  );
 
   // 2. CAD and Simulation 详情页长简介（240 与 220 字符）离线命中
   assert.ok(

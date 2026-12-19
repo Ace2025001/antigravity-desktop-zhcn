@@ -18437,7 +18437,10 @@
     "Build and manage Whenever workflow automations from Antigravity: write and save workflows, turn them on, and read the results of past runs.": "在 Antigravity 中构建并管理 Whenever 工作流自动化：编写与保存工作流、启用运行，并查看历史执行结果。",
     "Build 3D CAD models, PCBs & physics sims with a live 3D viewer — parametric parts, 2D DXF/DWG, schematics, FEA/CFD/SPICE, 3D printing & renders. Runs free local open-source tools or connects to licensed workstation & cloud CAD/ECAD/CAE/BIM.": "使用实时 3D 视口构建 3D CAD 模型、PCB 与物理仿真——涵盖参数化零件、2D DXF/DWG、原理图、FEA/CFD/SPICE、3D 打印与渲染。可免费运行本地开源工具，也可连接已授权的工作站与云端 CAD/ECAD/CAE/BIM。",
     "Build parametric 3D CAD parts and assemblies, 2D DXF/DWG drawings, PCBs and schematics, real FEA/CFD/SPICE simulations, and photorealistic studio renders — backed by real engineering kernels and a live offline 3D viewer.": "构建参数化 3D CAD 零件与装配体、2D DXF/DWG 图纸、PCB 与原理图、真实的 FEA/CFD/SPICE 仿真及照片级棚拍渲染——由真实工程内核与实时离线 3D 视口驱动。",
-    "Inspect in 3D/2D directly inside chat": "直接在对话内以 3D/2D 形式检查"
+    "Inspect in 3D/2D directly inside chat": "直接在对话内以 3D/2D 形式检查",
+    "Telemetry is disabled for enterprise and Google Cloud plans.": "企业版和 Google Cloud 方案已禁用遥测。",
+    "Telemetry is disabled for enterprise and Google Cloud plans. Antigravity does not collect any of your prompts, content, or model responses, but still collects general usage patterns (e.g., feature adoption, active user counts).": "企业版和 Google Cloud 方案已禁用遥测。Antigravity 不会收集你的任何提示词、内容或模型回复，但仍会收集一般使用模式（例如功能采用情况、活跃用户数）。",
+    "Managed by your organization.": "由你的组织托管。"
   },
   "patterns": [
     {
@@ -20441,22 +20444,22 @@
       "flags": "u"
     },
     {
-      "source": "^Exploring\\s+(.+)$",
+      "source": "^Exploring\\s+(\\S+)$",
       "target": "正在探索 $1",
       "flags": "u"
     },
     {
-      "source": "^Explored\\s+(.+)$",
+      "source": "^Explored\\s+(\\S+)$",
       "target": "已探索 $1",
       "flags": "u"
     },
     {
-      "source": "^Analyzing\\s+(.+)$",
+      "source": "^Analyzing\\s+(\\S+)$",
       "target": "正在分析 $1",
       "flags": "u"
     },
     {
-      "source": "^Analyzed\\s+(.+)$",
+      "source": "^Analyzed\\s+(\\S+)$",
       "target": "已分析 $1",
       "flags": "u"
     },
@@ -34231,12 +34234,12 @@
       "flags": "u"
     },
     {
-      "source": "^Delete\\s+(.+)$",
+      "source": "^Delete\\s+([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "删除 $1",
       "flags": "u"
     },
     {
-      "source": "^Pause\\s+(.+)$",
+      "source": "^Pause\\s+([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "暂停 $1",
       "flags": "u"
     },
@@ -34246,12 +34249,12 @@
       "flags": "u"
     },
     {
-      "source": "^Resume\\s+(.+)$",
+      "source": "^Resume\\s+([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "恢复 $1",
       "flags": "u"
     },
     {
-      "source": "^Restart\\s+(.+)$",
+      "source": "^Restart\\s+([^\\s.,;:!?]{1,40}(?:\\s+[^\\s.,;:!?]{1,40})?)$",
       "target": "重启 $1",
       "flags": "u"
     },
@@ -38314,6 +38317,26 @@
       "source": "^Changes take effect after restarting (.+)\\.$",
       "flags": "u",
       "target": "更改将在重启 $1 后生效。"
+    },
+    {
+      "source": "^Managed by your organization\\.?$",
+      "target": "由你的组织托管。",
+      "flags": "u"
+    },
+    {
+      "source": "^Location:\\s*(.+)$",
+      "target": "位置：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Telemetry is disabled for enterprise and Google Cloud plans\\.\\s+(.+?)\\s+does not collect any of your prompts, content, or model responses, but still collects general usage patterns \\(e\\.g\\., feature adoption, active user counts\\)\\.$",
+      "target": "企业版和 Google Cloud 方案已禁用遥测。$1 不会收集你的任何提示词、内容或模型回复，但仍会收集一般使用模式（例如功能采用情况、活跃用户数）。",
+      "flags": "u"
+    },
+    {
+      "source": "^When toggled on,\\s+(.+?)\\s+collects usage data to help Google enhance performance and features\\.$",
+      "target": "开启后，$1 会收集使用数据，以帮助 Google 改进性能和功能。",
+      "flags": "u"
     },
     {
       "source": "^Managed by (.+)$",

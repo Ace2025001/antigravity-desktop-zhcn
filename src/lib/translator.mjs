@@ -3731,7 +3731,19 @@ export function createRuntimeOverlay(dictionary) {
 
     if (__isProtectedNativeIdentifier(parent, false, rawVal)) return;
 
-    const translated = translateValue(rawVal);
+    let translated = translateValue(rawVal);
+    // Avoid partial verb-pattern hijacking (e.g. "正在分析 software download statistics") on
+    // conversation/chapter titles when title auto-translation is enabled.
+    if (
+      translated !== null &&
+      translated !== rawVal &&
+      __isTitleAutoTranslateEnabled(__zhcnSettings) &&
+      __isConversationTitleElement(parent, false) &&
+      /[\\u4e00-\\u9fff]/.test(translated) &&
+      /[A-Za-z]{2,}\\s+[A-Za-z]{2,}/.test(translated)
+    ) {
+      translated = null;
+    }
     if (translated !== null && translated !== rawVal) {
       node.nodeValue = translated;
       stats.translatedTextNodes += 1;
