@@ -10,8 +10,12 @@ const MAX_BUNDLE_BYTES = 50 * 1024 * 1024;
 const MIN_BUNDLE_BYTES = 500_000;
 const ZIP_LOCAL_HEADER = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
 const ENTRY_NAME = "main.js";
-// Stable UI strings that must appear in the real desktop UI bundle.
-const UI_MARKERS = ["New Conversation", "Automations", "Plugins", "Settings"];
+// Stable UI strings that must appear in the real desktop UI bundle. Each group
+// passes when any alternative is present: from 2.42.0 the client moves visible
+// labels such as "Automations" into its i18n messages, while the lowercase route
+// name stays in main.js. A missing marker makes the caller fall back to launching
+// the client temporarily to read its UI, which users see as a crash when it closes.
+const UI_MARKER_GROUPS = [["New Conversation"], ["Automations", "automations"], ["Plugins"], ["Settings"]];
 
 /**
  * Find every ZIP local-file entry named exactly `main.js` in a binary buffer.
@@ -59,8 +63,8 @@ export function decodeEmbeddedUiEntry(entry, data) {
   if (buffer.length !== entry.size) return { reason: "解压后尺寸与记录不一致" };
   if (crc32(buffer) !== entry.crc) return { reason: "CRC 校验失败" };
   const text = buffer.toString("utf8");
-  const missing = UI_MARKERS.filter((marker) => !text.includes(marker));
-  if (missing.length) return { reason: `缺少界面标记：${missing.join("、")}` };
+  const missing = UI_MARKER_GROUPS.filter((group) => !group.some((marker) => text.includes(marker)));
+  if (missing.length) return { reason: `缺少界面标记：${missing.map((group) => group[0]).join("、")}` };
   return { buffer };
 }
 

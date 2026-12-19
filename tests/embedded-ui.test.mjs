@@ -51,6 +51,15 @@ test("缺少界面标记时拒绝使用", () => {
   assert.match(decodeEmbeddedUiEntry(entry, main.data).reason, /缺少界面标记/);
 });
 
+test("2.42.0 起可见文字移入 i18n 词表：只剩小写路由名 automations 时仍通过校验", () => {
+  const content = Buffer.from(`'use strict';${"x".repeat(600_000)}"New Conversation""/automations""Plugins""Settings"chrome.i18n.getMessage("automations_title")`);
+  const main = zipEntry("main.js", content);
+  const [entry] = findEmbeddedUiEntries(main.bytes);
+  const result = decodeEmbeddedUiEntry(entry, main.data);
+  assert.equal(result.reason, undefined);
+  assert.equal(result.buffer.length, content.length);
+});
+
 test("尺寸过小的同名文件不当作界面", () => {
   const main = zipEntry("main.js", Buffer.from("tiny"));
   const [entry] = findEmbeddedUiEntries(main.bytes);
