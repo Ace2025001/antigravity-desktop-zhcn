@@ -112,6 +112,7 @@ const toolFingerprint = await localizationFingerprint("win32");
 // Reject malformed language updates before restoring or modifying an installation.
 await loadDomTranslations();
 if (process.env.AGY_UI_RERUN !== "1") ok(`客户端版本 ${inspection.packageVersion}，语言包校验通过`);
+let upgradeFromBackup = null;
 if (
   previousState?.status === "installed" &&
   previousState.installRoot?.toLowerCase() === inspection.installRoot.toLowerCase() &&
@@ -161,21 +162,36 @@ if (
       warn("客户端正在运行，后台更新主进程不会关闭它。");
       process.exit(3);
     }
-    info("汉化包有更新，需要先恢复原版文件，再重新应用中文。");
-    process.env.AGY_UI_RERUN = "1";
-    const restored = spawnSync(process.execPath, [path.join(projectRoot, "src/cli.mjs"), "restore"], { stdio: "inherit", windowsHide: true });
-    if (restored.status !== 0) throw new Error("未完成恢复，已停止更新。");
-    const updated = spawnSync(process.execPath, [path.join(projectRoot, "scripts/auto-follow-update.mjs"), ...process.argv.slice(2)], { stdio: "inherit", windowsHide: true });
-    process.exit(updated.status ?? 1);
+    // Rebuild from the verified original backup and swap the patched files in one
+    // step. Restoring English first left a window of many seconds in which a client
+    // reopened by the user made the rerun abort and stay in English.
+    const backupVerified = Boolean(previousState.backupPath && previousState.originalAsarSha256) &&
+      (await sha256File(previousState.backupPath).catch(() => null)) === previousState.originalAsarSha256;
+    if (backupVerified) {
+      info("汉化包有更新，先在后台准备新的中文文件，准备好后一次性替换，期间保持现有中文。");
+      upgradeFromBackup = { asarPath: previousState.backupPath, originalAsarSha256: previousState.originalAsarSha256 };
+    } else {
+      info("汉化包有更新，需要先恢复原版文件，再重新应用中文。");
+      process.env.AGY_UI_RERUN = "1";
+      const restored = spawnSync(process.execPath, [path.join(projectRoot, "src/cli.mjs"), "restore"], { stdio: "inherit", windowsHide: true });
+      if (restored.status !== 0) throw new Error("未完成恢复，已停止更新。");
+      const updated = spawnSync(process.execPath, [path.join(projectRoot, "scripts/auto-follow-update.mjs"), ...process.argv.slice(2)], { stdio: "inherit", windowsHide: true });
+      process.exit(updated.status ?? 1);
+    }
   }
-  ok("当前版本已经汉化，直接打开 Antigravity");
-  await syncAutoFollow();
-  if (!noLaunch) {
-    await showClient(inspection.executablePath);
+  if (!upgradeFromBackup) {
+    ok("当前版本已经汉化，直接打开 Antigravity");
+    await syncAutoFollow();
+    if (!noLaunch) {
+      await showClient(inspection.executablePath);
+    }
+    process.exit(0);
   }
-  process.exit(0);
 }
-const originalScheme = await readFileFromAsar(inspection.appAsarPath, CUSTOM_SCHEME_PATH);
+// The original files to build from: the install itself on a fresh install, or the
+// verified original backup when upgrading an installed client in place.
+const sourceAsarPath = upgradeFromBackup?.asarPath ?? inspection.appAsarPath;
+const originalScheme = await readFileFromAsar(sourceAsarPath, CUSTOM_SCHEME_PATH);
 
 // This is the compatibility gate for newly updated builds. It only accepts the
 // exact structural anchors used by the patcher; an arbitrary new layout fails closed.
@@ -194,7 +210,7 @@ const localized = await createLocalizedBundleWithProgress(runtime.buffer, dictio
 const stateRoot = getStateRoot();
 const preparedBundlePath = path.join(stateRoot, "prepared", "auto-follow-ui-main.js");
 await writeLocalizedBundle(preparedBundlePath, localized.buffer);
-const backupPath = path.join(stateRoot, "backups", inspection.packageVersion, inspection.appAsarSha256, "app.asar");
+const backupPath = upgradeFromBackup?.asarPath ?? path.join(stateRoot, "backups", inspection.packageVersion, inspection.appAsarSha256, "app.asar");
 const installedBundlePath = path.join(getAntigravityUserDataRoot(), BUNDLE_NAME);
 const previousBundleHash = previousState?.localizedBundleSha256 ?? null;
 const existingBundleHash = await sha256File(installedBundlePath).catch((error) => error?.code === "ENOENT" ? null : Promise.reject(error));
@@ -228,14 +244,20 @@ await runTimedTask({
   label: "正在备份原版文件并应用汉化…",
   doneText: "已备份原版文件并应用中文",
   work: async () => {
-    await ensureBackup(recheck.appAsarPath, backupPath, recheck.appAsarSha256);
+    if (upgradeFromBackup) {
+      if ((await sha256File(backupPath)) !== upgradeFromBackup.originalAsarSha256) throw new Error("原始 app.asar 备份校验失败，未修改任何文件。");
+    } else {
+      await ensureBackup(recheck.appAsarPath, backupPath, recheck.appAsarSha256);
+    }
     const buildRoot = await mkdtemp(path.join(os.tmpdir(), "antigravity-zhcn-auto-"));
     const builtAsarPath = path.join(buildRoot, "app.asar");
     let asarReplacement;
     let bundleResult;
     try {
       const built = await buildPatchedAsar({
-        sourceAsarPath: recheck.appAsarPath,
+        sourceAsarPath: upgradeFromBackup ? backupPath : recheck.appAsarPath,
+        // Patching never touches app.asar.unpacked, so the install's copy serves the backup too.
+        sourceUnpackedPath: `${recheck.appAsarPath}.unpacked`,
         outputAsarPath: builtAsarPath,
         customSchemePath: CUSTOM_SCHEME_PATH,
         expectedCustomSchemeSha256: sha256Buffer(originalScheme),
@@ -255,7 +277,7 @@ await runTimedTask({
         appVersion: recheck.packageVersion,
         installedAt: new Date().toISOString(),
         installRoot: recheck.installRoot,
-        originalAsarSha256: recheck.appAsarSha256,
+        originalAsarSha256: upgradeFromBackup?.originalAsarSha256 ?? recheck.appAsarSha256,
         patchedAsarSha256: built.patchedAsarSha256,
         originalCustomSchemeSha256: sha256Buffer(originalScheme),
         patchedCustomSchemeSha256: built.patchedCustomSchemeSha256,

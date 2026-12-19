@@ -93,3 +93,17 @@ test("更新已汉化客户端时必须同时核对主进程 customScheme 补丁
   assert.match(cli, /sourceAsarPath:\s*existingState\.backupPath/);
   assert.match(autoFollow, /if\s*\(\s*!mainPatchUpToDate\s*\|\|/);
 });
+
+test("退出后升级已汉化客户端：从原版备份准备好再一次性替换，不先还原英文", async () => {
+  const autoFollow = await readFile(new URL("../scripts/auto-follow-update.mjs", import.meta.url), "utf8");
+  // 备份校验通过时走就地升级，从备份构建，不再先 spawn restore。
+  assert.match(autoFollow, /upgradeFromBackup = \{ asarPath: previousState\.backupPath/);
+  assert.match(autoFollow, /sourceAsarPath: upgradeFromBackup \? backupPath : recheck\.appAsarPath/);
+  assert.match(autoFollow, /sourceUnpackedPath: `\$\{recheck\.appAsarPath\}\.unpacked`/);
+  // 只有备份缺失或校验失败时才退回旧的“先还原再重装”。
+  const restoreAt = autoFollow.indexOf('"src/cli.mjs"), "restore"]');
+  assert.ok(restoreAt > autoFollow.indexOf("if (backupVerified)"), "还原只能出现在备份校验失败的分支里");
+  // 客户端被重新打开时，在替换任何文件之前退出（退出码 3），保持现有中文。
+  const abortAt = autoFollow.lastIndexOf('warn("客户端正在运行，后台汉化不会关闭它。")');
+  assert.ok(abortAt > 0 && abortAt < autoFollow.indexOf("asarReplacement = await atomicReplaceFile({"), "必须先检查客户端再替换文件");
+});
