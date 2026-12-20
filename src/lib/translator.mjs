@@ -615,6 +615,11 @@ export function createRuntimeOverlay(dictionary) {
     "[contenteditable='true']",
     "[data-lexical-editor='true']",
     ".monaco-editor",
+    ".code-line",
+    ".line-content",
+    "[data-diff-type]",
+    "[data-current-original-line]",
+    "[data-current-modified-line]",
     "[data-model-selector-badge]",
     "[data-model-selector-list]",
     "[data-testid='model-selector-item']"
@@ -625,6 +630,11 @@ export function createRuntimeOverlay(dictionary) {
     "code",
     "pre",
     ".monaco-editor",
+    ".code-line",
+    ".line-content",
+    "[data-diff-type]",
+    "[data-current-original-line]",
+    "[data-current-modified-line]",
     "[data-model-selector-badge]",
     "[data-model-selector-list]",
     "[data-testid='model-selector-item']"
@@ -2554,6 +2564,11 @@ export function createRuntimeOverlay(dictionary) {
   const __CONTENT_CONTAINER_SELECTOR = [
     ".xterm",
     ".monaco-editor",
+    ".code-line",
+    ".line-content",
+    "[data-diff-type]",
+    "[data-current-original-line]",
+    "[data-current-modified-line]",
     "pre",
     "code",
     "[data-model-selector-list]",
@@ -4060,7 +4075,7 @@ export function createRuntimeOverlay(dictionary) {
   function __isInsideEditableOrCode(node) {
     const el = node && node.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
     if (!el || typeof el.closest !== "function") return false;
-    return Boolean(el.closest("[contenteditable='true'],[data-lexical-editor='true'],.monaco-editor,textarea,input,code,pre"));
+    return Boolean(el.closest("[contenteditable='true'],[data-lexical-editor='true'],.monaco-editor,.code-line,.line-content,[data-diff-type],[data-current-original-line],[data-current-modified-line],textarea,input,code,pre"));
   }
 
   function translateTree(root) {

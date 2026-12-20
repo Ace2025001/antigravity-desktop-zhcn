@@ -6501,3 +6501,32 @@ test("放宽在线翻译长度至 600 字符、收紧宽泛动词正则防半中
   assert.ok(longUiText.length > 200 && longUiText.length < 600);
   assert.equal(sb.__AGY_ZHCN_IS_ONLINE_ELIGIBLE__(longUiText, null, false), true);
 });
+
+test("Issue #88：文件查看器、代码行（.code-line / .line-content）与 Diff 行内容绝不走词典或联网翻译", async () => {
+  const current = await loadDomTranslations();
+  const sb = {
+    document: { readyState: "loading", addEventListener() {} },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout, clearTimeout, setInterval, clearInterval, WeakMap, Map, Set, RegExp, URL, console,
+  };
+  sb.globalThis = sb;
+  sb.window = { document: sb.document, location: { href: "file:///" }, addEventListener() {}, removeEventListener() {} };
+  vm.runInNewContext(createRuntimeOverlay(current), sb);
+
+  const commentText = "/* Module Pin 13: USB D- (RTC_GPIO19) */";
+  for (const matchedSel of [".code-line", ".line-content", "[data-diff-type]", "[data-current-original-line]", "[data-current-modified-line]"]) {
+    const el = {
+      tagName: "SPAN",
+      nodeType: 1,
+      textContent: commentText,
+      closest(sel) {
+        return sel.includes(matchedSel) ? el : null;
+      },
+      getAttribute() { return null; },
+      parentElement: null,
+    };
+    assert.equal(sb.__AGY_ZHCN_IS_ONLINE_ELIGIBLE__(commentText, el, false), false, `${matchedSel} 内代码注释不得送入联网翻译`);
+  }
+});
