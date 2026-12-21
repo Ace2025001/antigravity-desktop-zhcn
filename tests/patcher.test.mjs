@@ -484,6 +484,20 @@ test("Windows 原生右键菜单项（Copy/Cut/Paste/Select All 等）应走通�
     ["Undo", "撤销"],
     ["Redo", "重做"],
     ["Delete", "删除"],
+    ["Rename", "重命名"],
+    ["Unpin", "取消置顶"],
+    ["Mark Unread", "标记为未读"],
+    ["Conversation Name", "对话名称"],
+    ["Conversation ID", "对话 ID"],
+    ["Project Name", "项目名称"],
+    ["Fork", "分叉"],
+    ["Split", "拆分"],
+    ["Archive", "归档"],
+    ["Restore", "恢复"],
+    ["Snooze", "延后"],
+    ["Split Right", "向右拆分"],
+    ["Split Down", "向下拆分"],
+    ["Fork in New Git Worktree", "在新建 Git 工作树中分叉"],
   ]) {
     assert.ok(commonBlock.includes(`'${en}': '${zh}'`), `通用菜单映射应包含 ${en} -> ${zh}`);
   }
