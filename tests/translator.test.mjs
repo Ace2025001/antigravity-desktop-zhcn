@@ -6530,3 +6530,44 @@ test("Issue #88：文件查看器、代码行（.code-line / .line-content）与
     assert.equal(sb.__AGY_ZHCN_IS_ONLINE_ELIGIBLE__(commentText, el, false), false, `${matchedSel} 内代码注释不得送入联网翻译`);
   }
 });
+
+test("Issue #89：路径选择器/面包屑里的本地目录名（.android/.cache/Windows/src）不得被误判为对话标题或发去联网翻译", async () => {
+  const current = await loadDomTranslations();
+  const sb = {
+    document: { readyState: "loading", addEventListener() {} },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout, clearTimeout, setInterval, clearInterval, WeakMap, Map, Set, RegExp, URL, console,
+  };
+  sb.globalThis = sb;
+  sb.window = { document: sb.document, location: { href: "file:///" }, addEventListener() {}, removeEventListener() {} };
+  vm.runInNewContext(createRuntimeOverlay(current), sb);
+
+  // 1. 隐藏目录与绝对路径在全局标题规则和脏缓存清理规则里都被拦截
+  const { isObsoleteLearnedKey } = await import("../src/lib/auto-learned-dict.mjs");
+  for (const dir of [".android", ".cache", ".git", "C:\\Users\\MI", "/Users/dev/project"]) {
+    assert.equal(sb.__AGY_ZHCN_IS_TITLE_ELIGIBLE__(dir, null), false, `${dir} 不得作为对话标题送去联网翻译`);
+    assert.equal(isObsoleteLearnedKey(dir), true, `${dir} 应被判定为历史误存脏条目并自动清理`);
+  }
+
+  // 2. 路径选择快选弹窗内的 Downloads / Documents / Desktop / Windows / src 受保护（不走词典也不走联网翻译）
+  const pathPickerModal = {
+    querySelector(sel) {
+      return sel === "input" ? { getAttribute: (a) => (a === "placeholder" ? "Enter folder path..." : null) } : null;
+    },
+  };
+  for (const folder of ["Downloads", "Documents", "Desktop", "Windows", "src", ".android"]) {
+    const el = {
+      tagName: "SPAN",
+      nodeType: 1,
+      textContent: folder,
+      closest(sel) {
+        return sel.includes("fast-pick-viewport") ? pathPickerModal : null;
+      },
+      getAttribute() { return null; },
+      parentElement: null,
+    };
+    assert.equal(sb.__AGY_ZHCN_IS_PROTECTED_ELEMENT__(el, false, folder), true, `路径选择器内 ${folder} 应受保护`);
+  }
+});

@@ -14,6 +14,8 @@ export const OBSOLETE_LEARNED_KEY_PATTERNS = [
   /^Install\s+\S/,
   /^Reset\s+.+\s+to\s+default$/,
   /,\s+\d+\s+turns?$/,
+  /^\.[A-Za-z0-9._-]+$/,
+  /^(?:[A-Za-z]:[\\/]|~?[\\/])/,
   /^Waiting\s+for\s+.+?\s+timer(?:,|\s*\u00b7|\s*·)/i,
   /^.+?\s+timer:\s*Timer\s+has\s+expired$/i,
   /^No\s+more\s+older\s+messages,\s*showing\s+\d+\s+of\s+\d+$/i,

@@ -2810,6 +2810,15 @@ export function createRuntimeOverlay(dictionary) {
       }
     }
     if (textSample && (el.closest("[data-testid='breadcrumb-segment'], [data-testid='fast-pick-viewport']"))) {
+      if (/^\\.[A-Za-z0-9._-]+$/.test(textSample) || /^(?:[A-Za-z]:[\\\\/]|~?[\\\\/])/.test(textSample)) {
+        return true;
+      }
+      const fp = el.closest("[data-testid='fast-pick-viewport']");
+      if (fp && typeof fp.querySelector === "function") {
+        const inp = fp.querySelector("input");
+        const ph = String((inp && inp.getAttribute && inp.getAttribute("placeholder")) || "");
+        if (/path|folder|directory|browse|路径|文件夹|目录|浏览/i.test(ph)) return true;
+      }
       if (__manualTitleTexts.has(textSample) || (!__isTitleAutoTranslateEnabled(__zhcnSettings) && __observedNonTranslatedTitles.has(textSample))) {
         return true;
       }
@@ -2863,7 +2872,23 @@ export function createRuntimeOverlay(dictionary) {
         return true;
       }
     }
-    if (el.closest("[data-testid='breadcrumb-segment'], [data-testid='fast-pick-viewport'], [data-testid='conversation-title']")) {
+    if (el.closest("[data-testid='conversation-title']")) {
+      return true;
+    }
+    const genericTitleContainer = el.closest("[data-testid='breadcrumb-segment'], [data-testid='fast-pick-viewport']");
+    if (genericTitleContainer) {
+      const txt = String((el.textContent || "")).trim();
+      // Local hidden dirs (.android, .cache), drive/file paths, or single bare folder names
+      // inside shared fast-pick / breadcrumb containers must never be treated as chat titles.
+      if (txt && (/^\\.[A-Za-z0-9._-]+$/.test(txt) || /^(?:[A-Za-z]:[\\\\/]|~?[\\\\/])/.test(txt) || /^[A-Za-z0-9._-]+$/.test(txt))) {
+        return false;
+      }
+      const fastPick = el.closest("[data-testid='fast-pick-viewport']");
+      if (fastPick && typeof fastPick.querySelector === "function") {
+        const input = fastPick.querySelector("input");
+        const ph = String((input && input.getAttribute && input.getAttribute("placeholder")) || "");
+        if (/path|folder|directory|browse|路径|文件夹|目录|浏览/i.test(ph)) return false;
+      }
       return true;
     }
     if (el.closest("[data-testid='conversation-navigator-group-card-header']") && el.closest("[data-titled='true']")) {
@@ -2948,6 +2973,8 @@ export function createRuntimeOverlay(dictionary) {
     if (t.length < 2 || t.length > 300) return false;
     if (!/[A-Za-z]/.test(t) || /[\\u4e00-\\u9fff]/.test(t)) return false;
     if (/^Conversation\\s+[0-9a-f]{6,}$/i.test(t) || /^[0-9a-f]{8}-[0-9a-f-]{12,}$/i.test(t)) return false;
+    // Never send local hidden directory names (.android, .cache) or filesystem paths to online MT.
+    if (/^\\.[A-Za-z0-9._-]+$/.test(t) || /^(?:[A-Za-z]:[\\\\/]|~?[\\\\/])/.test(t)) return false;
     if (__manualTitleTexts.has(t)) return false;
     if (parentEl && (__isInsideUserContent(parentEl, false) || __isAccountCardElement(parentEl) || (typeof parentEl.closest === "function" && parentEl.closest("[data-testid='customization-card']")))) return false;
     return true;
@@ -3127,6 +3154,8 @@ export function createRuntimeOverlay(dictionary) {
     /^Model:.*Model cannot be changed/i,
     /^Extra\\s+High$/i,
     /^Available on paid\\b/i,
+    /^\\.[A-Za-z0-9._-]+$/,
+    /^(?:[A-Za-z]:[\\\\/]|~?[\\\\/])/,
     /^Paid\\s+(?:Plus|Pro|Ultra)$/i,
     /^Toggle\\s+Swarm$/i,
     /(?:^@[a-z0-9_.-]+[/][a-z0-9_.-]+$|^[a-z0-9]+(?:[-_][a-z0-9]+)+$)/,
