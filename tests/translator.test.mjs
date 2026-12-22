@@ -6571,3 +6571,94 @@ test("Issue #89：路径选择器/面包屑里的本地目录名（.android/.cac
     assert.equal(sb.__AGY_ZHCN_IS_PROTECTED_ELEMENT__(el, false, folder), true, `路径选择器内 ${folder} 应受保护`);
   }
 });
+
+test("Issue #90：对话正文容器内的英文术语（如 Model Context Protocol）绝不被本地词典替换，且不误伤回复外层步骤 UI", async () => {
+  const current = await loadDomTranslations();
+  assert.ok(translateDictionaryValue("Model Context Protocol", current), "词库中应存在 Model Context Protocol 词条以验证被正文容器拦截");
+
+  const makeFakeEl = (tagName, childNodes, closestImpl) => ({
+    nodeType: 1,
+    tagName,
+    childNodes,
+    children: [],
+    attributes: [],
+    classList: { contains: () => false },
+    hasAttribute: () => false,
+    getAttribute: () => null,
+    setAttribute() {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    closest: closestImpl,
+    parentElement: null,
+  });
+
+  // 1. 纯正文容器（含复合选择器 [data-testid='agent-response'] [data-markdown-root]）全部跳过本地词典
+  for (const sel of [
+    "[data-testid='agent-response'] [data-markdown-root]",
+    "[data-testid='side-question-answer'] [data-markdown-root]",
+    "[data-testid='user-message-content']",
+    "[data-testid='side-question-followup-user']",
+    "[data-testid='comment-card-text']",
+    "[data-testid='pill-comment-anchor-text']",
+    "[data-testid='markdown-frontmatter']",
+  ]) {
+    const textNode = { nodeType: 3, nodeValue: "Model Context Protocol" };
+    const p = makeFakeEl("P", [textNode], (q) => (q.includes(sel) ? p : null));
+    textNode.parentElement = p;
+    const sb = {
+      document: {
+        readyState: "complete",
+        documentElement: p,
+        addEventListener() {},
+        createTreeWalker() {
+          let done = false;
+          return {
+            nextNode() {
+              if (done) return null;
+              done = true;
+              return textNode;
+            },
+          };
+        },
+      },
+      Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+      NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+      MutationObserver: class { observe() {} disconnect() {} },
+      setTimeout, clearTimeout, setInterval, clearInterval, WeakMap, Map, Set, RegExp, URL, console,
+    };
+    sb.globalThis = sb;
+    sb.window = { document: sb.document, location: { href: "file:///" }, addEventListener() {}, removeEventListener() {} };
+    vm.runInNewContext(createRuntimeOverlay(current), sb);
+    assert.equal(textNode.nodeValue, "Model Context Protocol", `${sel} 内正文不得被本地词典替换`);
+  }
+
+  // 2. agent-response 内但在 [data-markdown-root] 之外的 UI 步骤状态条（如 Worked for 5s）必须继续正常汉化
+  const uiTextNode = { nodeType: 3, nodeValue: "Worked for 5s" };
+  const uiSpan = makeFakeEl("SPAN", [uiTextNode], () => null);
+  uiTextNode.parentElement = uiSpan;
+  const sbUi = {
+    document: {
+      readyState: "complete",
+      documentElement: uiSpan,
+      addEventListener() {},
+      createTreeWalker() {
+        let done = false;
+        return {
+          nextNode() {
+            if (done) return null;
+            done = true;
+            return uiTextNode;
+          },
+        };
+      },
+    },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout, clearTimeout, setInterval, clearInterval, WeakMap, Map, Set, RegExp, URL, console,
+  };
+  sbUi.globalThis = sbUi;
+  sbUi.window = { document: sbUi.document, location: { href: "file:///" }, addEventListener() {}, removeEventListener() {} };
+  vm.runInNewContext(createRuntimeOverlay(current), sbUi);
+  assert.equal(uiTextNode.nodeValue, "工作耗时 5 秒", "agent-response 内非正文 UI 步骤条应继续正常汉化");
+});

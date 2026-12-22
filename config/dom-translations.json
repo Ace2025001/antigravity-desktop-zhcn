@@ -18440,7 +18440,11 @@
     "Inspect in 3D/2D directly inside chat": "直接在对话内以 3D/2D 形式检查",
     "Telemetry is disabled for enterprise and Google Cloud plans.": "企业版和 Google Cloud 方案已禁用遥测。",
     "Telemetry is disabled for enterprise and Google Cloud plans. Antigravity does not collect any of your prompts, content, or model responses, but still collects general usage patterns (e.g., feature adoption, active user counts).": "企业版和 Google Cloud 方案已禁用遥测。Antigravity 不会收集你的任何提示词、内容或模型回复，但仍会收集一般使用模式（例如功能采用情况、活跃用户数）。",
-    "Managed by your organization.": "由你的组织托管。"
+    "Managed by your organization.": "由你的组织托管。",
+    "Customize Sidebar).": "定制侧边栏）。",
+    "Customize Sidebar)": "定制侧边栏）",
+    "View archived in the sidebar (Customize Sidebar).": "在侧边栏中查看已归档内容（定制侧边栏）。",
+    "Display options menu).": "显示选项菜单）。"
   },
   "patterns": [
     {
