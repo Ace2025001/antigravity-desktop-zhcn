@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   packAutoUpdate: "auto",
   onlineTranslate: true,
   titleAutoTranslate: true,
+  translatePreviewDocs: false,
   titleWriteBack: false,
   uiMode: "zhcn",
 });
@@ -76,6 +77,8 @@ export function normalizeSettings(raw = {}, { legacyExisting = null } = {}) {
   }
   const writeBack = parseBoolean(raw.titleWriteBack);
   if (writeBack !== undefined) settings.titleWriteBack = writeBack;
+  const previewDocs = parseBoolean(raw.translatePreviewDocs);
+  if (previewDocs !== undefined) settings.translatePreviewDocs = previewDocs;
   const uiMode = String(raw.uiMode ?? "").trim().toLowerCase();
   if (UI_MODES.includes(uiMode)) settings.uiMode = uiMode;
   return settings;
@@ -90,6 +93,8 @@ export function settingsFromEnv(env = process.env) {
   if (PACK_UPDATE_MODES.includes(packMode)) overrides.packAutoUpdate = packMode;
   const uiMode = String(env.AGY_UI_MODE ?? "").trim().toLowerCase();
   if (UI_MODES.includes(uiMode)) overrides.uiMode = uiMode;
+  const previewDocs = parseBoolean(env.AGY_TRANSLATE_PREVIEW_DOCS);
+  if (previewDocs !== undefined) overrides.translatePreviewDocs = previewDocs;
   const online = parseBoolean(env.AGY_ONLINE_TRANSLATE);
   if (online !== undefined) overrides.onlineTranslate = online;
   const titleAuto = parseBoolean(env.AGY_TITLE_AUTO_TRANSLATE);
@@ -140,6 +145,7 @@ export function describeSettings(settings, platform = process.platform) {
   lines.push(`汉化包自动更新：${packUpdate}`);
   lines.push(`界面联网补充翻译：${settings.onlineTranslate ? "开启" : "关闭"}`);
   lines.push(`标题自动翻译：${settings.titleAutoTranslate ? "开启" : "关闭"}`);
+  lines.push(`右侧文件预览翻译：${settings.translatePreviewDocs ? "开启" : "关闭"}`);
   return lines;
 }
 

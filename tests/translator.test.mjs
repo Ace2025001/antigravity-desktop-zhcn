@@ -6662,3 +6662,68 @@ test("Issue #90：对话正文容器内的英文术语（如 Model Context Proto
   vm.runInNewContext(createRuntimeOverlay(current), sbUi);
   assert.equal(uiTextNode.nodeValue, "工作耗时 5 秒", "agent-response 内非正文 UI 步骤条应继续正常汉化");
 });
+
+test("2.43.0 全套餐分支、Manage 截胡修复与 Issue #92 右侧文件预览翻译默认关闭开关", async () => {
+  const current = await loadDomTranslations();
+
+  // 1. 截图红框与全部套餐分支
+  assert.equal(translateDictionaryValue("Manage your plan, model quota, and credits.", current), "管理你的订阅方案、模型配额与点数。");
+  assert.equal(translateDictionaryValue("Manage project settings.", current), "管理项目设置。");
+  assert.equal(translateDictionaryValue("You can upgrade to a higher Google AI Ultra plan to receive the highest rate limits.", current), "你可以升级到更高的 Google AI Ultra 方案以获得最高配额。");
+  assert.equal(translateDictionaryValue("You are subscribed to the best Google AI plan.", current), "你已订阅最高级别的 Google AI 方案。");
+  assert.equal(translateDictionaryValue("You are subscribed to the best Google Workspace plan.", current), "你已订阅最高级别的 Google Workspace 方案。");
+  assert.equal(translateDictionaryValue("Upgrade to AI Ultra for Business to receive the highest rate limits.", current), "升级到 AI Ultra for Business，即可获享最高速率限制。");
+  assert.equal(translateDictionaryValue("Upgrade to AI Ultra Access to receive the highest rate limits.", current), "升级到 AI Ultra Access，即可获享最高速率限制。");
+  assert.equal(translateDictionaryValue("Contact your Workspace admin to upgrade for the highest rate limits.", current), "请联系你的 Workspace 管理员进行升级，以获享最高速率限制。");
+  assert.equal(translateDictionaryValue("This account is ineligible for higher rate limits in your region at this time.", current), "此账号目前在你所在的地区不符合获享更高速率限制的资格。");
+  assert.equal(translateDictionaryValue("Request upgrade", current), "请求升级");
+  assert.ok(translateDictionaryValue("You have hit your weekly limit, it refreshes in 2d 5h. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier.", current)?.includes("2d 5h"));
+  assert.ok(translateDictionaryValue("Back to modes, choose model for Planning", current)?.includes("Planning"));
+
+  // 2. 右侧文件预览翻译开关：默认关闭时跳过离线词典和在线翻译
+  const previewText = { nodeType: 3, nodeValue: "Model Context Protocol" };
+  const previewEl = {
+    nodeType: 1,
+    tagName: "P",
+    childNodes: [previewText],
+    children: [],
+    attributes: [],
+    classList: { contains: () => false },
+    hasAttribute: () => false,
+    getAttribute: () => null,
+    setAttribute() {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    closest: (q) => (q.includes("[data-testid='artifact-view'] [data-markdown-root]") ? previewEl : null),
+    parentElement: null,
+  };
+  previewText.parentElement = previewEl;
+  const sb = {
+    document: {
+      readyState: "complete",
+      documentElement: previewEl,
+      addEventListener() {},
+      createTreeWalker() {
+        let done = false;
+        return { nextNode() { if (done) return null; done = true; return previewText; } };
+      },
+    },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_NODE: 9 },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout, clearTimeout, setInterval, clearInterval, WeakMap, Map, Set, RegExp, URL, console,
+  };
+  sb.globalThis = sb;
+  sb.window = { document: sb.document, location: { href: "file:///" }, addEventListener() {}, removeEventListener() {} };
+  vm.runInNewContext(createRuntimeOverlay(current), sb);
+  assert.equal(previewText.nodeValue, "Model Context Protocol", "默认关闭时右侧 .md 预览正文不得被离线词典替换");
+  assert.equal(sb.__AGY_ZHCN_IS_ONLINE_ELIGIBLE__("This is a local markdown document paragraph for preview testing.", previewEl, false), false, "默认关闭时右侧 .md 预览正文不得送往在线翻译");
+
+  // 3. 工具状态动词前缀 + 含中文任务摘要（2.43.0 Running/Ran/Editing/Reading 等同类防失配）
+  assert.equal(translateDictionaryValue("Running 验证修复后的 3 项关键测试与校验全绿", current), null);
+  assert.equal(sb.__AGY_ZHCN_TRANSLATE_VALUE__("Running 验证修复后的 3 项关键测试与校验全绿"), "正在运行 验证修复后的 3 项关键测试与校验全绿");
+  assert.equal(sb.__AGY_ZHCN_TRANSLATE_VALUE__("Edited 更新版本号与日志"), "已编辑 更新版本号与日志");
+  assert.equal(sb.__AGY_ZHCN_TRANSLATE_VALUE__("Reading 设置文件"), "正在读取 设置文件");
+  assert.equal(sb.__AGY_ZHCN_TRANSLATE_VALUE__("Error while running 打包流水线"), "运行时出错： 打包流水线");
+  assert.equal(sb.__AGY_ZHCN_TRANSLATE_VALUE__("Running the unit test suite in CI"), null, "纯英文长句不得被中文摘要动词规则截胡");
+});

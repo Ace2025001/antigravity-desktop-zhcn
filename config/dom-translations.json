@@ -18444,7 +18444,152 @@
     "Customize Sidebar).": "定制侧边栏）。",
     "Customize Sidebar)": "定制侧边栏）",
     "View archived in the sidebar (Customize Sidebar).": "在侧边栏中查看已归档内容（定制侧边栏）。",
-    "Display options menu).": "显示选项菜单）。"
+    "Display options menu).": "显示选项菜单）。",
+    "You are subscribed to the best Google AI plan.": "你已订阅最高级别的 Google AI 方案。",
+    "You are subscribed to the best Google Workspace plan.": "你已订阅最高级别的 Google Workspace 方案。",
+    "You are subscribed to the best plan.": "你已订阅最高级别的方案。",
+    "Upgrade for higher limits and uninterrupted access.": "升级即可获享更高用量限额及不间断的访问权限。",
+    "This account is ineligible for higher rate limits in your region at this time.": "此账号目前在你所在的地区不符合获享更高速率限制的资格。",
+    "Request an upgrade from your Workspace administrator for higher limits and uninterrupted access.": "请向你的 Workspace 管理员请求升级，以获享更高用量限额及不间断的访问权限。",
+    "Upgrade to AI Ultra for Business to receive the highest rate limits.": "升级到 AI Ultra for Business，即可获享最高速率限制。",
+    "Upgrade to AI Ultra Access to receive the highest rate limits.": "升级到 AI Ultra Access，即可获享最高速率限制。",
+    "Contact your Workspace admin to upgrade for the highest rate limits.": "请联系你的 Workspace 管理员进行升级，以获享最高速率限制。",
+    "Request upgrade": "请求升级",
+    "You can upgrade to a higher Google AI Ultra plan to receive the highest rate limits.": "你可以升级到更高的 Google AI Ultra 方案以获得最高配额。",
+    "Manage your plan, model quota, and credits.": "管理你的订阅方案、模型配额与点数。",
+    "Manage project settings.": "管理项目设置。",
+    "Manage project agent settings and permissions.": "管理项目智能体设置与权限。",
+    "Manage workspace agent settings and permissions.": "管理工作区智能体设置与权限。",
+    "Managed by an automation": "由自动化管理",
+    "Managed by the Memory plugin. Disable the plugin to turn off or switch to built-in Memory.": "由 Memory 插件管理。停用此插件以关闭或切换回内置记忆。",
+    "Could not apply the selected permissions: remote computer permissions are unavailable": "无法应用所选权限：远程电脑权限不可用",
+    "Could not apply the selected permissions: organization permission policy is unavailable": "无法应用所选权限：组织权限策略不可用",
+    "Remote computer setting": "远程电脑设置",
+    "Not included in base quota. Usage is billed pay-as-you-go. Contact your administrator for access.": "不包含在基础配额中。用量按随用随付方式结算。如需获取访问权限，请联系你的管理员。",
+    "Your project's weekly Gemini Enterprise base quota.": "你的项目每周的 Gemini Enterprise 基础配额。",
+    "Gemini Enterprise Quota": "Gemini Enterprise 配额",
+    "Your Gemini usage draws from your quota, with optional pay-as-you-go overages managed by your administrator. Contact your administrator for usage details.": "你的 Gemini 用量将从配额中扣除，可选的随用随付超额用量由管理员管理。有关用量详情，请联系你的管理员。",
+    "Enjoy the reset!": "配额已重置，尽情使用！",
+    "Happy holidays.": "节日快乐。",
+    "New Conversation in Separate Cloud Environment": "在独立云端环境中新建对话",
+    "Not in Workspace": "未关联工作区",
+    "Change permissions on the remote computer": "在远程电脑上更改权限",
+    "Added by you": "由你添加",
+    "Seek video": "跳转视频",
+    "Every marketplace you can browse. Removing one leaves anything you installed from it installed.": "你可以浏览的所有插件市场。移除插件市场后，你从中安装的所有内容仍会保持已安装状态。",
+    "subagent": "子智能体",
+    "Notification badge": "通知徽章",
+    "Remote computer permissions are unavailable": "远程电脑权限不可用",
+    "Expand video": "展开视频",
+    "Your previous custom workspace order was replaced.": "已替换你之前的工作区自定义排序。",
+    "Pay-as-you-go": "随用随付",
+    "Built-in marketplace": "内置插件市场",
+    "Choose the preferred language for agent responses. Code, identifiers, and commands stay in their project language.": "选择智能体回复的首选语言。代码、标识符和命令将保持其项目语言。",
+    "Switched to Custom Order": "已切换为自定义排序",
+    "Seek audio": "跳转音频",
+    "Deprecated": "已弃用",
+    "Send after current turn finishes": "在当前轮次结束后发送",
+    "Import from another AI app": "从其他 AI 应用导入",
+    "Subtle": "柔和",
+    "Upload skill": "上传 skill",
+    "Click to load audio": "点击加载音频",
+    "Loading remote computer permissions…": "正在加载远程电脑权限…",
+    "Adding a marketplace installs nothing. It only makes its plugins browsable. It has not been reviewed.": "添加插件市场不会安装任何内容，仅可让你浏览其中的插件。该插件市场尚未经过审核。",
+    "Your marketplaces": "你的插件市场",
+    "At least one exact DNS hostname is required (comma-separated; wildcards are not supported). Leaving this empty does not allow all hosts.": "必须提供至少一个确切的 DNS 主机名（以逗号分隔；不支持通配符）。留空并不表示允许所有主机。",
+    "Click to load image": "点击加载图片",
+    "Browser tools aren't available in this conversation.": "浏览器工具在此对话中不可用。",
+    "Unavailable computer": "不可用的计算机",
+    "A bash script run in your cloud environment after cloning repositories. Each conversation runs in its own temporary cloud environment (deleted after inactivity) and starts in the cloned repository directory when a single repository is attached.": "克隆代码库后在你的云端环境中运行的 bash 脚本。每个对话都会在各自临时的云端环境中运行（闲置后会被删除），并且在附加单个代码库时，会从克隆的代码库目录启动。",
+    "Add marketplace…": "添加插件市场…",
+    "Your previous manual project order was replaced.": "已替换你之前的项目手动排序。",
+    "Not synced yet": "尚未同步",
+    "Are you sure you want to delete this conversation? Its cloud environment and any uncommitted files will no longer be accessible and may be permanently deleted. This action cannot be undone.": "确定要删除此对话吗？其云端环境和任何未提交的文件将无法再访问，且可能会被永久删除。此操作无法撤销。",
+    "Marketplace address": "插件市场地址",
+    "Remote Computer Permissions": "远程电脑权限",
+    "Response Language": "回复语言",
+    "Click to load video": "点击加载视频",
+    "remote": "远程",
+    "Browser tools are disabled in this conversation.": "浏览器工具在此对话中已停用。",
+    "Remote Execution": "远程执行",
+    "Show dismissed options": "显示已关闭的选项",
+    "Failed to load media.": "未能加载媒体",
+    "Custom Language": "自定义语言",
+    "Memory": "记忆",
+    "Tools & setup categories": "工具与配置类别",
+    "Save video": "保存视频",
+    "Devices": "设备",
+    "Archive Cloud Conversation": "归档云端对话",
+    "Ask the agent to view, update, or delete saved memories.": "让智能体查看、更新或删除已保存的记忆。",
+    "Fetch marketplace": "获取插件市场",
+    "Rules, skills, plugins, and MCP servers": "规则、skill、插件和 MCP 服务器",
+    "Revert": "还原",
+    "Your previous custom project order was replaced.": "已替换你之前的项目自定义排序。",
+    "Select items to import": "选择要导入的内容",
+    "not available for remote agents": "不适用于远程智能体",
+    "remote agents": "远程智能体",
+    "Cancel active turn and send now": "取消当前轮次并立即发送",
+    "Amber": "琥珀色",
+    "Could not disable cloud device access": "无法停用云端设备访问权限",
+    "Configure model selection, orchestrator routing, and API keys.": "配置模型选择、编排器路由和 API 密钥。",
+    "Configure model selection and orchestrator routing.": "配置模型选择和编排器路由。",
+    "Turn on Memory to manage saved memories.": "开启“记忆”即可管理已保存的记忆。",
+    "Add a marketplace": "添加插件市场",
+    "Resume it to load this image.": "请恢复环境以加载此图片。",
+    "Save audio": "保存音频",
+    "Authorize": "授权",
+    "Color of unread count badges in the sidebar": "边栏中未读计数徽章的颜色",
+    "Choose which marketplace to browse": "选择要浏览的插件市场",
+    "Loading media…": "正在加载媒体…",
+    "Let's review and manage my saved memories...": "我们来查看并管理我已保存的记忆…",
+    "Archiving stops any running work and hides this conversation from your active list. You can restore it later to view history, though once its cloud environment is cleared after inactivity, uncommitted files are lost and the conversation may become read-only.": "归档会停止所有正在运行的工作，并将此对话从你的活跃列表中隐藏。你可以稍后恢复此对话以查看历史记录；不过，一旦其云端环境在闲置后被清除，未提交的文件将会丢失，且对话可能会变为只读状态。",
+    "Scanning for other AI apps…": "正在扫描其他 AI 应用…",
+    "Resume it to load this media.": "请恢复环境以加载此媒体。",
+    "Remember your preferences across local chats. Uses your quota.": "跨本地对话记住你的偏好设置。会消耗你的配额。",
+    "Paired devices": "已配对设备",
+    "All marketplaces": "所有插件市场",
+    "Summary": "摘要",
+    "Could not enable cloud device access": "无法启用云端设备访问权限",
+    "Custom...": "自定义…",
+    "Available to your cloud conversations": "可供你的云端对话使用",
+    "Connecting to your cloud conversations...": "正在连接到你的云端对话…",
+    "Off until reviewed": "检查前保持关闭",
+    "e.g., Dutch (Nederlands), Ukrainian (Українська), or concise Formal Japanese": "例如：荷兰语 (Nederlands)、乌克兰语 (Українська) 或简洁的正式日语",
+    "Saved memories": "已保存的记忆",
+    "Create a plugin": "创建插件",
+    "Paid plan": "付费方案",
+    "Imports recent local chats from the last 30 days (up to 50).": "导入过去 30 天内的近期本地对话（最多 50 个）。",
+    "Manage marketplaces…": "管理插件市场…",
+    "Hide dismissed options": "隐藏已关闭的选项",
+    "Side panel": "侧边栏",
+    "Review available items before importing": "导入前检查可用内容",
+    "Create a new project.": "创建新项目。",
+    "Third-party models use pay-as-you-go billing. Contact your administrator for access.": "第三方模型采用随用随付结算方式。如需获取访问权限，请联系你的管理员。",
+    "Play audio": "播放音频",
+    "No Workspace": "无工作区",
+    "Failed to load audio": "音频加载失败",
+    "Switched to Manual Order": "已切换为手动排序",
+    "Advanced (Git ref, sparse paths)": "高级（Git 引用、稀疏路径）",
+    "Policy": "策略",
+    "Synced": "已同步",
+    "Sparse paths": "稀疏路径",
+    "Allow cloud conversations to access this device": "允许云端对话访问此设备",
+    "Recent chats": "近期对话",
+    "Your previous manual workspace order was replaced.": "已替换你之前的工作区手动排序。",
+    "Your usage is billed through your organization's pay-as-you-go AI credits managed by your administrator. Contact your administrator for usage and billing details.": "你的用量将通过由管理员管理的组织随用随付 AI 点数进行结算。如需了解用量和结算详情，请联系你的管理员。",
+    "Third-Party Models": "第三方模型",
+    "less than a minute": "不到 1 分钟",
+    "More send options": "更多发送选项",
+    "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup). Each conversation runs in its own isolated cloud environment and starts in the cloned repository directory when a single repository is attached.": "克隆代码库后在你的云端环境中运行的 bash 脚本（或在对话中使用 /env-setup 进行交互式配置）。每个对话都会在各自独立的云端环境中运行，并且在附加单个代码库时，会从克隆的代码库目录启动。",
+    "Marketplaces": "插件市场",
+    "Stop all": "全部停止",
+    "Red": "红色",
+    "Control which apps the agent can use without asking. Password managers, web browsers, system authentication prompts, and Terminal are always blocked.": "控制智能体在无需询问的情况下可使用的应用。密码管理器、网页浏览器、系统身份验证提示和“终端”始终处于阻止状态。",
+    "Loading marketplaces…": "正在加载插件市场…",
+    "Let your remote agent conversations run commands on this computer using your local terminal permissions and sandbox settings.": "允许你的远程智能体对话使用本地终端权限和沙箱设置在此电脑上运行命令。",
+    "Play video": "播放视频",
+    "Git ref": "Git 引用",
+    "Fetching...": "正在获取…"
   },
   "patterns": [
     {
@@ -20855,6 +21000,371 @@
     {
       "source": "^Upgrade to (.+?) to access (.+?)\\.?$",
       "target": "升级到 $1 以访问 $2。",
+      "flags": "u"
+    },
+    {
+      "source": "^Back to modes, choose model for (.+?)$",
+      "target": "返回模式列表，为 $1 选择模型",
+      "flags": "u"
+    },
+    {
+      "source": "^You have hit your weekly limit, it refreshes in (.+?)\\. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.$",
+      "target": "你已达到每周限额，该限额将在 $1 后刷新。如果你使用的是受支持的付费方案，在此期间可以使用 AI 点数，或升级到更高级别的方案。",
+      "flags": "u"
+    },
+    {
+      "source": "^Billing is not enabled for your organization\\. Please ask your administrator to review billing in the Gemini Admin Console at (.+?)\\.$",
+      "target": "你的组织尚未启用计费功能。请让管理员前往 Gemini 管理控制台（$1）检查计费设置。",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+) running$",
+      "target": "$1 项正在运行",
+      "flags": "u"
+    },
+    {
+      "source": "^Imported (\\d+) items?\\.$",
+      "target": "已导入 $1 项内容。",
+      "flags": "u"
+    },
+    {
+      "source": "^The folder \"(.+?)\" exceeds the (\\d+) file upload limit\\.$",
+      "target": "文件夹“$1”超过 $2 个文件的上传上限。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+has\\s+not\\s+synced\\s+yet\\.\\s+Its\\s+plugins\\s+show\\s+up\\s+here\\s+once\\s+it\\s+has\\.$",
+      "target": "$1 尚未同步。同步后，其中的插件会显示在此处。",
+      "flags": "u"
+    },
+    {
+      "source": "^You\\s+have\\s+hit\\s+your\\s+weekly\\s+limit,\\s+it\\s+refreshes\\s+in\\s+(.+?)\\.\\s+If\\s+on\\s+a\\s+supported\\s+paid\\s+plan,\\s+you\\s+can\\s+use\\s+AI\\s+credits\\s+in\\s+the\\s+interim\\s+or\\s+upgrade\\s+to\\s+a\\s+higher\\s+tier\\.$",
+      "target": "你已达到每周限额，该限额将在 $1后刷新。如果你使用的是受支持的付费方案，在此期间可以使用 AI 点数，或升级到更高级别的方案。",
+      "flags": "u"
+    },
+    {
+      "source": "^Plugins\\s+\\((.+?)\\)$",
+      "target": "插件（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Subagents\\s+\\((.+?)\\)$",
+      "target": "子智能体（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Remove\\s+(.+?)$",
+      "target": "移除 $1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+closed$",
+      "target": "“$1”已关闭",
+      "flags": "u"
+    },
+    {
+      "source": "^Loaded\\s+video\\s+from\\s+(.+?)$",
+      "target": "已从 $1 加载视频",
+      "flags": "u"
+    },
+    {
+      "source": "^Audio:\\s+\"(.+?)\"$",
+      "target": "音频：“$1”",
+      "flags": "u"
+    },
+    {
+      "source": "^Synced\\s+(.+?)$",
+      "target": "上次同步：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Click\\s+to\\s+load\\s+from\\s+(.+?)$",
+      "target": "点击从 $1 加载",
+      "flags": "u"
+    },
+    {
+      "source": "^Chat\\s+sessions\\s+\\((.+?)\\)$",
+      "target": "聊天会话（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Agent\\s+note\\s+\\(unverified\\):\\s+(.+?)$",
+      "target": "智能体备注（未验证）：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Available\\s+to\\s+your\\s+cloud\\s+conversations\\s+as\\s+(.+?)$",
+      "target": "可供你的云端对话使用（显示为“$1”）",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+·\\s+Synced\\s+(.+?)$",
+      "target": "$1 · 上次同步：$2",
+      "flags": "u"
+    },
+    {
+      "source": "^Allowed\\s+host\\s+\"(.+?)\"\\s+must\\s+be\\s+an\\s+exact\\s+DNS\\s+hostname\\s+\\(for\\s+example,\\s+api\\.example\\.com\\)\\.$",
+      "target": "允许的主机“$1”必须是确切的 DNS 主机名（例如 api.example.com）。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+settings\\s+loaded$",
+      "target": "“$1”设置已加载",
+      "flags": "u"
+    },
+    {
+      "source": "^Permanently\\s+delete\\s+(.+?)this\\s+workspace(.+?)\\s+including\\s+(.+?)\\.$",
+      "target": "永久删除$1此工作区$2，包括其中的 $3。",
+      "flags": "u"
+    },
+    {
+      "source": "^Run\\s+of\\s+\"(.+?)\"\\s+failed\\.$",
+      "target": "“$1”运行失败。",
+      "flags": "u"
+    },
+    {
+      "source": "^Detected\\s+setup\\s+that\\s+can\\s+be\\s+added\\s+to\\s+(.+?)$",
+      "target": "可添加到 $1 的已检测配置",
+      "flags": "u"
+    },
+    {
+      "source": "^Rules\\s+\\((.+?)\\)$",
+      "target": "规则（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Point\\s+at\\s+a\\s+(.+?)\\s+on\\s+any\\s+HTTPS\\s+server,\\s+or\\s+at\\s+a\\s+git\\s+remote\\s+that\\s+contains\\s+one\\.$",
+      "target": "指定任何 HTTPS 服务器上的 $1 文件，或包含该文件的 Git 远程代码库。",
+      "flags": "u"
+    },
+    {
+      "source": "^New\\s+(.+?)\\s+Workspace$",
+      "target": "新建 $1 工作区",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+failed\\s+to\\s+load$",
+      "target": "“$1”加载失败",
+      "flags": "u"
+    },
+    {
+      "source": "^Permanently\\s+delete\\s+(.+?)this\\s+project(.+?)\\s+including\\s+(.+?)\\.$",
+      "target": "永久删除$1此项目$2，包括其中的 $3。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+·\\s+Maintained\\s+by\\s+(.+?)$",
+      "target": "$1 · 由 $2 维护",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d+(?:\\.\\d+)?)x$",
+      "target": "$1 倍",
+      "flags": "u"
+    },
+    {
+      "source": "^Open\\s+(.+?)\\?\\s+Terminal\\s+hyperlinks\\s+can\\s+point\\s+to\\s+a\\s+different\\s+address\\s+than\\s+the\\s+displayed\\s+text\\.$",
+      "target": "要打开 $1 吗？\n\n终端超链接可能会指向与显示文本不同的地址。",
+      "flags": "u"
+    },
+    {
+      "source": "^Display\\s+language\\s+was\\s+automatically\\s+set\\s+to\\s+(.+?)\\s+based\\s+on\\s+your\\s+system\\s+settings\\.$",
+      "target": "已根据你的系统设置将显示语言自动设为“$1”。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+permissions\\s+are\\s+unavailable$",
+      "target": "“$1”的权限不可用",
+      "flags": "u"
+    },
+    {
+      "source": "^Prompts\\s+\\((.+?)\\)$",
+      "target": "提示词（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Loaded\\s+audio\\s+from\\s+(.+?)$",
+      "target": "已从 $1 加载音频",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+enabled$",
+      "target": "“$1”已启用",
+      "flags": "u"
+    },
+    {
+      "source": "^Tools\\s+&\\s+setup\\s+\\((.+?)\\)$",
+      "target": "工具与配置（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Up\\s+to\\s+(.+?)\\s+characters\\s+\\(for\\s+example,\\s+Dutch\\s+\\(Nederlands\\)\\s+or\\s+concise\\s+Formal\\s+Japanese\\)\\.$",
+      "target": "最多 $1 个字符（例如，荷兰语 (Nederlands) 或简洁的正式日语）。",
+      "flags": "u"
+    },
+    {
+      "source": "^You\\s+have\\s+hit\\s+your\\s+weekly\\s+limit,\\s+the\\s+5-hour\\s+limit\\s+does\\s+not\\s+currently\\s+apply\\.\\s+Your\\s+weekly\\s+limit\\s+will\\s+fully\\s+refresh\\s+in\\s+(.+?)\\.$",
+      "target": "你已达到每周限额，因此 5 小时限额目前不适用。你的每周限额将在 $1后完全刷新。",
+      "flags": "u"
+    },
+    {
+      "source": "^Click\\s+to\\s+load\\s+audio\\s+from\\s+(.+?)$",
+      "target": "点击从 $1 加载音频",
+      "flags": "u"
+    },
+    {
+      "source": "^Change\\s+permissions\\s+on\\s+(.+?)$",
+      "target": "在“$1”上更改权限",
+      "flags": "u"
+    },
+    {
+      "source": "^Video:\\s+\"(.+?)\"$",
+      "target": "视频：“$1”",
+      "flags": "u"
+    },
+    {
+      "source": "^You\\s+have\\s+hit\\s+your\\s+5-hour\\s+limit,\\s+it\\s+will\\s+refresh\\s+in\\s+(.+?)\\.\\s+If\\s+on\\s+a\\s+supported\\s+paid\\s+plan,\\s+you\\s+can\\s+use\\s+AI\\s+credits\\s+in\\s+the\\s+interim\\.$",
+      "target": "你已达到 5 小时限额，该限额将在 $1后刷新。如果你使用的是受支持的付费方案，在此期间可以使用 AI 点数。",
+      "flags": "u"
+    },
+    {
+      "source": "^Loading\\s+(.+?)\\s+permissions…$",
+      "target": "正在加载“$1”的权限…",
+      "flags": "u"
+    },
+    {
+      "source": "^(\\d{1,2}:\\d{2}(?::\\d{2})?)\\s+of\\s+(\\d{1,2}:\\d{2}(?::\\d{2})?)$",
+      "target": "已播放 $1，共 $2",
+      "flags": "u"
+    },
+    {
+      "source": "^Loading\\s+(.+?)$",
+      "target": "正在加载“$1”",
+      "flags": "u"
+    },
+    {
+      "source": "^Click\\s+to\\s+load\\s+video\\s+from\\s+(.+?)$",
+      "target": "点击从 $1 加载视频",
+      "flags": "u"
+    },
+    {
+      "source": "^Permanently\\s+delete\\s+(.+?)\\.$",
+      "target": "永久删除“$1”。",
+      "flags": "u"
+    },
+    {
+      "source": "^Permanently\\s+delete\\s+(.+?)this\\s+workspace(.+?)\\.$",
+      "target": "永久删除$1此工作区$2。",
+      "flags": "u"
+    },
+    {
+      "source": "^Permanently\\s+delete\\s+(.+?)this\\s+project(.+?)\\.$",
+      "target": "永久删除$1此项目$2。",
+      "flags": "u"
+    },
+    {
+      "source": "^Import\\s+from\\s+(.+?)$",
+      "target": "从 $1 导入",
+      "flags": "u"
+    },
+    {
+      "source": "^You\\s+have\\s+hit\\s+your\\s+5-hour\\s+limit,\\s+so\\s+the\\s+weekly\\s+limit\\s+does\\s+not\\s+currently\\s+apply\\.\\s+Your\\s+5-hour\\s+limit\\s+will\\s+refresh\\s+in\\s+(.+?)\\.$",
+      "target": "你已达到 5 小时限额，因此每周限额目前不适用。你的 5 小时限额将在 $1后刷新。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+loaded$",
+      "target": "“$1”已加载",
+      "flags": "u"
+    },
+    {
+      "source": "^Could\\s+not\\s+add\\s+marketplace:\\s+(.+?)$",
+      "target": "无法添加插件市场：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^You\\s+have\\s+hit\\s+your\\s+5-hour\\s+limit,\\s+it\\s+will\\s+refresh\\s+in\\s+(.+?)\\.\\s+Contact\\s+your\\s+administrator\\s+for\\s+pay-as-you-go\\s+overages\\.$",
+      "target": "你已达到 5 小时限额，该限额将在 $1后刷新。如需使用随用随付超额用量，请联系你的管理员。",
+      "flags": "u"
+    },
+    {
+      "source": "^Authorize\\s+in\\s+(.+?)$",
+      "target": "在 $1 中授权",
+      "flags": "u"
+    },
+    {
+      "source": "^AI\\s+Credits\\s+are\\s+used\\s+when\\s+you've\\s+exceeded\\s+your\\s+model\\s+quota\\.\\s+Keep\\s+track\\s+of\\s+your\\s+current\\s+AI\\s+Credits\\s+in\\s+the\\s+(.+?)Usage\\s+Tab(.+?)\\.$",
+      "target": "当你超出模型配额时，系统会使用 AI 点数。你可以在$1“用量”标签页$2中查看你当前的 AI 点数。",
+      "flags": "u"
+    },
+    {
+      "source": "^Your\\s+daily\\s+limit\\s+refreshes\\s+in\\s+(.+?)\\.$",
+      "target": "你的每日限额将在 $1后刷新。",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+stopped$",
+      "target": "“$1”已停止",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+paused$",
+      "target": "“$1”已暂停",
+      "flags": "u"
+    },
+    {
+      "source": "^Commands\\s+\\((.+?)\\)$",
+      "target": "命令（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Permanently\\s+delete\\s+(.+?)\\s+including\\s+(.+?)\\.$",
+      "target": "永久删除“$1”，包括其中的 $2。",
+      "flags": "u"
+    },
+    {
+      "source": "^You\\s+have\\s+hit\\s+your\\s+weekly\\s+limit,\\s+it\\s+refreshes\\s+in\\s+(.+?)\\.\\s+Contact\\s+your\\s+administrator\\s+for\\s+pay-as-you-go\\s+overages\\.$",
+      "target": "你已达到每周限额，该限额将在 $1后刷新。如需使用随用随付超额用量，请联系你的管理员。",
+      "flags": "u"
+    },
+    {
+      "source": "^Playback\\s+speed\\s+(.+?)$",
+      "target": "播放速度：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Marketplace:\\s+(.+?)$",
+      "target": "插件市场：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^(.+?)\\s+Permissions$",
+      "target": "“$1”的权限",
+      "flags": "u"
+    },
+    {
+      "source": "^Choose\\s+what\\s+to\\s+bring\\s+over\\s+from\\s+(.+?)\\.\\s+Your\\s+existing\\s+setup\\s+won't\\s+be\\s+affected\\.$",
+      "target": "请选择要从 $1 导入的内容。你现有的配置不会受到影响。",
+      "flags": "u"
+    },
+    {
+      "source": "^Loaded\\s+image\\s+from\\s+(.+?)$",
+      "target": "已从 $1 加载图片",
+      "flags": "u"
+    },
+    {
+      "source": "^MCP\\s+servers\\s+\\((.+?)\\)$",
+      "target": "MCP 服务器（$1）",
+      "flags": "u"
+    },
+    {
+      "source": "^Subagent:\\s+(.+?)$",
+      "target": "子智能体：$1",
+      "flags": "u"
+    },
+    {
+      "source": "^Wildcard\\s+host\\s+\"(.+?)\"\\s+is\\s+not\\s+supported\\.\\s+Enter\\s+exact\\s+DNS\\s+hostnames\\s+\\(for\\s+example,\\s+api\\.example\\.com\\)\\.$",
+      "target": "不支持通配符主机“$1”。请输入确切的 DNS 主机名（例如 api.example.com）。",
       "flags": "u"
     },
     {
@@ -38448,7 +38958,7 @@
       "target": "$1 的实时标签页"
     },
     {
-      "source": "^Manage (.+?) (.+)\\.$",
+      "source": "^Manage ([^\\s.,;:!?]{1,40}) ([^\\s.,;:!?]{1,40})\\.$",
       "flags": "u",
       "target": "管理 $1 $2。"
     },

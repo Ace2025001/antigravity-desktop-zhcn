@@ -76,7 +76,7 @@ test("首次运行前没有设置文件；保存后可读回；旧配置缺少 p
     assert.equal(exists, true);
     assert.equal(needsPackAutoUpdatePrompt, false);
     assert.equal(needsOnlineTranslatePrompt, false);
-    assert.deepEqual(settings, { autoFollow: "off", packAutoUpdate: "ask", onlineTranslate: true, titleAutoTranslate: false, titleWriteBack: false, uiMode: "zhcn" });
+    assert.deepEqual(settings, { autoFollow: "off", packAutoUpdate: "ask", onlineTranslate: true, titleAutoTranslate: false, translatePreviewDocs: false, titleWriteBack: false, uiMode: "zhcn" });
 
     assert.equal(DEFAULT_SETTINGS.uiMode, "zhcn");
     assert.equal(normalizeSettings({ uiMode: "ORIGINAL" }).uiMode, "original");

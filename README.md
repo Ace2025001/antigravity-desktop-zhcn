@@ -5,9 +5,9 @@
 [![下载量](https://img.shields.io/github/downloads/Ace2025001/antigravity-desktop-zhcn/total?label=%E4%B8%8B%E8%BD%BD%E9%87%8F)](https://github.com/Ace2025001/antigravity-desktop-zhcn/releases)
 [![平台](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows%20x64%20%7C%20macOS%20Apple%20%E8%8A%AF%E7%89%87-blue)](#支持范围)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![已适配客户端](https://img.shields.io/badge/%E5%B7%B2%E9%80%82%E9%85%8D%E5%AE%A2%E6%88%B7%E7%AB%AF-2.42.0-brightgreen)](#支持范围)
+[![已适配客户端](https://img.shields.io/badge/%E5%B7%B2%E9%80%82%E9%85%8D%E5%AE%A2%E6%88%B7%E7%AB%AF-2.43.0-brightgreen)](#支持范围)
 
-**现已完整适配 Google Antigravity v2.42.0（反重力桌面版）**：内置 **`18,400+` 条精确词条 + `4,700+` 条动态规则**（覆盖菜单、设置、工作流、智能体与 127 个官方与合作方插件市场），**解压自带运行环境（无需安装 Node.js）**。仅做轻量拦截注入、不替换官方核心 `app.asar`，在客户端内直接集成 **「汉化中心」**，支持**不卸载 1 秒切换中英文**、**设置页中文关键词搜索**、**更新后自动重汉化**以及**一键完全还原官方原版**。
+**现已完整适配 Google Antigravity v2.43.0（反重力桌面版）**：内置 **`18,500+` 条精确词条 + `4,800+` 条动态规则**（覆盖菜单、设置、工作流、智能体与 127 个官方与合作方插件市场），**解压自带运行环境（无需安装 Node.js）**。仅做轻量拦截注入、不替换官方核心 `app.asar`，在客户端内直接集成 **「汉化中心」**，支持**不卸载 1 秒切换中英文**、**设置页中文关键词搜索**、**更新后自动重汉化**以及**一键完全还原官方原版**。
 
 [安装教程](https://ace2025001.github.io/antigravity-desktop-zhcn/) · [常见问题](https://ace2025001.github.io/antigravity-desktop-zhcn/faq/) · [更新日志](https://ace2025001.github.io/antigravity-desktop-zhcn/changelog/) · [AI 助手安装指南](docs/ai-install.md) · [English](README.en.md)
 
@@ -122,7 +122,7 @@ Mac 日常用 `Antigravity自动汉化.command` 打开，它会先检查客户�
 
 | 项目 | 说明 |
 |---|---|
-| Windows x64 | 已在 Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0、2.37.0、2.38.0、2.39.0、2.41.1、2.42.0 实测，支持更新后自动汉化 |
+| Windows x64 | 已在 Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0、2.37.0、2.38.0、2.39.0、2.41.1、2.42.0、2.43.0 实测，支持更新后自动汉化 |
 | Apple 芯片 Mac | 保留官方原版，另建整包本地签名的独立中文副本（避免修改原版引发闪退或损坏提示）；Intel Mac 未验证 |
 | 适用对象 | Antigravity Desktop 独立桌面客户端 |
 | Remote SSH | 内置 SSH 打开的工作窗口使用本地词库翻译界面。已在 Windows x64 的 Antigravity Desktop 2.39.0 实测 |
@@ -157,7 +157,7 @@ Mac 日常用 `Antigravity自动汉化.command` 打开，它会先检查客户�
 
 ### 支持哪些系统版本？
 
-支持 Windows x64（已在 Google Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0、2.37.0、2.38.0、2.39.0、2.41.1、2.42.0 实测）和 Apple 芯片 Mac，Intel Mac 未验证。只适用于反重力（Antigravity Desktop）独立桌面客户端。
+支持 Windows x64（已在 Google Antigravity Desktop 2.32.2、2.33.0、2.34.0、2.35.1、2.35.2、2.36.0、2.37.0、2.38.0、2.39.0、2.41.1、2.42.0、2.43.0 实测）和 Apple 芯片 Mac，Intel Mac 未验证。只适用于反重力（Antigravity Desktop）独立桌面客户端。
 
 ### 怎么更新语言包？
 

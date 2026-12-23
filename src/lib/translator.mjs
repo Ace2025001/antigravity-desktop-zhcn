@@ -1507,7 +1507,7 @@ export function createRuntimeOverlay(dictionary) {
     diagMsg: "",
     pendingModeReload: false,
     macShortcut: { exists: false, managed: false, conflict: false, hasLauncher: false },
-    settings: { uiMode: "zhcn", packAutoUpdate: "auto", autoFollow: "auto", onlineTranslate: false, titleAutoTranslate: true },
+    settings: { uiMode: "zhcn", packAutoUpdate: "auto", autoFollow: "auto", onlineTranslate: false, titleAutoTranslate: true, translatePreviewDocs: false },
   };
   let __packUiRefs = null;
   const __fmtTimeNow = () => {
@@ -1928,6 +1928,15 @@ export function createRuntimeOverlay(dictionary) {
           [false, "关闭", "保持所有对话标题的原始显示，不自动翻译"],
         ],
       );
+      mkRow(
+        "右侧文件预览翻译",
+        "控制是否翻译右侧标签页打开的本地 Markdown（.md）与笔记本预览正文",
+        "translatePreviewDocs",
+        [
+          [false, "关闭", "默认保护本地文档原文，不走离线词典也不发送至在线翻译（推荐）"],
+          [true, "开启", "允许按需翻译右侧预览的英文文档正文，方便辅助阅读"],
+        ],
+      );
 
       const diagWrap = document.createElement("div");
       diagWrap.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px solid var(--border,rgba(127,127,127,.18));";
@@ -2124,6 +2133,7 @@ export function createRuntimeOverlay(dictionary) {
         autoFollow: data.autoFollow || "auto",
         onlineTranslate: Boolean(data.onlineTranslate),
         titleAutoTranslate: data.titleAutoTranslate !== false,
+        translatePreviewDocs: data.translatePreviewDocs === true,
       };
     } catch {}
     __renderPackPanel();
@@ -2200,7 +2210,7 @@ export function createRuntimeOverlay(dictionary) {
               ? ("✓ 已切换为「" + txt + "」，点击右上角“立即刷新”即可切换")
               : ("✓ 当前已是「" + txt + "」");
           } else {
-            __packPanelState.settingsMsg = (key === "onlineTranslate" || key === "titleAutoTranslate")
+            __packPanelState.settingsMsg = (key === "onlineTranslate" || key === "titleAutoTranslate" || key === "translatePreviewDocs")
               ? ("✓ 已设为「" + txt + "」（部分已开页面可点右上角“刷新界面”生效）")
               : ("✓ 已保存：「" + txt + "」");
           }
@@ -2273,7 +2283,17 @@ export function createRuntimeOverlay(dictionary) {
         __packUiRefs?.flashCard?.("var(--primary,#2563eb)");
       } else {
         __packPanelState.statusKind = "error";
-        __packPanelState.statusText = "暂时无法获取最新版本（" + (data.reason || "网络异常") + "，" + timeStr + " 尝试），请稍后重试。";
+        const __fmtCheckReason = (r) => {
+          if (!r) return "网络异常";
+          if (r === "timeout") return "连接超时";
+          if (r === "network-error") return "网络异常";
+          if (r === "invalid-payload") return "返回数据异常";
+          if (r === "invalid-semver") return "版本号格式异常";
+          if (r === "http-403" || r === "http-429") return "请求过于频繁或被限流";
+          if (/^http-\d+$/.test(r)) return "服务响应异常（" + r.toUpperCase() + "）";
+          return /[\u4e00-\u9fff]/.test(r) ? r : "网络异常";
+        };
+        __packPanelState.statusText = "暂时无法获取最新版本（" + __fmtCheckReason(data.reason) + "，" + timeStr + " 尝试），请稍后重试。";
         __packUiRefs?.flashCard?.("#dc2626");
       }
     } catch {
@@ -2429,6 +2449,45 @@ export function createRuntimeOverlay(dictionary) {
     if (m) return leading + m[1] + " · " + m[2] + " 轮对话" + trailing;
     m = normalizedCore.match(/^Turn\\s+(\\d+)$/i);
     if (m) return leading + "第 " + m[1] + " 轮" + trailing;
+    // Tool status verb prefix followed by a CJK summary (e.g. "Running 验证修复后的 3 项关键测试"):
+    // only triggers when the tail contains CJK so pure English sentences are never hijacked.
+    m = normalizedCore.match(/^(Running|Ran|Starting|Started|Stopping|Stopped|Checking|Checked|Reading|Read|Editing|Edited|Writing|Wrote|Searching|Searched|Listing|Listed|Fetching|Fetched|Creating|Created|Deleting|Deleted|Analyzing|Analyzed|Exploring|Explored|Building|Built|Testing|Tested|Installing|Installed|Updating|Updated|Viewing|Viewed|Killing|Killed|Waiting on|Executing|Executed|Calling|Called|Loading|Loaded|Opening|Opened|Error while running|Error while reading|Error while editing|Error while checking|Error while deleting|Error while creating)\\s+(.+)$/);
+    if (m && /[\\u4e00-\\u9fff]/.test(m[2])) {
+      const __verbMap = {
+        "Running": "正在运行", "Ran": "已运行",
+        "Starting": "正在启动", "Started": "已启动",
+        "Stopping": "正在停止", "Stopped": "已停止",
+        "Checking": "正在检查", "Checked": "已检查",
+        "Reading": "正在读取", "Read": "已读取",
+        "Editing": "正在编辑", "Edited": "已编辑",
+        "Writing": "正在写入", "Wrote": "已写入",
+        "Searching": "正在搜索", "Searched": "已搜索",
+        "Listing": "正在列出", "Listed": "已列出",
+        "Fetching": "正在获取", "Fetched": "已获取",
+        "Creating": "正在创建", "Created": "已创建",
+        "Deleting": "正在删除", "Deleted": "已删除",
+        "Analyzing": "正在分析", "Analyzed": "已分析",
+        "Exploring": "正在探索", "Explored": "已探索",
+        "Building": "正在构建", "Built": "已构建",
+        "Testing": "正在测试", "Tested": "已测试",
+        "Installing": "正在安装", "Installed": "已安装",
+        "Updating": "正在更新", "Updated": "已更新",
+        "Viewing": "正在查看", "Viewed": "已查看",
+        "Killing": "正在终止", "Killed": "已终止",
+        "Waiting on": "正在等待",
+        "Executing": "正在执行", "Executed": "已执行",
+        "Calling": "正在调用", "Called": "已调用",
+        "Loading": "正在加载", "Loaded": "已加载",
+        "Opening": "正在打开", "Opened": "已打开",
+        "Error while running": "运行时出错：",
+        "Error while reading": "读取时出错：",
+        "Error while editing": "编辑时出错：",
+        "Error while checking": "检查时出错：",
+        "Error while deleting": "删除时出错：",
+        "Error while creating": "创建时出错："
+      };
+      if (__verbMap[m[1]]) return leading + __verbMap[m[1]] + " " + m[2] + trailing;
+    }
     m = normalizedCore.match(/^Turns\\s+(\\d+)[\\u2013-](\\d+)$/i);
     if (m) return leading + "第 " + m[1] + "–" + m[2] + " 轮" + trailing;
 
@@ -3019,6 +3078,7 @@ export function createRuntimeOverlay(dictionary) {
     if (/[\\w-]+\\.(?:[a-z]{1,4}\\d?|json|yaml|toml|lock|tsx|jsx|mjs|cjs|vbs|bat|cmd|ps1|txt|md|log|csv|pdf|png|jpe?g|gif|webp|svg|zip|exe|dll|asar|pbtxt)\\b(?![\\w-])/.test(t) && !/\\b(?:e\\.g|i\\.e|etc|vs)\\./i.test(t)) return false;
     if (/^(?:Gemini|Claude|GPT-OSS|Google|Antigravity|Orchestrator)\\s+[0-9A-Za-z.\\s()-]+$/i.test(t) && t.split(/\\s+/).length <= 4) return false;
     if (parentEl && (__isInsideUserContent(parentEl, isAttribute) || __isProtectedNativeIdentifier(parentEl, isAttribute, t))) return false;
+    if (parentEl && !__isPreviewDocTranslateEnabled(__zhcnSettings) && __isInsidePreviewDoc(parentEl)) return false;
     // Customization cards list the user's own skills, rules and plugins: their titles and
     // descriptions are user content. Official ones are covered by the curated dictionary.
     if (parentEl && typeof parentEl.closest === "function" && parentEl.closest("[data-testid='customization-card']")) return false;
@@ -3441,9 +3501,19 @@ export function createRuntimeOverlay(dictionary) {
 
   const __mergedSlotElements = typeof WeakSet === "function" ? new WeakSet() : null;
 
+  const __PREVIEW_DOC_SELECTOR = "[data-testid='artifact-view'] [data-markdown-root], [data-testid='notebook-viewer'] [data-markdown-root], [data-testid='markdown-code-block-preview']";
+  function __isInsidePreviewDoc(el) {
+    if (!el || typeof el.closest !== "function") return false;
+    if (el.closest("[data-testid='nux-card']")) return false;
+    return Boolean(el.closest(__PREVIEW_DOC_SELECTOR));
+  }
+  function __isPreviewDocTranslateEnabled(settings = __zhcnSettings) {
+    return Boolean(settings && typeof settings === "object" && settings.translatePreviewDocs === true);
+  }
   function translateTextNode(node) {
     const parent = node.parentElement;
     if (!parent || (__mergedSlotElements && __mergedSlotElements.has(parent)) || isBlocked(parent)) return;
+    if (!__isPreviewDocTranslateEnabled(__zhcnSettings) && __isInsidePreviewDoc(parent)) return;
     if (sshOverlay && (__isInsideUserContent(parent, false) || __isConversationTitleElement(parent))) return;
     const rawVal = node.nodeValue;
 
@@ -4617,6 +4687,19 @@ export function createLocalizedBundle(sourceBuffer, dictionary, { skipCoverage =
   sourceText = sourceText.replace(
     'return a?/^running\\b/i.test(a)?a.replace(/^running\\b/i,"Running"):`Running ${dea(a)}`:"Running command"}',
     'return a?/^running\\b/i.test(a)?a.replace(/^running\\b/i,"正在运行"):`正在运行 ${dea(a)}`:"正在运行命令"}'
+  );
+  // 2.43.0+ 通用变量名兜底（混淆函数名与 i18n 文案变动时不失配）
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '?"Running":`Running ',
+    /return ([a-zA-Z0-9_$]+)\?\/\^running\\b\/i\.test\(\1\)\?\1\.replace\(\/\^running\\b\/i,"Running"\):`Running \$\{([a-zA-Z0-9_$]+)\(\1\)\}`:/g,
+    'return $1?/^running\\b/i.test($1)?$1.replace(/^running\\b/i,"正在运行"):`正在运行 ${$2($1)}`:'
+  );
+  sourceText = fastAnchorReplace(
+    sourceText,
+    '"Running":`Running ',
+    /\/\^running\\b\/i\.test\(([a-zA-Z0-9_$]+)\)\?\1\.replace\(\/\^running\\b\/i,"Running"\):`Running \$\{([a-zA-Z0-9_$]+)\(\1\)\}`/g,
+    '/^running\\b/i.test($1)?$1.replace(/^running\\b/i,"正在运行"):`正在运行 ${$2($1)}`'
   );
   sourceText = sourceText.replace(
     'return c?c:d==="edit"?`Editing ${WQb([a],b)}`:"Exploring"}',

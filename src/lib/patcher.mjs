@@ -119,7 +119,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
             return globalThis.__agyZhcnSettingsCache;
         }
         // onlineTranslate (UI fill-in) is off unless the settings file explicitly turns it on.
-        const value = { onlineTranslate: false, titleAutoTranslate: true, packAutoUpdate: 'auto', autoFollow: 'auto', titleWriteBack: false, uiMode: 'zhcn' };
+        const value = { onlineTranslate: false, titleAutoTranslate: true, translatePreviewDocs: false, packAutoUpdate: 'auto', autoFollow: 'auto', titleWriteBack: false, uiMode: 'zhcn' };
         let exists = false;
         let startupPackMode = 'off';
         let raw = {};
@@ -144,6 +144,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                     value.autoFollow = raw.autoFollow;
                 }
                 if (typeof raw.titleWriteBack === 'boolean') value.titleWriteBack = raw.titleWriteBack;
+                if (typeof raw.translatePreviewDocs === 'boolean') value.translatePreviewDocs = raw.translatePreviewDocs;
                 if (raw.uiMode === 'original' || raw.uiMode === 'zhcn') value.uiMode = raw.uiMode;
                 _zhUiModeCached = value.uiMode;
             }
@@ -190,6 +191,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
             packAutoUpdate: current.value.packAutoUpdate,
             onlineTranslate: current.value.onlineTranslate,
             titleAutoTranslate: current.value.titleAutoTranslate,
+            translatePreviewDocs: Boolean(current.value.translatePreviewDocs),
             titleWriteBack: Boolean(prev.titleWriteBack),
             uiMode: current.value.uiMode === 'original' ? 'original' : 'zhcn',
         };
@@ -203,6 +205,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
         }
         if (patch && typeof patch.onlineTranslate === 'boolean') next.onlineTranslate = patch.onlineTranslate;
         if (patch && typeof patch.titleAutoTranslate === 'boolean') next.titleAutoTranslate = patch.titleAutoTranslate;
+        if (patch && typeof patch.translatePreviewDocs === 'boolean') next.translatePreviewDocs = patch.translatePreviewDocs;
         if (patch && (patch.uiMode === 'original' || patch.uiMode === 'zhcn')) {
             next.uiMode = patch.uiMode;
         }
@@ -232,7 +235,7 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
             }
         } catch (_muErr) {}
     };
-    const _zhFetchLatestRelease = async (localVer, timeoutMs = 4500) => {
+    const _zhFetchLatestRelease = async (localVer, timeoutMs = 10000) => {
         try {
             const doFetch = (electron_1.net && typeof electron_1.net.fetch === 'function') ? electron_1.net.fetch.bind(electron_1.net) : fetch;
             const fetchOpts = {
