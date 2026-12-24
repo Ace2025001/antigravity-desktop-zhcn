@@ -5,27 +5,28 @@ import { createFarewellNoticeScript, decideFarewellNotice } from "../src/lib/far
 import { readFile } from "node:fs/promises";
 import { createRuntimeOverlay } from "../src/lib/translator.mjs";
 
-const okState = (extra = {}) => ({ ok: true, handled: true, noticeShownAt: "", farewellShownAt: "", ...extra });
+const okState = (extra = {}) => ({ ok: true, handled: true, noticeShownAt: "", grayNoticeShownAt: "", farewellShownAt: "", ...extra });
 
-test("决定卡片：主进程未更新（接口不存在）时不显示任何卡片", () => {
+test("决定卡片：主进程未更新（接口或新字段不存在）时不显示灰测告别卡", () => {
   assert.equal(decideFarewellNotice({ uiLanguage: "en", state: null }), null);
   assert.equal(decideFarewellNotice({ uiLanguage: "zh-CN", state: null }), null);
   assert.equal(decideFarewellNotice({ uiLanguage: "en", state: { ok: true } }), null);
+  assert.equal(decideFarewellNotice({ uiLanguage: "en", state: { ok: true, handled: true, noticeShownAt: "", farewellShownAt: "" } }), null);
 });
 
-test("决定卡片：官方中文未开启时只出现一次预告卡", () => {
-  assert.equal(decideFarewellNotice({ uiLanguage: "en", state: okState() }), "notice");
-  assert.equal(decideFarewellNotice({ uiLanguage: "", state: okState() }), "notice");
-  assert.equal(decideFarewellNotice({ uiLanguage: "en", state: okState({ noticeShownAt: "2026-12-20" }) }), null);
+test("决定卡片：官方中文未开启时对所有用户（含看过旧预告卡的老用户）只出现一次灰测告别卡", () => {
+  assert.equal(decideFarewellNotice({ uiLanguage: "en", state: okState() }), "grayNotice");
+  assert.equal(decideFarewellNotice({ uiLanguage: "", state: okState({ noticeShownAt: "2026-12-20" }) }), "grayNotice");
+  assert.equal(decideFarewellNotice({ uiLanguage: "en", state: okState({ grayNoticeShownAt: "2026-12-24" }) }), null);
 });
 
-test("决定卡片：官方中文开启后出现一次告别卡，预告卡是否出现过不影响", () => {
+test("决定卡片：官方中文开启后出现一次告别卡，预告卡/灰测卡是否出现过不影响", () => {
   for (const lang of ["zh-CN", "zh", "zh_CN", "ZH-cn", "zh-TW"]) {
     assert.equal(decideFarewellNotice({ uiLanguage: lang, state: okState() }), "farewell", lang);
-    assert.equal(decideFarewellNotice({ uiLanguage: lang, state: okState({ noticeShownAt: "x" }) }), "farewell", lang);
+    assert.equal(decideFarewellNotice({ uiLanguage: lang, state: okState({ noticeShownAt: "x", grayNoticeShownAt: "y" }) }), "farewell", lang);
   }
   assert.equal(decideFarewellNotice({ uiLanguage: "zh-CN", state: okState({ farewellShownAt: "x" }) }), null);
-  assert.equal(decideFarewellNotice({ uiLanguage: "zhx", state: okState() }), "notice");
+  assert.equal(decideFarewellNotice({ uiLanguage: "zhx", state: okState() }), "grayNotice");
 });
 
 test("页面脚本可编译，并已拼进中文界面覆盖层末尾", () => {
@@ -111,13 +112,24 @@ async function runInFakePage({ uiLanguage, getResponse, markResponse, sshOverlay
   return { calls, hosts, text: hosts.map(collectText).join("\n") };
 }
 
-test("模拟页面：主进程已更新、官方中文未开启 → 登记后显示预告卡", async () => {
-  const r = await runInFakePage({ uiLanguage: "en", getResponse: okState(), markResponse: { ok: true } });
+test("模拟页面：主进程已更新、官方中文未开启 → 老用户也登记并显示灰测告别卡", async () => {
+  const r = await runInFakePage({ uiLanguage: "en", getResponse: okState({ noticeShownAt: "2026-12-20" }), markResponse: { ok: true } });
   assert.equal(r.hosts.length, 1);
-  assert.equal(r.hosts[0].attrs["data-agy-zhcn-farewell"], "notice");
-  assert.match(r.text, /官方中文版即将推出/);
-  assert.match(r.text, /加入交流群/);
-  assert.deepEqual(r.calls.find((c) => c.method === "POST").payload, { action: "mark", key: "notice" });
+  assert.equal(r.hosts[0].attrs["data-agy-zhcn-farewell"], "grayNotice");
+  for (const word of ["官方中文版已开启灰度测试", "设置", "语言", "Language", "简体中文", "加入交流群", "知道了"]) {
+    assert.ok(r.text.includes(word), word);
+  }
+  assert.deepEqual(r.calls.find((c) => c.method === "POST").payload, { action: "mark", key: "grayNotice" });
+});
+
+test("模拟页面：旧主进程缺少 grayNoticeShownAt 字段 → 不发 POST、不显示", async () => {
+  const r = await runInFakePage({
+    uiLanguage: "en",
+    getResponse: { ok: true, handled: true, noticeShownAt: "", farewellShownAt: "" },
+    markResponse: { ok: true },
+  });
+  assert.equal(r.hosts.length, 0);
+  assert.equal(r.calls.filter((c) => c.method === "POST").length, 0);
 });
 
 test("模拟页面：官方中文已开启 → 显示告别卡，含切换、卸载与交流群", async () => {
@@ -148,7 +160,9 @@ test("主进程补丁包含 farewell 接口：登记、防重复与打开卸载�
   const patched = await readFile(new URL("../src/lib/patcher.mjs", import.meta.url), "utf8");
   assert.ok(patched.includes("reqUrl.hostname === 'farewell'"));
   assert.ok(patched.includes("officialNoticeShownAt"));
+  assert.ok(patched.includes("officialGrayNoticeShownAt"));
   assert.ok(patched.includes("officialFarewellShownAt"));
+  assert.ok(patched.includes("grayNotice"));
   assert.ok(patched.includes("卸载汉化.bat"));
   assert.ok(patched.includes("卸载汉化.command"));
 });

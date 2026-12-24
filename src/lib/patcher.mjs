@@ -519,12 +519,17 @@ const HANDLER_REPLACEMENT = `${HANDLER_ANCHOR}
                         handled: true,
                         platform: process.platform,
                         noticeShownAt: fwState.officialNoticeShownAt || '',
+                        grayNoticeShownAt: fwState.officialGrayNoticeShownAt || '',
                         farewellShownAt: fwState.officialFarewellShownAt || ''
                     });
                 }
                 const fwBody = await request.json().catch(() => ({}));
                 if (fwBody && fwBody.action === 'mark') {
-                    const fwField = fwBody.key === 'farewell' ? 'officialFarewellShownAt' : (fwBody.key === 'notice' ? 'officialNoticeShownAt' : '');
+                    const fwField = fwBody.key === 'farewell'
+                        ? 'officialFarewellShownAt'
+                        : (fwBody.key === 'grayNotice'
+                            ? 'officialGrayNoticeShownAt'
+                            : (fwBody.key === 'notice' ? 'officialNoticeShownAt' : ''));
                     if (!fwField) return fwReply({ ok: false, reason: 'bad-key' });
                     if (fwState[fwField]) return fwReply({ ok: false, reason: 'already-shown' });
                     await _zhWritePackState(fwStateDir, { [fwField]: new Date().toISOString() });
